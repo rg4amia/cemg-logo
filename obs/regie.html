@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CEMG - Régie OBS</title>
+<link rel="stylesheet" href="assets/regie.css"></head><body>
+<header>
+ <div class="tete"><img src="assets/cemg-embleme-blanc.svg" alt=""><b>Régie CEMG</b><span id="lien" role="status">Recherche d’OBS…</span></div>
+ <nav id="scenes" aria-label="Changer de scène"></nav>
+ <p class="note err" id="alerte" role="alert" hidden></p>
+ <div id="onglets" role="tablist"></div>
+</header>
+<main>
+<div id="panneaux">
+
+<div class="panneau" data-o="verset" data-nom="Verset">
+ <section>
+  <label>Version de la Bible<select id="vBible"></select></label>
+  <label>Référence ou mots à chercher<div class="champ"><input id="vRef" placeholder="Jean 3:16, john 3 16, ps 91:1-2, moisson ouvriers" autocomplete="off" spellcheck="false"><button id="vCherche">Chercher</button></div></label>
+  <p class="note" id="vMsg" role="status"></p>
+  <div class="liste haute" id="vResultats"></div>
+  <div class="duo"><button id="vAvant">Verset précédent</button><button id="vApres">Verset suivant</button></div>
+  <label>Texte affiché<textarea id="vTexte" rows="5"></textarea></label>
+  <div class="duo"><label>Nom de version affiché<input id="vVersion"></label><label>Position<select id="vPos"><option value="bas">En bas</option><option value="droite">Panneau à droite</option></select></label></div>
+  <button class="antenne" id="vGo"></button>
+  <div class="ligne" id="vPages"><button id="vPrec">Page précédente</button><span id="vNum"></span><button id="vSuiv">Page suivante</button></div>
+  <div class="ligne"><span>Changer de scène avec le verset</span><span class="inter"><input type="checkbox" id="vAuto" aria-label="Changer de scène avec le verset"><i></i></span></div>
+ </section>
+ <section><h2>Versets préparés</h2><p class="note" id="vVide">Préparez ici les versets du message, dans l’ordre.</p><div class="liste" id="vListe"></div><button id="vAdd">Ajouter le verset ci-dessus</button></section>
+</div>
+
+<div class="panneau" data-o="orateur" data-nom="Orateur">
+ <section>
+  <label>Nom<input id="oNom" autocomplete="off"></label><label>Titre ou fonction<input id="oTitre" autocomplete="off"></label>
+  <label>Retrait automatique<select id="oDuree"><option value="0">Non, je retire moi-même</option><option value="8">Après 8 secondes</option><option value="12">Après 12 secondes</option><option value="20">Après 20 secondes</option></select></label>
+  <button class="antenne" id="oGo"></button><p class="note">Le bandeau de l’orateur s’affiche sur la scène Caméra.</p></section>
+ <section><h2>Orateurs enregistrés</h2><div class="liste" id="oListe"></div><button id="oAdd">Enregistrer l’orateur ci-dessus</button></section>
+</div>
+
+<div class="panneau" data-o="habillage" data-nom="Habillage">
+ <section><h2>Tout l’habillage<span class="inter"><input type="checkbox" id="hOn" aria-label="Afficher tout l’habillage"><i></i></span></h2>
+  <label>Rythme des animations<select id="hRythme"><option value="0.65">Rapide</option><option value="1">Normal</option><option value="1.5">Lent</option></select></label>
+  <button id="hRejouer">Rejouer l’entrée des éléments</button></section>
+ <section><h2>Logo<span class="inter"><input type="checkbox" id="lOn" aria-label="Afficher le logo"><i></i></span></h2></section>
+ <section><h2>Direct<span class="inter"><input type="checkbox" id="dOn" aria-label="Afficher le badge direct"><i></i></span></h2><label>Texte du badge<input id="dTexte"></label></section>
+ <section><h2>Programme<span class="inter"><input type="checkbox" id="pOn" aria-label="Afficher le programme"><i></i></span></h2>
+  <label>Type<input id="pType" list="types"></label><datalist id="types"><option>Culte<option>Séminaire<option>Campagne d’évangélisation<option>Veillée de prière<option>Étude biblique<option>Convention<option>Concert de louange<option>Baptême</datalist>
+  <label>Thème ou titre<input id="pTitre"></label><label>Date ou précision (facultatif)<input id="pDate" placeholder="Jour 2, dimanche matin"></label></section>
+ <section><h2>Bandeau défilant<span class="inter"><input type="checkbox" id="tOn" aria-label="Afficher le bandeau"><i></i></span></h2>
+  <label>Étiquette<input id="tLabel"></label><label>Informations (une par ligne)<textarea id="tItems" rows="6"></textarea></label>
+  <label>Vitesse<input type="range" id="tVit" min="40" max="260" step="10"></label><div class="ligne"><span>Afficher l’heure</span><span class="inter"><input type="checkbox" id="tHeure" aria-label="Afficher l’heure"><i></i></span></div></section>
+</div>
+
+<div class="panneau" data-o="ecrans" data-nom="Écrans">
+ <section><h2>Intro</h2>
+  <div class="ligne"><span>Compte à rebours avant le générique</span><span class="inter"><input type="checkbox" id="iCompte" aria-label="Compte à rebours"><i></i></span></div>
+  <div id="iReglages"><div class="duo"><label>Le décompte<select id="iMode"><option value="duree">dure un temps fixe</option><option value="heure">vise une heure</option></select></label>
+   <label id="iMinL">Minutes<input type="number" id="iMin" min="1" max="120"></label><label id="iHeureL">Heure de début<input type="time" id="iHeure"></label></div>
+   <label>Phrase au-dessus du décompte<input id="iAccroche"></label></div>
+  <div class="ligne"><span>Passer à la caméra après le générique</span><span class="inter"><input type="checkbox" id="iAuto" aria-label="Passer à la caméra après le générique"><i></i></span></div>
+  <button class="antenne" id="iGo">Lancer le générique maintenant</button><button id="iVoir">Voir le générique dans l’aperçu</button>
+  <p class="note">Le titre du générique vient de « Programme », dans l’onglet Habillage.</p></section>
+ <section><h2>Pause</h2><label>Titre<input id="paTitre"></label><label>Texte<input id="paTexte"></label></section>
+ <section><h2>Fin</h2><label>Titre<input id="fTitre"></label><label>Texte<input id="fTexte"></label><label>Contacts (un par ligne)<textarea id="fLignes" rows="3"></textarea></label></section>
+</div>
+
+<div class="panneau" data-o="reglages" data-nom="Réglages">
+ <section><h2>Couleurs</h2><div class="themes" id="themes"></div><div class="trio" id="perso"><label>Fond<input type="color" id="c0"></label><label>Principale<input type="color" id="c1"></label><label>Accent<input type="color" id="c2"></label></div></section>
+ <section><h2>Scènes OBS</h2><p class="note">Indiquez quelle scène d’OBS correspond à chaque bouton.</p><div id="rScenes" class="grille"></div>
+  <label id="rTransL">Transition<select id="rTrans"></select></label></section>
+ <section><h2>Bible du Semeur</h2><p class="note">Le texte est protégé : il se lit en ligne chez YouVersion, avec une clé gratuite à créer sur platform.youversion.com. Sans clé, collez le texte du verset à la main.</p>
+  <label>Clé YouVersion (App Key)<div class="champ"><input id="yCle" type="password" autocomplete="off" spellcheck="false"><button id="yTester">Enregistrer</button></div></label><p class="note" id="yMsg" role="status"></p></section>
+ <section><h2>Remise à zéro</h2><p class="note">Efface textes, orateurs et versets préparés.</p><button id="raz">Revenir aux réglages d’origine</button></section>
+</div>
+</div>
+
+<details id="voir"><summary>Aperçu</summary><div class="choix" id="aChoix"></div><div class="ecran" id="aEcran"></div></details>
+</main>
+<script src="assets/etat.js"></script><script src="assets/bible.js"></script><script src="assets/regie.js"></script>
+</body></html>

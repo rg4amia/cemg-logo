@@ -1,0 +1,1 @@
+Deposez ici les photos du Centre, puis indiquez leur nom dans src/contenu.js

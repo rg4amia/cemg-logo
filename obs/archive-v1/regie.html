@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CEMG - Régie OBS</title>
+<style>
+@font-face{font-family:Titre;font-weight:700;src:url(assets/fonts/BarlowCondensed-700-normal.ttf)}
+@font-face{font-family:Texte;font-weight:400;src:url(assets/fonts/SourceSans3-400-normal.ttf)}
+@font-face{font-family:Texte;font-weight:600;src:url(assets/fonts/SourceSans3-600-normal.ttf)}
+:root{color-scheme:dark;--ton:#8a5a2b;--clair:#e6b06a;--bg:#1b1d22;--carte:#25282f;--bord:#3a3e48;--txt:#eef0f3;--doux:#a9b0bc}
+*{box-sizing:border-box;margin:0}body{background:var(--bg);color:var(--txt);font:400 15px/1.4 Texte,sans-serif;padding:12px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:12px}header img{height:34px}header b{font:700 21px/1 Titre}
+#lien{margin-left:auto;font-size:13px;color:var(--doux);display:flex;gap:7px;align-items:center;text-align:right}#lien:before{content:'';flex:none;width:9px;height:9px;border-radius:50%;background:#e0a030}#lien.ok:before{background:#3ecf7a}
+main{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}
+.col{display:grid;gap:12px;align-content:start;min-width:0}
+section{background:var(--carte);border-radius:8px;padding:14px;display:grid;gap:10px;min-width:0}
+h2{font:700 21px/1 Titre;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:28px}
+label{display:grid;gap:4px;font-size:13px;color:var(--doux);min-width:0}
+input,select,textarea{width:100%;background:#15171b;border:1px solid var(--bord);border-radius:6px;color:var(--txt);font:400 15px/1.35 Texte;padding:8px 10px}
+textarea{resize:vertical;min-height:92px}input[type=color]{padding:2px;height:36px}input[type=range]{padding:0;accent-color:var(--clair)}
+:focus-visible{outline:2px solid var(--clair);outline-offset:2px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+button{font:600 15px/1.2 Texte;color:var(--txt);background:#343842;border:0;border-radius:6px;padding:10px 12px;cursor:pointer}button:hover{background:#414652}button:disabled{opacity:.4;cursor:default}
+.antenne{background:#2a7f4f;font-size:16px;padding:12px}.antenne:hover{background:#319560}.antenne.on{background:#d3202f}.antenne.on:hover{background:#e23140}
+.inter{position:relative;display:inline-block;width:46px;height:26px;flex:none}.inter input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;z-index:1}.inter i{position:absolute;inset:0;border-radius:13px;background:#4a4f5b;transition:.2s}.inter i:after{content:'';position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}.inter input:checked+i{background:#2a9d5c}.inter input:checked+i:after{left:23px}.inter input:focus-visible+i{outline:2px solid var(--clair);outline-offset:2px}
+.ligne{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.liste{display:grid;gap:6px;max-height:210px;overflow:auto}.liste div{display:flex;gap:6px}.liste button:first-child{flex:1;text-align:left;font-weight:400;min-width:0;overflow-wrap:anywhere}.liste button:first-child b{font-weight:600}.liste .x{color:var(--doux);width:38px;padding:0}
+.themes{display:flex;flex-wrap:wrap;gap:8px}.themes button{display:flex;align-items:center;gap:8px;padding:7px 11px 7px 8px;font-weight:400}.themes button[aria-pressed=true]{outline:2px solid var(--clair)}.themes i{width:24px;height:24px;border-radius:4px}
+.note{font-size:13px;color:var(--doux)}.err{color:#ff9c94}
+.ecran{position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:6px;background:#000}.ecran iframe{position:absolute;left:0;top:0;width:1920px;height:1080px;border:0;transform-origin:0 0;pointer-events:none}
+@media(min-width:900px){main{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}body{padding:18px}}
+@media(min-width:1400px){main{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.15fr)}}
+</style></head><body>
+<header><img src="assets/cemg-embleme-blanc.svg" alt=""><b>Régie CEMG</b><span id="lien" role="status">Recherche des scènes…</span></header>
+<main>
+<div class="col">
+ <section><h2>Orateur</h2>
+  <label>Nom<input id="oNom" autocomplete="off"></label><label>Titre ou fonction<input id="oTitre" autocomplete="off"></label>
+  <label>Retrait automatique<select id="oDuree"><option value="0">Non, je retire moi-même</option><option value="8">Après 8 secondes</option><option value="12">Après 12 secondes</option><option value="20">Après 20 secondes</option></select></label>
+  <button class="antenne" id="oGo"></button><button id="oAdd">Enregistrer cet orateur dans la liste</button><div class="liste" id="oListe"></div></section>
+ <section><h2>Verset</h2>
+  <label>Référence<input id="vRef" placeholder="Jean 3:16, 1 cor 4 10, ps 91:1-2" autocomplete="off"></label>
+  <button id="vCherche">Chercher dans la Bible</button><p class="note" id="vMsg" role="status"></p>
+  <label>Texte affiché<textarea id="vTexte" rows="5"></textarea></label>
+  <div class="duo"><label>Version<input id="vVersion"></label><label>Position<select id="vPos"><option value="bas">En bas</option><option value="droite">Panneau à droite</option></select></label></div>
+  <button class="antenne" id="vGo"></button>
+  <div class="ligne" id="vPages"><button id="vPrec">Page précédente</button><span id="vNum"></span><button id="vSuiv">Page suivante</button></div></section>
+</div>
+<div class="col">
+ <section><h2>Direct<span class="inter"><input type="checkbox" id="dOn" aria-label="Afficher le badge direct"><i></i></span></h2><label>Texte du badge<input id="dTexte"></label></section>
+ <section><h2>Programme<span class="inter"><input type="checkbox" id="pOn" aria-label="Afficher le programme"><i></i></span></h2>
+  <label>Type<input id="pType" list="types"></label><datalist id="types"><option>Culte<option>Séminaire<option>Campagne d’évangélisation<option>Veillée de prière<option>Étude biblique<option>Convention<option>Concert de louange<option>Baptême</datalist>
+  <label>Thème ou titre<input id="pTitre"></label><label>Date ou précision (facultatif)<input id="pDate" placeholder="Jour 2, dimanche matin"></label></section>
+ <section><h2>Bandeau défilant<span class="inter"><input type="checkbox" id="tOn" aria-label="Afficher le bandeau"><i></i></span></h2>
+  <label>Étiquette<input id="tLabel"></label><label>Informations (une par ligne)<textarea id="tItems" rows="6"></textarea></label>
+  <label>Vitesse<input type="range" id="tVit" min="40" max="260" step="10"></label><div class="ligne"><span>Afficher l’heure</span><span class="inter"><input type="checkbox" id="tHeure" aria-label="Afficher l’heure"><i></i></span></div></section>
+ <section><h2>Identité<span class="inter"><input type="checkbox" id="lOn" aria-label="Afficher le logo"><i></i></span></h2><p class="note">L’interrupteur affiche ou masque le logo.</p>
+  <div class="themes" id="themes"></div><div class="trio" id="perso"><label>Fond<input type="color" id="c0"></label><label>Principale<input type="color" id="c1"></label><label>Accent<input type="color" id="c2"></label></div>
+  <button id="raz">Revenir aux réglages d’origine</button></section>
+</div>
+<div class="col">
+ <section><h2>Aperçu scène 1</h2><div class="ecran"><iframe src="scene-1-camera-habillage.html?apercu" title="Aperçu caméra et habillage"></iframe></div></section>
+ <section><h2>Aperçu scène 2</h2><div class="ecran"><iframe src="scene-2-camera-habillage-verset.html?apercu" title="Aperçu caméra, habillage et verset"></iframe></div></section>
+</div>
+</main>
+<script src="assets/etat.js"></script><script src="assets/bible-lsg1910.js"></script>
+<script>
+const S=CEMG,$=id=>document.getElementById(id); let s=S.lire();
+const env=()=>{S.ecrire(s);majBoutons()};
+/* champs appliques en direct */
+const lies=[['dOn','direct','on'],['dTexte','direct','texte'],['pOn','programme','on'],['pType','programme','type'],['pTitre','programme','titre'],['pDate','programme','date'],['tOn','ticker','on'],['tLabel','ticker','label'],['tVit','ticker','vitesse'],['tHeure','ticker','heure']];
+let delai; const plusTard=()=>{clearTimeout(delai);delai=setTimeout(env,350)};
+function remplir(){
+  lies.forEach(([i,a,b])=>{$(i).type==='checkbox'?$(i).checked=s[a][b]:$(i).value=s[a][b]});
+  $('tItems').value=s.ticker.items.join('\n'); $('lOn').checked=s.logo; [0,1,2].forEach(i=>$('c'+i).value=s.perso[i]);
+  $('oNom').value=s.orateur.nom;$('oTitre').value=s.orateur.titre;$('oDuree').value=s.orateur.duree; $('vRef').value=s.verset.ref;$('vTexte').value=s.verset.texte;$('vVersion').value=s.verset.version;$('vPos').value=s.verset.position; listeO();majBoutons();
+}
+lies.forEach(([i,a,b])=>$(i).addEventListener('input',()=>{s[a][b]=$(i).type==='checkbox'?$(i).checked:$(i).type==='range'?+$(i).value:$(i).value; $(i).type==='checkbox'?env():plusTard()}));
+$('tItems').addEventListener('input',()=>{s.ticker.items=$('tItems').value.split('\n');clearTimeout(delai);delai=setTimeout(env,900)});
+$('lOn').onchange=()=>{s.logo=$('lOn').checked;env()};
+[0,1,2].forEach(i=>$('c'+i).oninput=()=>{s.perso[i]=$('c'+i).value;s.theme='perso';env()});
+Object.entries(S.THEMES).forEach(([k,t])=>{const b=document.createElement('button');b.dataset.k=k;b.innerHTML='<i></i>'+t.nom;b.onclick=()=>{s.theme=k;env()};$('themes').append(b)});
+/* orateur */
+let fin; 
+$('oGo').onclick=()=>{ if(s.orateur.on&&!modifO()) s.orateur.on=false; else { if(!$('oNom').value.trim()) return $('oNom').focus(); s.orateur={on:true,nom:$('oNom').value.trim(),titre:$('oTitre').value.trim(),duree:+$('oDuree').value,jeton:Date.now()}; }
+  clearTimeout(fin); if(s.orateur.on&&s.orateur.duree) fin=setTimeout(()=>{s.orateur.on=false;env()},s.orateur.duree*1000); env(); };
+const modifO=()=>$('oNom').value.trim()!==s.orateur.nom||$('oTitre').value.trim()!==s.orateur.titre;
+$('oAdd').onclick=()=>{const o={nom:$('oNom').value.trim(),titre:$('oTitre').value.trim()}; if(!o.nom) return; const i=s.orateurs.findIndex(x=>x.nom===o.nom); i<0?s.orateurs.push(o):s.orateurs[i]=o; listeO();env()};
+function listeO(){ $('oListe').innerHTML=''; s.orateurs.forEach((o,i)=>{const d=document.createElement('div'),b=document.createElement('button'),n=document.createElement('b'),x=document.createElement('button'); n.textContent=o.nom; b.append(n,o.titre?' · '+o.titre:''); b.onclick=()=>{$('oNom').value=o.nom;$('oTitre').value=o.titre;majBoutons()}; x.className='x';x.textContent='✕';x.setAttribute('aria-label','Supprimer '+o.nom);x.onclick=()=>{s.orateurs.splice(i,1);listeO();env()}; d.append(b,x);$('oListe').append(d)}) }
+/* verset */
+const norm=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
+const ALIAS={gn:'genese',ex:'exode',lv:'levitique',nb:'nombres',dt:'deuteronome',jos:'josue',jg:'juges',rt:'ruth',ne:'nehemie',est:'esther',ps:'psaume',psaumes:'psaume',pr:'proverbes',prov:'proverbes',ec:'ecclesiaste',ct:'cantiquedescantiques',es:'esaie',is:'esaie',isaie:'esaie',jr:'jeremie',lm:'lamentations',ez:'ezechiel',dn:'daniel',os:'osee',jl:'joel',am:'amos',ab:'abdias',mi:'michee',na:'nahum',ha:'habacuc',so:'sophonie',ag:'aggee',za:'zacharie',ml:'malachie',mt:'matthieu',math:'matthieu',mathieu:'matthieu',mc:'marc',lc:'luc',jn:'jean',ac:'actes',rm:'romains',ro:'romains',ga:'galates',ep:'ephesiens',ph:'philippiens',phm:'philemon',he:'hebreux',jc:'jacques',ap:'apocalypse'};
+function chercher(r){
+  const m=r.trim().match(/^((?:[123]\s*)?[^\d]+?)\s*(\d+)(?:\s*[:.,v\s]\s*(\d+)(?:\s*[-–à]\s*(\d+))?)?\s*$/i); if(!m) return {err:'Écrivez par exemple « Jean 3:16 » ou « Psaume 91:1-2 ».'};
+  let n=norm(m[1]); n=ALIAS[n]||n; const d=n.match(/^([123])(\D+)$/); if(d&&{co:1,th:1,ti:1,tm:1,pi:1,jn:1,ch:1}[d[2]]) n=d[1]+{co:'corinthiens',th:'thessaloniciens',ti:'timothee',tm:'timothee',pi:'pierre',jn:'jean',ch:'chroniques'}[d[2]];
+  const L=BIBLE.find(b=>norm(b[0])===n)||BIBLE.find(b=>norm(b[0]).startsWith(n)); if(!L) return {err:`Livre « ${m[1].trim()} » introuvable.`};
+  let c=+m[2],a=m[3]?+m[3]:0,b=m[4]?+m[4]:a; if(L[1].length===1&&!m[3]){a=b=c;c=1}
+  const ch=L[1][c-1]; if(!ch) return {err:`${L[0]} compte ${L[1].length} chapitre(s).`}; if(!a) return {err:`Précisez le verset : ${L[0]} ${c} en compte ${ch.length}.`};
+  if(b<a||!ch[a-1]||!ch[b-1]) return {err:`${L[0]} ${c} compte ${ch.length} versets.`};
+  return {ref:`${L[0]} ${c}:${a}${b>a?'-'+b:''}`,texte:ch.slice(a-1,b).join(' ')};
+}
+function lancer(){const r=chercher($('vRef').value); $('vMsg').className='note'+(r.err?' err':''); if(r.err){$('vMsg').textContent=r.err;return} $('vRef').value=r.ref;$('vTexte').value=r.texte;$('vVersion').value='Louis Segond 1910';const p=S.pages(r.texte,$('vPos').value).length;$('vMsg').textContent=p>1?`Trouvé. Le passage s’affichera en ${p} pages.`:'Trouvé.';majBoutons()}
+$('vCherche').onclick=lancer; $('vRef').onkeydown=e=>{if(e.key==='Enter')lancer()};
+const modifV=()=>$('vRef').value.trim()!==s.verset.ref||$('vTexte').value.trim()!==s.verset.texte||$('vPos').value!==s.verset.position||$('vVersion').value.trim()!==s.verset.version;
+$('vGo').onclick=()=>{ if(s.verset.on&&!modifV()) s.verset.on=false; else { if(!$('vTexte').value.trim()) return $('vRef').focus(); s.verset={on:true,ref:$('vRef').value.trim(),texte:$('vTexte').value.trim(),version:$('vVersion').value.trim(),position:$('vPos').value,page:0}; } env() };
+const page=d=>{const n=S.pages(s.verset.texte,s.verset.position).length;s.verset.page=Math.max(0,Math.min(n-1,(s.verset.page||0)+d));env()};
+$('vPrec').onclick=()=>page(-1);$('vSuiv').onclick=()=>page(1);
+['oNom','oTitre','vRef','vTexte','vVersion','vPos'].forEach(i=>$(i).addEventListener('input',()=>majBoutons()));
+$('raz').onclick=()=>{ if($('raz').dataset.sur){ s=S.copie(S.DEFAUT);remplir();env();delete $('raz').dataset.sur;$('raz').textContent='Revenir aux réglages d’origine'; } else { $('raz').dataset.sur=1;$('raz').textContent='Tout effacer ? Cliquer encore pour confirmer';setTimeout(()=>{delete $('raz').dataset.sur;$('raz').textContent='Revenir aux réglages d’origine'},4000);} };
+function majBoutons(){
+  const o=s.orateur.on,mo=modifO(); $('oGo').textContent=o?(mo?'Remplacer à l’antenne':'Retirer l’orateur'):'Afficher l’orateur'; $('oGo').classList.toggle('on',o&&!mo);
+  const v=s.verset.on,mv=modifV(); $('vGo').textContent=v?(mv?'Remplacer à l’antenne':'Retirer le verset'):'Afficher le verset'; $('vGo').classList.toggle('on',v&&!mv);
+  const n=S.pages(s.verset.texte,s.verset.position).length,p=Math.min(s.verset.page||0,n-1); $('vPages').style.display=v&&n>1?'':'none'; $('vNum').textContent=`${p+1} / ${n}`; $('vPrec').disabled=p<1;$('vSuiv').disabled=p>=n-1;
+  document.querySelectorAll('#themes button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.k===s.theme);const c=b.dataset.k==='perso'?s.perso:S.THEMES[b.dataset.k].c;b.firstChild.style.background=`linear-gradient(135deg,${c[1]} 55%,${c[2]} 55%)`});
+  $('perso').style.display=s.theme==='perso'?'':'none'; const c=S.couleurs(s);document.documentElement.style.setProperty('--clair',c[2]);
+}
+/* etat de la liaison avec OBS */
+let vues={}; const etatLien=()=>{const t=Date.now(),n=['camera','verset'].filter(k=>t-(vues[k]||0)<7000); $('lien').className=n.length?'ok':''; $('lien').textContent=n.length===2?'2 scènes reliées':n.length?(n[0]==='camera'?'Scène 1 reliée':'Scène 2 reliée'):'Aucune scène OBS reliée'};
+if(S.canal){S.canal.onmessage=e=>{if(e.data.t==='pong'&&!e.data.apercu){vues[e.data.scene]=Date.now();etatLien()}};const ping=()=>{S.canal.postMessage({t:'ping'});setTimeout(etatLien,400)};ping();setInterval(ping,3000)}
+const taille=()=>document.querySelectorAll('.ecran').forEach(e=>e.firstChild.style.transform=`scale(${e.clientWidth/1920})`);new ResizeObserver(taille).observe(document.body);taille();
+s.orateur.on&&s.orateur.duree&&(s.orateur.on=false); remplir();
+</script></body></html>

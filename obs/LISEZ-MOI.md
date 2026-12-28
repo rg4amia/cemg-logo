@@ -1,0 +1,62 @@
+# Habillage OBS du CEMG
+
+Tout fonctionne hors connexion, sauf la Bible du Semeur en ligne. Gardez le dossier `obs` entier.
+
+## Installation (une seule fois)
+
+1. Quittez OBS (Cmd+Q).
+2. Double-cliquez sur **Installer dans OBS.command**.
+3. Ouvrez OBS, menu **Collection de scènes > CEMG**.
+4. Menu **Docks > Régie CEMG**, puis placez le dock où vous voulez.
+
+L'installateur reprend la caméra et l'audio de votre collection actuelle. Vos autres collections ne sont pas modifiées, et une copie de sauvegarde est faite avant chaque changement.
+Si vous déplacez le dossier, relancez l'installateur : il remet les bonnes adresses et garde vos réglages.
+
+**Sans quitter OBS** : menu Collection de scènes > Importer, fichier `installation/CEMG-scenes-obs.json`. Ajoutez ensuite la régie dans Docks > Docks de navigateur personnalisés, avec l'adresse
+`file:///Users/stephaneamia/Documents/PROJET%20PERSO/cemg-logo/obs/regie.html`
+
+## Pendant le culte
+
+La régie affiche « À l'antenne : … » avec un point vert quand elle est reliée à OBS. Les cinq boutons du haut changent la scène.
+
+| Scène | Contenu |
+|---|---|
+| Intro | Compte à rebours, générique du logo, puis passage automatique à la caméra |
+| Caméra | Logo, programme, direct, bandeau, orateur |
+| Verset | Le même habillage avec le verset |
+| Pause, Fin | Écrans pleins, textes modifiables |
+
+- **Verset** : tapez `jean 3:16`, `john 3 16`, `1 cor 4 10` ou `ps 91:1-2`, puis Entrée. `jean 3` montre tout le chapitre. Des mots, par exemple `moisson ouvriers`, lancent une recherche.
+- **Afficher le verset** passe sur la scène Verset ; **Retirer le verset** revient à la caméra. Ce passage automatique se désactive.
+- **Verset suivant** remplace aussitôt le verset s'il est déjà à l'antenne.
+- **Versets préparés** : enregistrez avant le culte les versets du message.
+- **Rejouer l'entrée des éléments** (onglet Habillage) relance l'animation du logo, du programme et du bandeau.
+
+## Versions de la Bible
+
+| Français | Anglais |
+|---|---|
+| Louis Segond 1910 | King James Version |
+| Sainte Bible libre (français courant) | Berean Standard Bible (anglais courant) |
+| Darby | World English Bible |
+| Ostervald | American Standard Version |
+| Martin 1744 | |
+
+Ces textes sont libres de droits (sources : eBible.org et getbible.net). Segond 21, NIV ou ESV sont protégées et ne sont pas fournies : collez le texte à la main et écrivez le nom de la version.
+
+**Bible du Semeur** : le texte appartient à Biblica, il n'est donc pas dans le dossier. Deux façons de l'utiliser :
+
+- *En ligne* : créez un compte sur platform.youversion.com, enregistrez une application, acceptez la licence de la Bible du Semeur si elle vous est proposée, puis collez l'« App Key » dans Régie > Réglages. Il faut Internet pendant le culte.
+- *À la main* : choisissez « Bible du Semeur », tapez la référence, collez le texte. Un verset collé puis ajouté aux versets préparés reste disponible sans Internet.
+
+La numérotation des Psaumes change selon les versions : la régie la décale et le signale.
+
+## En cas de problème
+
+- **« OBS non relié »** : la régie doit être ouverte dans OBS, pas dans Chrome, et la collection CEMG doit être active.
+- **« Sans droit de changer de scène »** : dans les propriétés d'une source « Page … », mettez les autorisations de la page sur « Accès avancé à OBS ».
+- **Pas d'image** : ouvrez les propriétés de la source caméra et choisissez votre appareil.
+- **Page figée** : clic droit sur la source, Propriétés, « Actualiser le cache de la page actuelle ».
+- Dans les sources « Page … », ne cochez pas « Fichier local » ni « Désactiver la source quand elle n'est pas visible » : la régie perdrait la liaison.
+
+L'ancienne version est dans `archive-v1`.
