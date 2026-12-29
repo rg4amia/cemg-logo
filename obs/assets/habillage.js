@@ -79,7 +79,7 @@ function verset(v,retard=0){
     void el.offsetWidth; el.classList.remove('change'); el.classList.add('on');
   };
   if(!v.on||!visible){ el.classList.remove('on'); return; }
-  const go=()=>document.fonts.ready.then(poser);
+  const go=()=>{ const m=attV; Promise.all(['400 50px Verset','700 46px Titre','600 30px Texte'].map(f=>document.fonts.load(f,v.texte||'A').catch(()=>{}))).then(()=>{ if(m===attV&&etat.verset.on&&visible) poser(); }); };   /* la hauteur se mesure avec la vraie police */
   if(el.classList.contains('on')){
     if(el.classList.contains(v.position)){ el.classList.add('change'); attV=setTimeout(go,260); }   /* panneau deja ouvert : seul le texte change */
     else { el.classList.remove('on'); attV=setTimeout(go,480); }
