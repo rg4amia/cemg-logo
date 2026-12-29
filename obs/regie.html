@@ -37,15 +37,15 @@
 <div class="panneau" data-o="habillage" data-nom="Habillage">
  <section><h2>Tout l’habillage<span class="inter"><input type="checkbox" id="hOn" aria-label="Afficher tout l’habillage"><i></i></span></h2>
   <label>Rythme des animations<select id="hRythme"><option value="0.65">Rapide</option><option value="1">Normal</option><option value="1.5">Lent</option></select></label>
-  <button id="hRejouer">Rejouer l’entrée des éléments</button></section>
- <section><h2>Logo<span class="inter"><input type="checkbox" id="lOn" aria-label="Afficher le logo"><i></i></span></h2></section>
- <section><h2>Direct<span class="inter"><input type="checkbox" id="dOn" aria-label="Afficher le badge direct"><i></i></span></h2><label>Texte du badge<input id="dTexte"></label></section>
+  <button id="hRejouer">Rejouer l’entrée des éléments</button><p class="note">Rejouer relance aussi les délais et les cadences programmés ci-dessous.</p></section>
+ <section><h2>Logo<span class="inter"><input type="checkbox" id="lOn" aria-label="Afficher le logo"><i></i></span></h2><details class="cadence" data-k="logo"></details></section>
+ <section><h2>Direct<span class="inter"><input type="checkbox" id="dOn" aria-label="Afficher le badge direct"><i></i></span></h2><label>Texte du badge<input id="dTexte"></label><details class="cadence" data-k="direct"></details></section>
  <section><h2>Programme<span class="inter"><input type="checkbox" id="pOn" aria-label="Afficher le programme"><i></i></span></h2>
   <label>Type<input id="pType" list="types"></label><datalist id="types"><option>Culte<option>Séminaire<option>Campagne d’évangélisation<option>Veillée de prière<option>Étude biblique<option>Convention<option>Concert de louange<option>Baptême</datalist>
-  <label>Thème ou titre<input id="pTitre"></label><label>Date ou précision (facultatif)<input id="pDate" placeholder="Jour 2, dimanche matin"></label></section>
+  <label>Thème ou titre<input id="pTitre"></label><label>Date ou précision (facultatif)<input id="pDate" placeholder="Jour 2, dimanche matin"></label><label>Avec (orateur, facultatif)<input id="pAvec" autocomplete="off"></label><details class="cadence" data-k="programme"></details></section>
  <section><h2>Bandeau défilant<span class="inter"><input type="checkbox" id="tOn" aria-label="Afficher le bandeau"><i></i></span></h2>
-  <label>Étiquette<input id="tLabel"></label><label>Informations (une par ligne)<textarea id="tItems" rows="6"></textarea></label>
-  <label>Vitesse<input type="range" id="tVit" min="40" max="260" step="10"></label><div class="ligne"><span>Afficher l’heure</span><span class="inter"><input type="checkbox" id="tHeure" aria-label="Afficher l’heure"><i></i></span></div></section>
+  <label>Informations (une par ligne)<textarea id="tItems" rows="6"></textarea></label>
+  <label>Vitesse<input type="range" id="tVit" min="40" max="260" step="10"></label><div class="ligne"><span>Afficher l’heure</span><span class="inter"><input type="checkbox" id="tHeure" aria-label="Afficher l’heure"><i></i></span></div><details class="cadence" data-k="ticker"></details></section>
 </div>
 
 <div class="panneau" data-o="ecrans" data-nom="Écrans">

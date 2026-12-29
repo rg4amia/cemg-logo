@@ -22,7 +22,7 @@ La régie affiche « À l'antenne : … » avec un point vert quand elle est rel
 | Scène | Contenu |
 |---|---|
 | Intro | Compte à rebours, générique du logo, puis passage automatique à la caméra |
-| Caméra | Logo, programme, direct, bandeau, orateur |
+| Caméra | Logo, direct, bande du programme (type, thème, orateur), bandeau, orateur |
 | Verset | Le même habillage avec le verset |
 | Pause, Fin | Écrans pleins, textes modifiables |
 
@@ -31,6 +31,12 @@ La régie affiche « À l'antenne : … » avec un point vert quand elle est rel
 - **Verset suivant** remplace aussitôt le verset s'il est déjà à l'antenne.
 - **Versets préparés** : enregistrez avant le culte les versets du message.
 - **Rejouer l'entrée des éléments** (onglet Habillage) relance l'animation du logo, du programme et du bandeau.
+- **Programmation** (onglet Habillage, sous Logo, Direct, Programme et Bandeau défilant) : pour chaque élément, choisissez
+  - le **style d'affichage** : volet de couleur, fondu, glissement, zoom ou sans animation ;
+  - le **délai** avant la première apparition, compté depuis l'entrée de l'habillage ;
+  - la **cadence** : toujours affiché, en boucle (par exemple 30 s affiché, 60 s masqué) ou une seule fois.
+
+  Un changement s'applique tout de suite, sans attendre le délai. Pour tester le délai, cliquez sur « Rejouer l'entrée des éléments ».
 
 ## Versions de la Bible
 

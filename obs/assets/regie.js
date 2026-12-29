@@ -55,7 +55,7 @@ document.querySelectorAll('.panneau').forEach(p=>{ const b=cree('button','',p.da
 function onglet(o){ document.querySelectorAll('.panneau').forEach(p=>p.classList.toggle('on',p.dataset.o===o)); document.querySelectorAll('#onglets button').forEach(b=>b.setAttribute('aria-selected',b.dataset.o===o)); if(VUE_ONGLET[o]) montrer(VUE_ONGLET[o]); }
 
 /* ---------- Champs appliques en direct : [champ, groupe, cle] ---------- */
-const lies=[['dOn','direct','on'],['dTexte','direct','texte'],['pOn','programme','on'],['pType','programme','type'],['pTitre','programme','titre'],['pDate','programme','date'],['tOn','ticker','on'],['tLabel','ticker','label'],['tVit','ticker','vitesse'],['tHeure','ticker','heure'],
+const lies=[['dOn','direct','on'],['dTexte','direct','texte'],['pOn','programme','on'],['pType','programme','type'],['pTitre','programme','titre'],['pDate','programme','date'],['pAvec','programme','avec'],['tOn','ticker','on'],['tVit','ticker','vitesse'],['tHeure','ticker','heure'],
  ['hOn','habillage','on'],['hRythme','habillage','rythme'],['iCompte','intro','compte'],['iMode','intro','mode'],['iMin','intro','minutes'],['iHeure','intro','heure'],['iAccroche','intro','accroche'],['iAuto','intro','auto'],['paTitre','pause','titre'],['paTexte','pause','texte'],['fTitre','fin','titre'],['fTexte','fin','texte'],['vAuto','regie','autoVerset']];
 const LIGNES=[['tItems','ticker','items'],['fLignes','fin','lignes']];
 lies.forEach(([i,a,b])=>$(i).addEventListener('input',()=>{ const e=$(i), c=e.type==='checkbox';
@@ -63,6 +63,20 @@ lies.forEach(([i,a,b])=>$(i).addEventListener('input',()=>{ const e=$(i), c=e.ty
   if(i==='iMin'&&!(+e.value>0)) return;
   s[a][b]=c?e.checked:(e.type==='range'||e.type==='number'||i==='hRythme')?+e.value:e.value; (c||i==='tVit'||e.tagName==='SELECT')?env():plusTard(); }));
 LIGNES.forEach(([i,a,b])=>$(i).addEventListener('input',()=>{ s[a][b]=$(i).value.split('\n'); plusTard(900); }));
+/* ---------- Programmation : style, delai et cadence de chaque element ---------- */
+const STYLES={volet:'Volet de couleur',fondu:'Fondu',glisse:'Glissement',zoom:'Zoom',coupe:'Sans animation'}, MODES={toujours:'Toujours affiché',boucle:'Apparaît et disparaît en boucle',une:'S’affiche une seule fois'};
+const cadences=[...document.querySelectorAll('.cadence')].map(d=>{
+  const k=d.dataset.k, titre=cree('summary'), corps=cree('div','grille'), ch={}, rang={};
+  const champ=(cle,nom,e)=>{ const l=cree('label','',nom); l.append(e); ch[cle]=e; rang[cle]=l; return l; };
+  const choix=o=>{ const e=cree('select'); Object.entries(o).forEach(([v,n])=>{ const x=cree('option','',n); x.value=v; e.append(x); }); return e; };
+  const nombre=min=>{ const e=cree('input'); e.type='number'; e.min=min; e.max=3600; e.step=1; return e; };
+  const temps=cree('div','duo'); temps.append(champ('duree','Affiché pendant (secondes)',nombre(1)),champ('pause','Masqué pendant (secondes)',nombre(1)));
+  corps.append(champ('style','Style d’affichage',choix(STYLES)),champ('delai','Délai avant la première apparition (secondes)',nombre(0)),champ('mode','Cadence',choix(MODES)),temps); d.append(titre,corps);
+  Object.entries(ch).forEach(([cle,e])=>e.addEventListener('input',()=>{ const num=e.type==='number'; if(num&&(e.value===''||!e.checkValidity())) return; s.cadence[k][cle]=num?+e.value:e.value; num?plusTard(700):env(); }));
+  return { remplir(){ Object.entries(ch).forEach(([cle,e])=>e.value=s.cadence[k][cle]); },
+    maj(){ const c=s.cadence[k]; temps.hidden=c.mode==='toujours'; rang.pause.hidden=c.mode!=='boucle';
+      titre.textContent='Programmation : '+[STYLES[c.style].toLowerCase(),c.delai?`après ${c.delai} s`:'',c.mode==='boucle'?`${c.duree} s affiché, ${c.pause} s masqué`:c.mode==='une'?`une fois, ${c.duree} s`:'toujours affiché'].filter(Boolean).join(', '); } };
+});
 $('lOn').onchange=()=>{ s.logo=$('lOn').checked; env(); };
 $('hRejouer').onclick=()=>{ s.habillage.jeton=Date.now(); env(); };
 [0,1,2].forEach(i=>$('c'+i).oninput=()=>{ s.perso[i]=$('c'+i).value; s.theme='perso'; env(); });
@@ -141,6 +155,7 @@ $('yTester').onclick=async()=>{ Bi.cle($('yCle').value); const m=$('yMsg'), dis=
 $('raz').onclick=()=>{ const b=$('raz'), non=()=>{ delete b.dataset.sur; b.textContent='Revenir aux réglages d’origine'; };
   if(b.dataset.sur){ const sc=s.scenes; s=S.copie(S.DEFAUT); s.scenes=sc; remplir(); env(); non(); } else { b.dataset.sur=1; b.textContent='Tout effacer ? Cliquer encore pour confirmer'; setTimeout(non,4000); } };
 function maj(){
+  cadences.forEach(c=>c.maj());
   const o=s.orateur.on, mo=modifO(); $('oGo').textContent=o?(mo?'Remplacer à l’antenne':'Retirer l’orateur'):'Afficher l’orateur'; $('oGo').classList.toggle('on',o&&!mo);
   const v=s.verset.on, mv=modifV(); $('vGo').textContent=v?(mv?'Remplacer à l’antenne':'Retirer le verset'):'Afficher le verset'; $('vGo').classList.toggle('on',v&&!mv);
   const n=S.pages(s.verset.texte,s.verset.position).length, p=Math.min(s.verset.page||0,n-1); $('vPages').style.display=v&&n>1?'':'none'; $('vNum').textContent=`${p+1} / ${n}`; $('vPrec').disabled=p<1; $('vSuiv').disabled=p>=n-1;
@@ -150,6 +165,7 @@ function maj(){
   $('perso').style.display=s.theme==='perso'?'':'none'; document.documentElement.style.setProperty('--clair',S.couleurs(s)[2]);
 }
 function remplir(){
+  cadences.forEach(c=>c.remplir());
   lies.forEach(([i,a,b])=>{ $(i).type==='checkbox'?$(i).checked=s[a][b]:$(i).value=s[a][b]; }); LIGNES.forEach(([i,a,b])=>$(i).value=s[a][b].join('\n'));
   $('lOn').checked=s.logo; [0,1,2].forEach(i=>$('c'+i).value=s.perso[i]); $('vBible').value=s.regie.version;
   $('oNom').value=s.orateur.nom; $('oTitre').value=s.orateur.titre; $('oDuree').value=s.orateur.duree; $('vRef').value=s.verset.ref; $('vTexte').value=s.verset.texte; $('vVersion').value=s.verset.version; $('vPos').value=s.verset.position; pose={ref:s.verset.ref,texte:s.verset.texte};

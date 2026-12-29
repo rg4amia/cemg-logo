@@ -10,12 +10,14 @@ document.body.innerHTML=`
    <rect width="1920" height="1080" fill="url(#a)"/><g filter="url(#g)"><path d="M520 0 L240 1080 H760 L600 0Z M1320 0 L1160 1080 H1680 L1400 0Z M930 0 L760 1080 H1160 L990 0Z" fill="url(#b)"/></g>
    <g filter="url(#f)" transform="${scene==='verset'?'translate(-250 -40)':''}"><path d="M960 300 c64 0 98 48 94 112 c-3 56 -30 100 -52 114 l4 40 c70 26 160 40 190 104 c32 70 40 250 44 410 H680 c4 -160 12 -340 44 -410 c30 -64 120 -78 190 -104 l4 -40 c-22 -14 -49 -58 -52 -114 c-4 -64 30 -112 94 -112Z" fill="#1c1718"/><path d="M914 566 L960 640 L1006 566 L1000 700 H920Z" fill="#cfc6bd"/><path d="M700 830 H1220 L1190 1080 H730Z" fill="#5a3a20"/><path d="M680 800 H1240 V838 H680Z" fill="#7a5230"/></g></svg></div>
   <div id="scene">
-   ${scene==='verset'?`<section id="verset" class="bas"><div class="fond p1"></div><div class="fond p2"></div><div class="fond p3"></div><div class="filigrane"><i>${window.EMBLEME}</i></div><div class="contenu"><div class="ref"><b></b><span></span></div><div class="zone"><div class="texte"></div></div></div><div class="suite"></div></section>`:''}
+   ${scene==='verset'?`<section id="verset" class="bas"><div class="carte"><div class="fond p1"></div><div class="fond p2"></div><div class="fond p3"></div><div class="filigrane"><i>${window.EMBLEME}</i></div></div><div class="contenu"><div class="ref"><b></b><span></span></div><div class="zone"><div class="texte"></div></div><div class="mention"></div></div><div class="suite"></div></section>`:''}
    <div id="logo" class="brique gauche off"><div class="forme"><img class="monte" src="${emb}" alt=""><div><b class="monte" style="--n:1">MOISSON GLORIEUSE</b><span class="monte" style="--n:2">CENTRE D’ÉVANGÉLISATION</span></div>${volets}</div></div>
-   <div id="haut"><div id="programme" class="brique droite off"><small class="monte"></small><strong class="monte" style="--n:1"></strong>${volets}</div><div id="direct" class="brique haut off"><div class="dedans"><i></i><span></span></div></div></div>
+   <div id="haut"><div id="direct" class="brique haut off"><div class="dedans"><i></i><span></span></div></div></div>
    ${scene==='camera'?`<section id="orateur"><div class="carre"><img src="${emb}" alt=""></div><div class="corps"><div class="nom"></div><div class="titre"></div></div>
      <svg class="pages" viewBox="0 0 250 168"><path d="M0 0 C70 14 160 40 250 104 C160 62 70 48 0 46Z" fill="var(--papier)"/><path d="M0 58 C80 62 150 82 216 126 C140 98 70 88 0 88Z" fill="var(--clair)"/><path d="M0 110 C60 110 120 120 176 148 C120 136 60 132 0 168Z" fill="var(--ton)"/></svg></section>`:''}
-   <div id="ticker" class="brique gauche off"><div class="label"></div><div class="piste"><div class="ruban"></div></div><div class="heure"></div>${volets}</div>
+   <div id="programme" class="brique gauche off"><img class="filigrane" src="${emb}" alt=""><div class="embleme"><img class="monte" src="${emb}" alt=""></div><div class="type"><b class="monte" style="--n:1"></b><span class="monte" style="--n:2"></span></div>
+     <div class="theme"><small class="monte" style="--n:2">THÈME</small><strong class="monte" style="--n:3"></strong></div><div class="avec"><small class="monte" style="--n:4">Avec</small><b class="monte" style="--n:5"></b></div>${volets}</div>
+   <div id="ticker" class="brique gauche off"><div class="piste"><div class="ruban"></div></div><div class="heure"></div>${volets}</div>
   </div>`;
 const $=s=>document.querySelector(s), racine=document.documentElement;
 /* Ordre d'entree des briques, en secondes */
@@ -56,18 +58,24 @@ function orateur(o,retard=0){
   if(!o.on||!visible){ el.classList.remove('on'); return; }
   if(el.classList.contains('on')){ el.classList.remove('on'); attO=setTimeout(poser,1000); } else if(retard) attO=setTimeout(poser,retard); else poser();
 }
-/* Verset */
+/* Verset. En bas : carte arrondie a coin biseaute, hauteur ajustee au texte, reference dans une pastille.
+   Une mention de droits (©) reste ecrite en entier sous le texte. */
+const SIGLES={'Louis Segond 1910':'LSG','King James Version':'KJV','Berean Standard Bible':'BSB','World English Bible':'WEB','American Standard Version':'ASV'};
+const sigle=v=>!v?'':'('+(SIGLES[v]||(v.includes('©')?(v.startsWith('Bible du Semeur')?'BDS':v.split('©')[0].trim()):v))+')';
+const carte=(l,h)=>`path('M44 0 H${l} V40 L${l-74} ${h-34} Q${l-92} ${h} ${l-130} ${h} H44 Q0 ${h} 0 ${h-44} V44 Q0 0 44 0 Z')`;
 let attV=null;
-function verset(v,ticker,retard=0){
+function verset(v,retard=0){
   const el=$('#verset'); if(!el) return; clearTimeout(attV);
   const poser=()=>{
     const ouvert=el.classList.contains('on');
-    el.className=v.position+(ticker?'':' sansticker')+(ouvert?' on change':'');
+    el.className=v.position+(ouvert?' on change':'');
     const p=S.pages(v.texte,v.position), n=Math.min(v.page||0,p.length-1), t=el.querySelector('.texte'), z=el.querySelector('.zone');
-    el.querySelector('.ref b').textContent=v.ref; el.querySelector('.ref span').textContent=v.version||''; t.innerHTML='';
+    el.querySelector('.ref b').textContent=v.ref; const bas=v.position==='bas', droits=bas&&(v.version||'').includes('©'), c=el.querySelector('.carte');
+    el.querySelector('.ref span').textContent=bas?sigle(v.version):v.version||''; el.querySelector('.mention').textContent=droits?v.version:''; t.innerHTML='';
     S.mots(p[n]).forEach((m,i)=>{ const s=document.createElement('span'); s.textContent=m; s.style.setProperty('--i',Math.min(i,50)); t.append(s,' '); });
     el.querySelector('.suite').textContent=p.length>1?`${n+1} / ${p.length}`:'';
-    let f=v.position==='droite'?58:60; do{ t.style.fontSize=f+'px'; f-=1; }while(t.scrollHeight>z.clientHeight&&f>26);
+    let f=bas?52:58; do{ t.style.fontSize=f+'px'; f-=1; }while(t.scrollHeight>(bas?208:z.clientHeight)&&f>26);
+    if(bas){ const h=Math.max(190,t.scrollHeight+(droits?122:96)); el.style.height=h+'px'; c.style.clipPath=carte(1756,h); } else { el.style.height=''; c.style.clipPath=''; }
     void el.offsetWidth; el.classList.remove('change'); el.classList.add('on');
   };
   if(!v.on||!visible){ el.classList.remove('on'); return; }
@@ -77,20 +85,49 @@ function verset(v,ticker,retard=0){
     else { el.classList.remove('on'); attV=setTimeout(go,480); }
   } else if(retard) attV=setTimeout(go,retard); else go();
 }
+/* Bande du programme : le theme passe sur deux lignes puis retrecit s'il est long */
+function programme(p){
+  const b=$('#programme'), pose=(sel,t)=>{ b.querySelector(sel).textContent=t||''; }, montre=(sel,on)=>{ b.querySelector(sel).style.display=on?'':'none'; };
+  pose('.type b',p.type); pose('.type span',p.date); montre('.type',p.type||p.date); montre('.type span',p.date); b.querySelector('.type').classList.toggle('long',(p.type||'').length>16);
+  pose('.theme strong',p.titre); b.querySelector('.theme').style.visibility=p.titre?'':'hidden'; pose('.avec b',p.avec); montre('.avec',p.avec);
+  const t=b.querySelector('.theme strong'); let f=54; do{ t.style.fontSize=f+'px'; f-=2; }while(t.scrollHeight>86&&f>=24);
+}
+/* Programmation : chaque element a sa propre origine de cycle, partagee entre les scenes
+   pour que la cadence continue sans saut quand on passe de la camera au verset */
+const ELEMENTS=['logo','direct','programme','ticker'], ORIGINES='cemg-cadence';
+let origines={}, demande={}, montres='';
+const present=()=>Date.now()/1000;
+function garder(){ if(!L.apercu) try{ localStorage.setItem(ORIGINES,JSON.stringify(origines)); }catch(e){} }
+function relire(){ try{ Object.assign(origines,JSON.parse(localStorage.getItem(ORIGINES))||{}); }catch(e){} }
+/* Reglage change dans la regie : l'element repart tout de suite, sans son delai d'entree */
+function relancer(avant,apres){
+  const on=(s,k)=>k==='logo'?s.logo:s[k].on;
+  ELEMENTS.forEach(k=>{ const a=avant.cadence[k], b=apres.cadence[k], change=JSON.stringify(a)!==JSON.stringify(b);
+    if(change||(on(apres,k)&&!on(avant,k))) origines[k]=present()-Math.max(0,+b.delai||0)+(a.style!==b.style?1:0); });
+  garder();
+}
+function placer(){
+  const t=present(), a={}; ELEMENTS.forEach(k=>{ a[k]=!!(visible&&demande[k]&&S.estAffiche(etat.cadence[k],origines[k]??t,t)); });
+  const cle=JSON.stringify(a); if(cle===montres) return; montres=cle;
+  $('#programme').classList.toggle('surticker',a.ticker);
+  racine.style.setProperty('--bas',(a.ticker?76:0)+(a.programme?116:0)+'px');
+  ELEMENTS.forEach(k=>$('#'+k).classList.toggle('off',!a[k]));
+}
+setInterval(placer,200);
 const diff=(k,v)=>{ const j=JSON.stringify(v); if(vieux[k]===j) return false; vieux[k]=j; return true; };
 function rendre(s,retards){
   etat=s; S.peindre(s); racine.style.setProperty('--r',s.habillage.rythme);
-  const p=s.programme, t=s.ticker, items=t.items.map(x=>x.trim()).filter(Boolean), tk=!!(t.on&&items.length), va=(id,on)=>$(id).classList.toggle('off',!(on&&visible));
+  const p=s.programme, t=s.ticker, items=t.items.map(x=>x.trim()).filter(Boolean), tk=!!(t.on&&items.length), pg=!!(p.on&&(p.type||p.titre));
   $('#direct span').textContent=s.direct.texte;
-  $('#programme small').textContent=[p.titre?p.type:'',p.date].filter(Boolean).join(' · '); $('#programme small').style.display=$('#programme small').textContent?'':'none';
-  $('#programme strong').textContent=p.titre||p.type;
-  $('#ticker .label').textContent=t.label; $('#ticker .label').style.display=t.label?'':'none'; $('.heure').style.display=t.heure?'':'none';
+  if(diff('programme',p)) programme(p);
+  $('.heure').style.display=t.heure?'':'none';
   if(diff('items',items)) construireRuban(items);
   $('#direct').style.width=s.direct.on?$('#direct .dedans').offsetWidth+'px':'0px';
-  va('#logo',s.logo); va('#direct',s.direct.on); va('#programme',p.on&&(p.type||p.titre)); va('#ticker',tk);
-  if($('#orateur')) $('#orateur').style.bottom=tk?'':'72px';
+  ELEMENTS.forEach(k=>{ const c=$('#'+k).classList, st=s.cadence[k].style; ['fondu','glisse','zoom','coupe'].forEach(n=>c.toggle('s-'+n,n===st)); c.toggle('libre',st!=='volet'); });
+  demande={logo:s.logo,direct:s.direct.on,programme:pg,ticker:tk}; montres=''; placer();
+  const bas=(tk?76:0)+(pg?116:0); racine.style.setProperty('--resa',(bas||16)+'px');   /* place reservee : l'orateur et le verset ne bougent pas a chaque cycle */
   if(diff('orateur',[s.orateur,visible])||retards) orateur(s.orateur,retards&&retards.orateur);
-  if(diff('verset',[s.verset,t.on,visible])||retards) verset(s.verset,tk,retards&&retards.verset);
+  if(diff('verset',[s.verset,bas,visible])||retards) verset(s.verset,retards&&retards.verset);
 }
 /* Entree en scene. Si l'autre scene habillee est deja a l'antenne, logo, programme et
    bandeau restent en place : seuls l'orateur ou le verset s'animent. */
@@ -99,13 +136,14 @@ function entrer(continuite){
   racine.classList.add('fige'); visible=false; ['#orateur','#verset'].forEach(i=>$(i)&&$(i).classList.remove('on'));
   if(!continuite) document.querySelectorAll('.brique').forEach(b=>b.classList.add('off'));
   void document.body.offsetWidth; racine.classList.remove('fige');
+  if(continuite) relire(); else { ELEMENTS.forEach(k=>origines[k]=present()); garder(); }
   visible=on; if(!on){ rendre(etat); return; }
   Object.entries(ORDRE).forEach(([i,d])=>$(i).style.setProperty('--d',continuite?'0s':d+'s'));
   rendre(etat,{orateur:(continuite?.3:RETARD.orateur)*1000*r,verset:(continuite?.3:RETARD.verset)*1000*r});
   fini=setTimeout(()=>Object.keys(ORDRE).forEach(i=>$(i).style.removeProperty('--d')),3000*r);
 }
 function recevoir(s){
-  const rejouer=s.habillage.jeton!==jeton, bascule=s.habillage.on!==etat.habillage.on; jeton=s.habillage.jeton; etat=s;
+  const rejouer=s.habillage.jeton!==jeton, bascule=s.habillage.on!==etat.habillage.on; jeton=s.habillage.jeton; relancer(etat,s); etat=s;
   if(rejouer||(bascule&&s.habillage.on)) entrer(false); else { visible=s.habillage.on; rendre(s); }
 }
 document.fonts.ready.then(()=>{ rendre(etat); entrer(false); });

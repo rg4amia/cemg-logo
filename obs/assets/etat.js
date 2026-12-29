@@ -14,12 +14,14 @@ const DEFAUT={
   theme:'bronze', perso:['#24130a','#8a5a2b','#e6b06a'],
   logo:true,
   direct:{on:true,texte:'DIRECT'},
-  programme:{on:true,type:'Culte',titre:'La moisson est grande',date:''},
-  ticker:{on:true,label:'INFOS',vitesse:110,heure:true,x0:0,t0:0,items:[
+  programme:{on:true,type:'Culte',titre:'La moisson est grande',date:'',avec:'Papa Kouassi'},
+  ticker:{on:true,vitesse:110,heure:true,x0:0,t0:0,items:[
     'Bienvenue au Centre d’Évangélisation La Moisson Glorieuse',
     'Gaou de Jésus : la campagne d’évangélisation est lancée',
     'Nous contacter : +225 01 41 57 31 76',
     'Bonoua Barrage, tout droit après Lantene']},
+  /* Programmation de chaque element. mode : toujours, boucle (duree / pause) ou une (une seule fois). Temps en secondes */
+  cadence:Object.fromEntries(['logo','direct','programme','ticker'].map(k=>[k,{style:'volet',delai:0,mode:'toujours',duree:30,pause:60}])),
   orateurs:[{nom:'Papa Kouassi',titre:'Président fondateur'}],
   orateur:{on:false,nom:'Papa Kouassi',titre:'Président fondateur',duree:0,jeton:0},
   verset:{on:false,ref:'Matthieu 9:37',texte:'Alors il dit à ses disciples : La moisson est grande, mais il y a peu d’ouvriers.',version:'Louis Segond 1910',position:'bas',page:0},
@@ -39,7 +41,7 @@ const canal='BroadcastChannel' in window?new BroadcastChannel(CLE):null;
 const mots=t=>(t||'').trim().replace(/\s+/g,' ').replace(/ ([;:!?»])/g,'\u00a0$1').replace(/« /g,'«\u00a0').split(' ').filter(Boolean);
 /* Coupe un passage long en pages, de preference a une ponctuation */
 function pages(texte,position){
-  const max=position==='droite'?300:330, m=mots(texte), tout=m.join(' ');
+  const max=position==='droite'?300:210, m=mots(texte), tout=m.join(' ');
   if(tout.length<=max*1.15) return [tout];
   const out=[]; let p='';
   for(const w of m){
@@ -50,7 +52,10 @@ function pages(texte,position){
   if(p){ if(out.length&&p.length<50) out[out.length-1]+=' '+p; else out.push(p); }
   return out;
 }
-window.CEMG={CLE,THEMES,DEFAUT,copie,fusion,lire,canal,pages,mots,
+/* L'element est-il affiche a l'instant t (s), pour un cycle commence a l'instant o ? */
+function estAffiche(c,o,t){ const a=t-o-Math.max(0,+c.delai||0), d=Math.max(1,+c.duree||1), p=Math.max(1,+c.pause||1);
+  return a<0?false:c.mode==='une'?a<d:c.mode==='boucle'?a%(d+p)<d:true; }
+window.CEMG={CLE,estAffiche,THEMES,DEFAUT,copie,fusion,lire,canal,pages,mots,
   ecrire(s){ try{ localStorage.setItem(CLE,JSON.stringify(s)); }catch(e){} canal&&canal.postMessage({t:'etat',s}); },
   couleurs:s=>s.theme==='perso'?s.perso:(THEMES[s.theme]||THEMES.bronze).c,
   peindre(s){ const c=this.couleurs(s),r=document.documentElement.style; r.setProperty('--fond',c[0]); r.setProperty('--ton',c[1]); r.setProperty('--clair',c[2]); r.setProperty('--encre',c[0]); }

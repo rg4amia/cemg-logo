@@ -32,6 +32,7 @@ button{font:600 15px/1.2 Texte;color:var(--txt);background:#343842;border:0;bord
 .liste div{display:flex;gap:6px}.liste button:first-child{flex:1;text-align:left;font-weight:400;min-width:0;overflow-wrap:anywhere}.liste b{font-weight:600}.liste .x{color:var(--doux);width:38px;padding:0}
 .liste .vif{box-shadow:inset 4px 0 0 #d3202f}
 .themes{display:flex;flex-wrap:wrap;gap:8px}.themes button{display:flex;align-items:center;gap:8px;padding:7px 11px 7px 8px;font-weight:400}.themes button[aria-pressed=true]{outline:2px solid var(--clair)}.themes i{width:24px;height:24px;border-radius:4px}
+.cadence{border-top:1px solid var(--bord);padding-top:8px}.cadence summary{font:400 14px/1.35 Texte;color:var(--doux)}.cadence .grille{margin-top:10px}
 .note{font-size:13px;color:var(--doux)}.note:empty{display:none}.err{color:#ff9c94}
 .choix{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 10px}.choix button{padding:6px 10px;font-weight:400}.choix button[aria-pressed=true]{outline:2px solid var(--clair)}
 .ecran{position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:6px;background:#000}.ecran iframe{position:absolute;left:0;top:0;width:1920px;height:1080px;border:0;transform-origin:0 0;pointer-events:none}
