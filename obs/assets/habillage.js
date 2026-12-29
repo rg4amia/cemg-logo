@@ -13,8 +13,7 @@ document.body.innerHTML=`
    ${scene==='verset'?`<section id="verset" class="bas"><div class="carte"><div class="fond p1"></div><div class="fond p2"></div><div class="fond p3"></div><div class="filigrane"><i>${window.EMBLEME}</i></div></div><div class="contenu"><div class="ref"><b></b><span></span></div><div class="zone"><div class="texte"></div></div><div class="mention"></div></div><div class="suite"></div></section>`:''}
    <div id="logo" class="brique gauche off"><div class="forme"><img class="monte" src="${emb}" alt=""><div><b class="monte" style="--n:1">MOISSON GLORIEUSE</b><span class="monte" style="--n:2">CENTRE D’ÉVANGÉLISATION</span></div>${volets}</div></div>
    <div id="haut"><div id="direct" class="brique haut off"><div class="dedans"><i></i><span></span></div></div></div>
-   ${scene==='camera'?`<section id="orateur"><div class="carre"><img src="${emb}" alt=""></div><div class="corps"><div class="nom"></div><div class="titre"></div></div>
-     <svg class="pages" viewBox="0 0 250 168"><path d="M0 0 C70 14 160 40 250 104 C160 62 70 48 0 46Z" fill="var(--papier)"/><path d="M0 58 C80 62 150 82 216 126 C140 98 70 88 0 88Z" fill="var(--clair)"/><path d="M0 110 C60 110 120 120 176 148 C120 136 60 132 0 168Z" fill="var(--ton)"/></svg></section>`:''}
+   ${scene==='camera'?`<section id="orateur"><div class="corps"><div class="carte"><div class="carre"><img src="${emb}" alt=""></div><div class="nom"></div></div></div><div class="titre"></div></section>`:''}
    <div id="programme" class="brique gauche off"><img class="filigrane" src="${emb}" alt=""><div class="embleme"><img class="monte" src="${emb}" alt=""></div><div class="type"><b class="monte" style="--n:1"></b><span class="monte" style="--n:2"></span></div>
      <div class="theme"><small class="monte" style="--n:2">THÈME</small><strong class="monte" style="--n:3"></strong></div><div class="avec"><small class="monte" style="--n:4">Avec</small><b class="monte" style="--n:5"></b></div>${volets}</div>
    <div id="ticker" class="brique gauche off"><div class="piste"><div class="ruban"></div></div><div class="heure"></div>${volets}</div>
@@ -47,11 +46,14 @@ heure(); setInterval(heure,2000);
 let minuteur=null, attO=null;
 function orateur(o,retard=0){
   const el=$('#orateur'); if(!el) return; clearTimeout(minuteur); clearTimeout(attO);
-  const poser=()=>{
+  const poser=()=>{ const m=attO; Promise.all(['700 72px Titre','600 30px Texte'].map(f=>document.fonts.load(f).catch(()=>{}))).then(()=>{ if(m===attO&&etat.orateur.on&&visible) montrer(); }); };
+  const montrer=()=>{
     const n=el.querySelector('.nom'), t=el.querySelector('.titre'); n.innerHTML=''; let i=0;
     for(const c of o.nom.toLocaleUpperCase('fr')){ const s=document.createElement('span'); s.textContent=c; s.style.setProperty('--i',i++); n.append(s); }
     n.style.fontSize=o.nom.length>30?'50px':o.nom.length>22?'60px':'';
     t.innerHTML='<span></span>'; t.firstChild.textContent=o.titre; t.style.display=o.titre?'':'none';
+    /* La carte s'elargit si la fonction est plus longue que le nom */
+    const c=el.querySelector('.carte'); c.style.width=''; const l=Math.max(c.offsetWidth,o.titre?t.offsetWidth+210:0); c.style.width=l+'px'; c.style.clipPath=carte(l,140);
     void el.offsetWidth; el.classList.add('on');
     if(o.duree>0) minuteur=setTimeout(()=>el.classList.remove('on'),o.duree*1000);
   };
@@ -62,7 +64,8 @@ function orateur(o,retard=0){
    Une mention de droits (©) reste ecrite en entier sous le texte. */
 const SIGLES={'Louis Segond 1910':'LSG','King James Version':'KJV','Berean Standard Bible':'BSB','World English Bible':'WEB','American Standard Version':'ASV'};
 const sigle=v=>!v?'':'('+(SIGLES[v]||(v.includes('©')?(v.startsWith('Bible du Semeur')?'BDS':v.split('©')[0].trim()):v))+')';
-const carte=(l,h)=>`path('M44 0 H${l} V40 L${l-74} ${h-34} Q${l-92} ${h} ${l-130} ${h} H44 Q0 ${h} 0 ${h-44} V44 Q0 0 44 0 Z')`;
+const carte=(l,h)=>{ const d=Math.min(74,h*.45-18), x=l-d-34*d/(h-74), a=v=>Math.round(v*10)/10;   /* biseau : la courbe prolonge la pente */
+  return `path('M44 0 H${l} V40 L${a(l-d)} ${h-34} Q${a(x)} ${h} ${a(x-38)} ${h} H44 Q0 ${h} 0 ${h-44} V44 Q0 0 44 0 Z')`; };
 let attV=null;
 function verset(v,retard=0){
   const el=$('#verset'); if(!el) return; clearTimeout(attV);
