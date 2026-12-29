@@ -9,10 +9,10 @@ body{background:var(--bg);color:var(--txt);font:400 15px/1.4 Texte,sans-serif;pa
 header{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0 0;display:grid;gap:10px;margin-bottom:12px}
 .tete{display:flex;align-items:center;gap:10px}.tete img{height:30px}.tete b{font:700 21px/1 Titre;white-space:nowrap}
 #lien{margin-left:auto;font-size:13px;line-height:1.25;color:var(--doux);display:flex;gap:7px;align-items:center;text-align:right}#lien:before{content:'';flex:none;width:9px;height:9px;border-radius:50%;background:#e0a030}#lien.ok:before{background:#3ecf7a}
-#scenes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}@media(min-width:560px){#scenes{grid-template-columns:repeat(7,1fr)}}
+#scenes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}@media(min-width:560px){#scenes{grid-template-columns:repeat(8,1fr)}}
 #scenes button{padding:13px 4px;font:700 19px/1 Titre;letter-spacing:.2px}
 #scenes button[aria-current=true]{background:#d3202f;color:#fff}
-#onglets{display:flex;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--bord)}
+#onglets{display:flex;flex-wrap:wrap;scrollbar-width:none;border-bottom:1px solid var(--bord)}
 #onglets button{background:none;border-radius:0;padding:9px 8px;flex:1 0 auto;font-weight:400;color:var(--doux);white-space:nowrap;border-bottom:3px solid transparent}
 #onglets button:hover{color:var(--txt)}#onglets button[aria-selected=true]{color:var(--txt);font-weight:600;border-color:var(--clair)}
 main{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}

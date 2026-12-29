@@ -93,6 +93,20 @@
  <section><h2>Départements</h2><label>Un par ligne<textarea id="foDeps" rows="8"></textarea></label></section>
 </div>
 
+<div class="panneau" data-o="annee" data-nom="Fin d’année">
+ <section><h2>Habillage de fin d’année</h2><p class="note">Un clic passe toutes les scènes en bleu nuit et or, ajoute la guirlande et remplit les textes. Un second clic remet vos couleurs et vos textes d’avant.</p>
+  <button class="antenne" id="nGo"></button>
+  <p class="note">Les textes se modifient ensuite dans Habillage (thème, orateur, bandeau) et Écrans (intro, fin).</p></section>
+ <section><h2>Décompte de minuit</h2>
+  <label>Avant minuit<select id="nMode"><option value="plein">Écran plein</option><option value="camera">Bande sur la caméra</option></select></label>
+  <p class="note">La dernière minute s’affiche en très grand. À minuit, les vœux et le feu d’artifice se lancent seuls, puis la caméra réapparaît.</p>
+  <button id="nEssai">Répéter les 12 dernières secondes dans l’aperçu</button>
+  <button class="antenne" id="nLance"></button><p class="note">À utiliser si le pasteur annonce la nouvelle année avant ou après l’horloge de l’ordinateur.</p></section>
+ <section><h2>Textes</h2><label>Titre du décompte<input id="nTitre"></label><label>Vœux (l’année s’ajoute toute seule)<input id="nVoeux"></label>
+  <div class="duo"><label>Verset des vœux<input id="nVerset"></label><label>Référence<input id="nRef"></label></div>
+  <label>Versets pendant l’attente : texte | référence<textarea id="nParoles" rows="6"></textarea></label></section>
+</div>
+
 <div class="panneau" data-o="ecrans" data-nom="Écrans">
  <section><h2>Intro</h2>
   <div class="ligne"><span>Compte à rebours avant le générique</span><span class="inter"><input type="checkbox" id="iCompte" aria-label="Compte à rebours"><i></i></span></div>

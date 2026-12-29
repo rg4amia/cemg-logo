@@ -8,6 +8,7 @@ const THEMES={
   bleu:{nom:'Bleu',c:['#0d2147','#2a65ab','#a4cdf7']},
   violet:{nom:'Violet',c:['#2a0a20','#6f2150','#eaa8cc']},
   vert:{nom:'Vert',c:['#0b2a1f','#1f6b4a','#9adbb8']},
+  fete:{nom:'Fin d’année',c:['#0a1233','#8f6512','#f6d06f']},
   perso:{nom:'Personnalisé',c:null}
 };
 const DEFAUT={
@@ -30,10 +31,13 @@ const DEFAUT={
   chants:[],
   louange:{on:false,titre:'',auteur:'',texte:'',page:-1},   /* page -1 : chant pret, rien d'affiche encore */
   habillage:{on:true,rythme:1,jeton:0,discret:true},   /* discret : programme et bandeau s'effacent pendant un verset ou des paroles */
-  scenes:{intro:'CEMG Intro',camera:'CEMG Caméra',louange:'CEMG Louange',verset:'CEMG Verset',info:'CEMG Infos',pause:'CEMG Pause',fin:'CEMG Fin'},
+  scenes:{intro:'CEMG Intro',camera:'CEMG Caméra',louange:'CEMG Louange',verset:'CEMG Verset',info:'CEMG Infos',annee:'CEMG Nouvel An',pause:'CEMG Pause',fin:'CEMG Fin'},
   intro:{compte:true,mode:'duree',minutes:5,heure:'09:30',accroche:'Le programme commence dans',auto:true,jeton:0},
   pause:{titre:'Nous revenons dans un instant',texte:'Restez avec nous.'},
   qr:{on:true,numero:'+225 01 41 57 31 76',titre1:'Besoin de prière ? Écrivez-nous',message1:'Bonjour, j’ai besoin de prière.',titre2:'Je veux Jésus-Christ !!!',message2:'Bonjour, je veux Jésus-Christ !'},
+  /* Fin d'annee. avant : textes et couleurs d'origine, rendus quand on quitte l'habillage. annonce : annee dont les voeux sont lances a la main */
+  fete:{on:false,avant:null,mode:'plein',annonce:0,titre:'Ensemble, entrons dans la nouvelle année',voeux:'Bonne et heureuse année',verset:'Que l’Éternel te bénisse, et qu’il te garde !',ref:'Nombres 6:24',
+    paroles:['Jusqu’ici l’Éternel nous a secourus. | 1 Samuel 7:12','Tu couronnes l’année de tes biens. | Psaume 65:12','Voici, je vais faire une chose nouvelle, sur le point d’arriver. | Ésaïe 43:19']},
   /* Scene Infos. Cultes et cellules : « Jour | Titre | Horaire ou lieu | ... », une ligne par rendez-vous. page vide : toutes en boucle */
   info:{v:3,page:'',duree:12,nettoyage:true,famille:'',semaine:'',
     cultes:['Mercredi | Culte d’enseignement | 18 h 30 – 20 h','Vendredi | Culte de délivrance et de restauration | 18 h 30 – 20 h | Dernier vendredi du mois : jusqu’à 20 h 30','Dimanche | Culte de célébration | 8 h 30 – 11 h 30'],
@@ -108,7 +112,10 @@ function dessinQR(lien,taille){
 const lundi=()=>{ const d=new Date(); d.setHours(12,0,0,0); d.setDate(d.getDate()-(d.getDay()+6)%7); return d; };
 const semaine=()=>{ const d=lundi(), z=n=>String(n).padStart(2,'0'); return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}`; };
 
-window.CEMG={TRIBUS,lundi,semaine,dessinQR,diapos,lienWhatsApp,CLE,POLICES,installee,nette,estAffiche,THEMES,DEFAUT,copie,fusion,lire,canal,pages,mots,
+/* Annee celebree et instant de minuit. Du 1er au 15 janvier, c'est l'annee qui vient de commencer */
+const nouvelAn=()=>{ const d=new Date(), an=d.getFullYear()+(d.getMonth()===0&&d.getDate()<=15?0:1); return {an,minuit:+new Date(an,0,1)}; };
+
+window.CEMG={nouvelAn,TRIBUS,lundi,semaine,dessinQR,diapos,lienWhatsApp,CLE,POLICES,installee,nette,estAffiche,THEMES,DEFAUT,copie,fusion,lire,canal,pages,mots,
   ecrire(s){ try{ localStorage.setItem(CLE,JSON.stringify(s)); }catch(e){} canal&&canal.postMessage({t:'etat',s}); },
   couleurs:s=>s.theme==='perso'?s.perso:(THEMES[s.theme]||THEMES.bronze).c,
   peindre(s){ polices(s); const c=this.couleurs(s),r=document.documentElement.style; r.setProperty('--fond',c[0]); r.setProperty('--ton',c[1]); r.setProperty('--clair',c[2]); r.setProperty('--encre',c[0]); }

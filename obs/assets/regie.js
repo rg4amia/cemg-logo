@@ -4,7 +4,7 @@ const env=()=>{ clearTimeout(delai); S.ecrire(s); maj(); };
 const plusTard=(ms=350)=>{ clearTimeout(delai); delai=setTimeout(env,ms); };
 
 /* ---------- Liaison avec OBS ---------- */
-const ROLES={intro:'Intro',camera:'Caméra',louange:'Louange',verset:'Verset',info:'Infos',pause:'Pause',fin:'Fin'};
+const ROLES={intro:'Intro',camera:'Caméra',louange:'Louange',verset:'Verset',info:'Infos',annee:'Nouvel An',pause:'Pause',fin:'Fin'};
 let relais={}, obs={scenes:[],courante:null,transitions:[],transition:null};
 const vivants=()=>Object.values(relais).filter(r=>r.obs&&!r.apercu&&Date.now()-r.vu<8000);
 const relaisSur=()=>vivants().find(r=>r.niveau>=4);
@@ -15,7 +15,7 @@ function aller(role){
   montrer(role);
   const n=s.scenes[role], r=relaisSur();
   if(!r) return alerte(vivants().length?'OBS refuse le changement de scène : dans les propriétés d’une source Navigateur CEMG, mettez « Autorisations de la page » sur « Accès avancé à OBS ».':'OBS n’est pas relié : seul l’aperçu change.');
-  if(obs.scenes.length&&!obs.scenes.includes(n)) return alerte(`La scène « ${n} » n’existe pas dans OBS. Choisissez-en une autre dans Réglages.`);
+  if(obs.scenes.length&&!obs.scenes.includes(n)) return alerte(`La scène « ${n} » n’est pas encore dans OBS. Quittez OBS, double-cliquez sur « Installer dans OBS.command », puis rouvrez OBS.`);
   alerte(); if(obs.courante===n) return;
   dire({t:'scene!',cible:r.id,nom:n}); clearTimeout(verif);
   verif=setTimeout(()=>{ if(obs.courante!==n) alerte('OBS n’a pas confirmé le changement de scène.'); },2500);
@@ -44,20 +44,20 @@ function reglagesScenes(){
 $('rTrans').onchange=()=>{ const r=relaisSur(); if(r) dire({t:'transition!',cible:r.id,nom:$('rTrans').value}); };
 
 /* ---------- Aperçu et onglets ---------- */
-const PAGES={intro:'scene-intro.html',camera:'scene-1-camera-habillage.html',louange:'scene-louange.html',verset:'scene-2-camera-habillage-verset.html',info:'scene-info.html',pause:'scene-pause.html',fin:'scene-fin.html'};
+const PAGES={intro:'scene-intro.html',camera:'scene-1-camera-habillage.html',louange:'scene-louange.html',verset:'scene-2-camera-habillage-verset.html',info:'scene-info.html',annee:'scene-nouvel-an.html',pause:'scene-pause.html',fin:'scene-fin.html'};
 let vue='camera', charge='';
 function taille(){ const f=$('aEcran').firstChild; if(f) f.style.transform=`scale(${$('aEcran').clientWidth/1920})`; }
 function montrer(r,force){ vue=r; document.querySelectorAll('#aChoix button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r===r)); if(!$('voir').open){ $('aEcran').innerHTML=''; charge=''; return; }
   if(charge===r&&!force) return; charge=r; const f=cree('iframe'); f.src=PAGES[r]+'?apercu'; f.title='Aperçu '+ROLES[r]; $('aEcran').replaceChildren(f); taille(); }
 $('voir').ontoggle=()=>montrer(vue); new ResizeObserver(taille).observe($('aEcran'));
-const VUE_ONGLET={infos:'info',louange:'louange',verset:'verset',orateur:'camera',habillage:'camera',ecrans:'intro'};
+const VUE_ONGLET={annee:'annee',infos:'info',louange:'louange',verset:'verset',orateur:'camera',habillage:'camera',ecrans:'intro'};
 document.querySelectorAll('.panneau').forEach(p=>{ const b=cree('button','',p.dataset.nom); b.setAttribute('role','tab'); b.dataset.o=p.dataset.o; p.setAttribute('role','tabpanel'); p.setAttribute('aria-label',p.dataset.nom); b.onclick=()=>onglet(p.dataset.o); $('onglets').append(b); });
 function onglet(o){ document.querySelectorAll('.panneau').forEach(p=>p.classList.toggle('on',p.dataset.o===o)); document.querySelectorAll('#onglets button').forEach(b=>b.setAttribute('aria-selected',b.dataset.o===o)); if(VUE_ONGLET[o]) montrer(VUE_ONGLET[o]); }
 
 /* ---------- Champs appliques en direct : [champ, groupe, cle] ---------- */
 const lies=[['dOn','direct','on'],['dTexte','direct','texte'],['pOn','programme','on'],['pType','programme','type'],['pTitre','programme','titre'],['pDate','programme','date'],['pAvec','programme','avec'],['tOn','ticker','on'],['tVit','ticker','vitesse'],['tHeure','ticker','heure'],
- ['hOn','habillage','on'],['hRythme','habillage','rythme'],['hDiscret','habillage','discret'],['fProchain','fin','prochain'],['foPage','info','page'],['foDuree','info','duree'],['foNet','info','nettoyage'],['foFam','info','famille'],['qOn','qr','on'],['qNum','qr','numero'],['qT1','qr','titre1'],['qM1','qr','message1'],['qT2','qr','titre2'],['qM2','qr','message2'],['iCompte','intro','compte'],['iMode','intro','mode'],['iMin','intro','minutes'],['iHeure','intro','heure'],['iAccroche','intro','accroche'],['iAuto','intro','auto'],['paTitre','pause','titre'],['paTexte','pause','texte'],['fTitre','fin','titre'],['fTexte','fin','texte'],['vAuto','regie','autoVerset']];
-const LIGNES=[['tItems','ticker','items'],['fLignes','fin','lignes'],['foCultes','info','cultes'],['foCellules','info','cellules'],['foDeps','info','departements']];
+ ['hOn','habillage','on'],['hRythme','habillage','rythme'],['hDiscret','habillage','discret'],['fProchain','fin','prochain'],['foPage','info','page'],['foDuree','info','duree'],['foNet','info','nettoyage'],['foFam','info','famille'],['nMode','fete','mode'],['nTitre','fete','titre'],['nVoeux','fete','voeux'],['nVerset','fete','verset'],['nRef','fete','ref'],['qOn','qr','on'],['qNum','qr','numero'],['qT1','qr','titre1'],['qM1','qr','message1'],['qT2','qr','titre2'],['qM2','qr','message2'],['iCompte','intro','compte'],['iMode','intro','mode'],['iMin','intro','minutes'],['iHeure','intro','heure'],['iAccroche','intro','accroche'],['iAuto','intro','auto'],['paTitre','pause','titre'],['paTexte','pause','texte'],['fTitre','fin','titre'],['fTexte','fin','texte'],['vAuto','regie','autoVerset']];
+const LIGNES=[['tItems','ticker','items'],['fLignes','fin','lignes'],['nParoles','fete','paroles'],['foCultes','info','cultes'],['foCellules','info','cellules'],['foDeps','info','departements']];
 lies.forEach(([i,a,b])=>$(i).addEventListener('input',()=>{ const e=$(i), c=e.type==='checkbox';
   if(i==='tVit'){ const t=s.ticker, n=Date.now()/1000; t.x0=(+t.x0||0)+t.vitesse*(n-(+t.t0||0)); t.t0=n; }   /* le bandeau ne saute pas quand la vitesse change */
   if(i==='iMin'&&!(+e.value>0)) return;
@@ -251,6 +251,21 @@ $('yTester').onclick=async()=>{ Bi.cle($('yCle').value); const m=$('yMsg'), dis=
   if(!Bi.cle()) return dis('Clé effacée. Le texte du Semeur se colle à la main.'); dis('Vérification…'); const f=await Bi.mention('bds'); dis(f.err||'La Bible du Semeur est prête.',!!f.err); };
 
 /* ---------- Remise a zero et affichage ---------- */
+/* Fin d'annee : un bouton change couleurs et textes d'un coup, le meme les remet comme avant */
+const TEXTES_FETE=[['programme','type'],['programme','titre'],['programme','date'],['intro','accroche'],['fin','titre'],['fin','texte'],['ticker','items']];
+$('nGo').onclick=()=>{
+  const f=s.fete, {an}=S.nouvelAn();
+  if(f.on){ const a=f.avant; f.on=false; f.avant=null; f.annonce=0; if(a){ s.theme=a.theme; TEXTES_FETE.forEach(([g,k],i)=>s[g][k]=a.textes[i]); } }
+  else { f.avant=S.copie({theme:s.theme,textes:TEXTES_FETE.map(([g,k])=>s[g][k])}); f.on=true; f.annonce=0; s.theme='fete';
+    const neuf=['Culte de fin d’année','Jusqu’ici l’Éternel nous a secourus','31 décembre '+(an-1),'Notre culte de fin d’année commence dans','Bonne et heureuse année '+an,'Que l’Éternel te bénisse, et qu’il te garde !',
+      [`Merci Seigneur pour l’année ${an-1}`,`Le Centre d’Évangélisation La Moisson Glorieuse vous souhaite une année ${an} bénie`,...s.ticker.items]];
+    TEXTES_FETE.forEach(([g,k],i)=>s[g][k]=neuf[i]); }
+  remplir(); env(); };
+$('nEssai').onclick=()=>{ $('voir').open=true; const pret=charge==='annee'; montrer('annee'); setTimeout(()=>dire({t:'essai-annee'}),pret?0:1200); $('voir').scrollIntoView({block:'nearest',behavior:'smooth'}); };
+$('nLance').onclick=()=>{ const {an}=S.nouvelAn(); s.fete.annonce=s.fete.annonce===an?0:an; env(); if(s.fete.annonce&&(relaisSur()||vue!=='annee')) aller('annee'); };
+function majAnnee(){ const f=s.fete, {an}=S.nouvelAn(), la=f.annonce===an;
+  $('nGo').textContent=f.on?'Revenir à l’habillage normal':'Activer l’habillage de fin d’année'; $('nGo').classList.toggle('on',f.on);
+  $('nLance').textContent=la?'Revenir au décompte':`Lancer « ${f.voeux} ${an} » maintenant`; $('nLance').classList.toggle('on',la); }
 /* Famille de nettoyage : le nom saisi est lie a la semaine en cours, il ne reste pas a l'ecran la semaine suivante */
 $('foFam').append(...S.TRIBUS.map(n=>cree('option','',n)));
 $('foFam').addEventListener('input',()=>{ s.info.semaine=S.semaine(); env(); });
@@ -269,7 +284,7 @@ $('raz').onclick=()=>{ const b=$('raz'), non=()=>{ delete b.dataset.sur; b.textC
   if(b.dataset.sur){ const sc=s.scenes; s=S.copie(S.DEFAUT); s.scenes=sc; remplir(); env(); non(); } else { b.dataset.sur=1; b.textContent='Tout effacer ? Cliquer encore pour confirmer'; setTimeout(non,4000); } };
 function maj(){
   $('aGo').textContent=s.appel.on?'Retirer le QR code de l’appel':'Afficher le QR code de l’appel'; $('aGo').classList.toggle('on',s.appel.on);
-  majInfos(); majQR(); if(window.majChants) majChants();
+  majAnnee(); majInfos(); majQR(); if(window.majChants) majChants();
   cadences.forEach(c=>c.maj()); polices.forEach(p=>p.maj());
   const o=s.orateur.on, mo=modifO(); $('oGo').textContent=o?(mo?'Remplacer à l’antenne':'Retirer l’orateur'):'Afficher l’orateur'; $('oGo').classList.toggle('on',o&&!mo);
   const v=s.verset.on, mv=modifV(); $('vGo').textContent=v?(mv?'Remplacer à l’antenne':'Retirer le verset'):'Afficher le verset'; $('vGo').classList.toggle('on',v&&!mv);
