@@ -35,8 +35,8 @@ const DEFAUT={
   pause:{titre:'Nous revenons dans un instant',texte:'Restez avec nous.'},
   qr:{on:true,numero:'+225 01 41 57 31 76',titre1:'Besoin de prière ? Écrivez-nous',message1:'Bonjour, j’ai besoin de prière.',titre2:'Je veux Jésus-Christ !!!',message2:'Bonjour, je veux Jésus-Christ !'},
   /* Scene Infos. Cultes et cellules : « Jour | Titre | Horaire ou lieu | ... », une ligne par rendez-vous. page vide : toutes en boucle */
-  info:{page:'',duree:12,nettoyage:true,famille:'',semaine:'',
-    cultes:['Mercredi | Culte d’enseignement | 18 h 30 – 20 h','Vendredi | Culte de délivrance et de restauration | 18 h 30 – 20 h | Dernier vendredi du mois : jusqu’à 20 h 30'],
+  info:{v:2,page:'',duree:12,nettoyage:true,famille:'',semaine:'',
+    cultes:['Mercredi | Culte d’enseignement | 18 h 30 – 20 h','Vendredi | Culte de délivrance et de restauration | 18 h 30 – 20 h | Dernier vendredi du mois : jusqu’à 20 h 30','Dimanche | Culte de célébration'],
     cellules:['Lundi | Quartier Résidentiel | Chez le frère Amessan | 19 h – 20 h','Mardi | Barrage, à l’antenne | Derrière Vase d’Honneur, chez le couple Kouamé | 19 h – 20 h','Jeudi | Derrière la pharmacie Bonoua | Chez le pasteur Baka | 19 h – 20 h'],
     departements:['Évangélisation','Service d’ordre','Intercession','Jeunesse','Mouvement des femmes','Multimédia','ÉcoDim, l’école du dimanche']},
   appel:{on:false},   /* second QR code par-dessus la camera ou la louange */
@@ -45,7 +45,13 @@ const DEFAUT={
 };
 const copie=o=>JSON.parse(JSON.stringify(o)), objet=o=>o&&typeof o==='object'&&!Array.isArray(o);
 function fusion(a,b){ for(const k in b) if(objet(b[k])&&objet(a[k])) fusion(a[k],b[k]); else if(b[k]!==undefined&&b[k]!==null) a[k]=b[k]; return a; }
-function lire(){ let s=null; try{ s=JSON.parse(localStorage.getItem(CLE)); }catch(e){} return fusion(copie(DEFAUT),s||{}); }
+function lire(){ let s=null; try{ s=JSON.parse(localStorage.getItem(CLE)); }catch(e){} if(s) actualiser(s); return fusion(copie(DEFAUT),s||{}); }
+/* Les douze fils de Jacob, orthographe de Louis Segond : familles de nettoyage */
+const TRIBUS=['Ruben','Siméon','Lévi','Juda','Dan','Nephthali','Gad','Aser','Issacar','Zabulon','Joseph','Benjamin'].map(n=>'Famille '+n);
+/* Reglages enregistres avant la version 2 : ajoute le dimanche une seule fois, retire un nom de famille hors liste */
+function actualiser(s){ const i=s.info; if(!i||i.v>=2) return; i.v=2;
+  if(Array.isArray(i.cultes)&&i.cultes.some(x=>x.trim())&&!i.cultes.some(x=>/^\s*dimanche/i.test(x))) i.cultes=[...i.cultes.filter(x=>x.trim()),'Dimanche | Culte de célébration'];
+  if(!TRIBUS.includes(i.famille)) i.famille=''; }
 const canal='BroadcastChannel' in window?new BroadcastChannel(CLE):null;
 /* La ponctuation reste collee au mot qui precede */
 const mots=t=>(t||'').trim().replace(/\s+/g,' ').replace(/ ([;:!?»])/g,'\u00a0$1').replace(/« /g,'«\u00a0').split(' ').filter(Boolean);
@@ -100,7 +106,7 @@ function dessinQR(lien,taille){
 const lundi=()=>{ const d=new Date(); d.setHours(12,0,0,0); d.setDate(d.getDate()-(d.getDay()+6)%7); return d; };
 const semaine=()=>{ const d=lundi(), z=n=>String(n).padStart(2,'0'); return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}`; };
 
-window.CEMG={lundi,semaine,dessinQR,diapos,lienWhatsApp,CLE,POLICES,installee,nette,estAffiche,THEMES,DEFAUT,copie,fusion,lire,canal,pages,mots,
+window.CEMG={TRIBUS,lundi,semaine,dessinQR,diapos,lienWhatsApp,CLE,POLICES,installee,nette,estAffiche,THEMES,DEFAUT,copie,fusion,lire,canal,pages,mots,
   ecrire(s){ try{ localStorage.setItem(CLE,JSON.stringify(s)); }catch(e){} canal&&canal.postMessage({t:'etat',s}); },
   couleurs:s=>s.theme==='perso'?s.perso:(THEMES[s.theme]||THEMES.bronze).c,
   peindre(s){ polices(s); const c=this.couleurs(s),r=document.documentElement.style; r.setProperty('--fond',c[0]); r.setProperty('--ton',c[1]); r.setProperty('--clair',c[2]); r.setProperty('--encre',c[0]); }

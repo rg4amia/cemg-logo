@@ -28,7 +28,7 @@ const PAGES={
     l.forEach(([jour,nom,heure,note],i)=>{
       const c=el('article'), h=el('h2'), j=jourDe(jour), corps=el('div','corps'); [...(jour||'')].forEach(x=>h.append(el('span','',x)));
       const bande=el('div','bande'); bande.append(h,el('i','reflet')); if(j===aujourdhui()) bande.append(badge());
-      corps.append(el('strong','',nom||''),el('div','heure',heure||'')); c.append(bande,corps);
+      corps.append(el('strong','',nom||'')); if(heure) corps.append(el('div','heure',heure)); c.append(bande,corps);
       if(note){ const m=note.match(/^dernier (\S+) du mois/i), k=m?jourDe(m[1]):-1; let vif=false;
         if(k>=0){ const d=dateDe(k), s=dateDe(k+7); vif=d.getMonth()!==s.getMonth(); }
         c.append(el('div','precision'+(vif?' vif':''),vif?note.replace(/^dernier (\S+) du mois/i,'Ce $1, dernier du mois'):note)); }

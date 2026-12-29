@@ -252,9 +252,10 @@ $('yTester').onclick=async()=>{ Bi.cle($('yCle').value); const m=$('yMsg'), dis=
 
 /* ---------- Remise a zero et affichage ---------- */
 /* Famille de nettoyage : le nom saisi est lie a la semaine en cours, il ne reste pas a l'ecran la semaine suivante */
-$('foFam').addEventListener('input',()=>{ s.info.semaine=S.semaine(); });
+$('foFam').append(...S.TRIBUS.map(n=>cree('option','',n)));
+$('foFam').addEventListener('input',()=>{ s.info.semaine=S.semaine(); env(); });
 function majInfos(){ const f=s.info.famille.trim(), ici=s.info.semaine===S.semaine(); $('foMsg').classList.toggle('err',!!f&&!ici);
-  $('foMsg').textContent=!f?'Sans nom, l’écran remercie la famille de service sans la nommer.':ici?'Affiché jusqu’à dimanche, puis masqué automatiquement.':`« ${f} » date d’une autre semaine et n’est plus affiché. Écrivez le nom de la famille de cette semaine.`; }
+  $('foMsg').textContent=!f?'Sans choix, l’écran remercie la famille de service sans la nommer.':ici?'Affiché jusqu’à dimanche, puis masqué automatiquement.':`« ${f} » date d’une autre semaine et n’est plus affiché. Choisissez la famille de cette semaine.`; }
 /* QR code de l'appel : reste sur Camera ou Louange si l'une des deux est a l'antenne, sinon passe sur Camera */
 $('aGo').onclick=()=>{
   if(!s.appel.on&&!S.lienWhatsApp(s.qr.numero,s.qr.message2)) return alerte('Le numéro WhatsApp est incomplet : corrigez-le dans l’onglet Écrans.');
