@@ -100,8 +100,17 @@
  <section><h2>Décompte de minuit</h2>
   <label>Avant minuit<select id="nMode"><option value="plein">Écran plein</option><option value="camera">Bande sur la caméra</option></select></label>
   <p class="note">La dernière minute s’affiche en très grand. À minuit, les vœux et le feu d’artifice se lancent seuls, puis la caméra réapparaît.</p>
-  <button id="nEssai">Répéter les 12 dernières secondes dans l’aperçu</button>
+  <button id="nEssai"></button><p class="note">La répétition passe aussi dans OBS (Aperçu et Programme), avec la musique. Le vrai décompte reprend seul 30 secondes après.</p>
   <button class="antenne" id="nLance"></button><p class="note">À utiliser si le pasteur annonce la nouvelle année avant ou après l’horloge de l’ordinateur.</p></section>
+ <section><h2>Départ automatique et musique</h2>
+  <label>Secondes avant minuit<input type="number" id="mAvant" min="5" max="120"></label>
+  <div class="ligne"><span>Passer seul sur l’écran Nouvel An</span><span class="inter"><input type="checkbox" id="mAuto" aria-label="Passer seul sur l’écran Nouvel An"><i></i></span></div>
+  <div class="ligne"><span>Lancer la musique</span><span class="inter"><input type="checkbox" id="mOn" aria-label="Lancer la musique"><i></i></span></div>
+  <label>Volume<input type="range" id="mVol" min="0" max="100" step="5"></label>
+  <label>Fichier, dans le dossier obs/musique<input id="mFichier" autocomplete="off" spellcheck="false"></label>
+  <div class="duo"><label>Moment fort du morceau (s)<input type="number" id="mFort" min="0" max="3600"></label><label>Durée après minuit (s)<input type="number" id="mApres" min="0" max="300"></label></div>
+  <p class="note" id="mInfo"></p><button id="mEcoute"></button><p class="note" id="mMsg" role="status"></p>
+  <p class="note">Le moment fort tombe pile à minuit. Le passage automatique demande l’habillage de fin d’année actif et une scène CEMG à l’antenne.</p></section>
  <section><h2>Textes</h2><label>Titre du décompte<input id="nTitre"></label><label>Vœux (l’année s’ajoute toute seule)<input id="nVoeux"></label>
   <div class="duo"><label>Verset des vœux<input id="nVerset"></label><label>Référence<input id="nRef"></label></div>
   <label>Versets pendant l’attente : texte | référence<textarea id="nParoles" rows="6"></textarea></label></section>

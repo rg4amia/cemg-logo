@@ -1235,10 +1235,10 @@
         "shutdown": false,
         "restart_when_active": false,
         "css": "",
-        "reroute_audio": false,
+        "reroute_audio": true,
         "webpage_control_level": 4
       },
-      "mixers": 0,
+      "mixers": 255,
       "sync": 0,
       "flags": 0,
       "volume": 1.0,
@@ -1252,7 +1252,7 @@
       "hotkeys": {},
       "deinterlace_mode": 0,
       "deinterlace_field_order": 0,
-      "monitoring_type": 0,
+      "monitoring_type": 2,
       "private_settings": {}
     },
     {

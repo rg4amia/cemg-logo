@@ -29,7 +29,7 @@ if(S.canal){
   S.canal.addEventListener('message',e=>{ const m=e.data;
     if(m.t==='pong'){ const neuf=!relais[m.id]; relais[m.id]={...m,vu:Date.now()}; if(neuf&&m.obs&&m.niveau>=2) dire({t:'infos?',cible:m.id}); etatLien(); }
     if(m.t==='scene'){ obs.courante=m.nom; clearTimeout(verif); etatLien(); }
-    if(m.t==='infos'){ const avant=JSON.stringify([obs.scenes,obs.transitions,obs.transition]); obs={scenes:m.scenes||[],courante:m.courante||obs.courante,transitions:m.transitions||[],transition:m.transition}; if(avant!==JSON.stringify([obs.scenes,obs.transitions,obs.transition])) reglagesScenes(); etatLien(); }
+    if(m.t==='infos'){ const avant=JSON.stringify([obs.scenes,obs.transitions,obs.transition]); obs={scenes:m.scenes||[],courante:m.courante||obs.courante,transitions:m.transitions||[],transition:m.transition,direct:!!(m.statut&&m.statut.streaming)}; if(avant!==JSON.stringify([obs.scenes,obs.transitions,obs.transition])) reglagesScenes(); etatLien(); }
   });
   const ping=()=>{ dire({t:'ping'}); const r=relaisSur(); if(r) dire({t:'infos?',cible:r.id}); setTimeout(etatLien,500); }; ping(); setInterval(ping,3000);
 }
@@ -56,7 +56,7 @@ function onglet(o){ document.querySelectorAll('.panneau').forEach(p=>p.classList
 
 /* ---------- Champs appliques en direct : [champ, groupe, cle] ---------- */
 const lies=[['dOn','direct','on'],['dTexte','direct','texte'],['pOn','programme','on'],['pType','programme','type'],['pTitre','programme','titre'],['pDate','programme','date'],['pAvec','programme','avec'],['tOn','ticker','on'],['tVit','ticker','vitesse'],['tHeure','ticker','heure'],
- ['hOn','habillage','on'],['hRythme','habillage','rythme'],['hDiscret','habillage','discret'],['fProchain','fin','prochain'],['foPage','info','page'],['foDuree','info','duree'],['foNet','info','nettoyage'],['foFam','info','famille'],['nMode','fete','mode'],['nTitre','fete','titre'],['nVoeux','fete','voeux'],['nVerset','fete','verset'],['nRef','fete','ref'],['qOn','qr','on'],['qNum','qr','numero'],['qT1','qr','titre1'],['qM1','qr','message1'],['qT2','qr','titre2'],['qM2','qr','message2'],['iCompte','intro','compte'],['iMode','intro','mode'],['iMin','intro','minutes'],['iHeure','intro','heure'],['iAccroche','intro','accroche'],['iAuto','intro','auto'],['paTitre','pause','titre'],['paTexte','pause','texte'],['fTitre','fin','titre'],['fTexte','fin','texte'],['vAuto','regie','autoVerset']];
+ ['hOn','habillage','on'],['hRythme','habillage','rythme'],['hDiscret','habillage','discret'],['fProchain','fin','prochain'],['foPage','info','page'],['foDuree','info','duree'],['foNet','info','nettoyage'],['foFam','info','famille'],['mOn','musique','on'],['mAuto','musique','auto'],['mAvant','musique','avant'],['mFichier','musique','fichier'],['mFort','musique','fort'],['mApres','musique','apres'],['mVol','musique','volume'],['nMode','fete','mode'],['nTitre','fete','titre'],['nVoeux','fete','voeux'],['nVerset','fete','verset'],['nRef','fete','ref'],['qOn','qr','on'],['qNum','qr','numero'],['qT1','qr','titre1'],['qM1','qr','message1'],['qT2','qr','titre2'],['qM2','qr','message2'],['iCompte','intro','compte'],['iMode','intro','mode'],['iMin','intro','minutes'],['iHeure','intro','heure'],['iAccroche','intro','accroche'],['iAuto','intro','auto'],['paTitre','pause','titre'],['paTexte','pause','texte'],['fTitre','fin','titre'],['fTexte','fin','texte'],['vAuto','regie','autoVerset']];
 const LIGNES=[['tItems','ticker','items'],['fLignes','fin','lignes'],['nParoles','fete','paroles'],['foCultes','info','cultes'],['foCellules','info','cellules'],['foDeps','info','departements']];
 lies.forEach(([i,a,b])=>$(i).addEventListener('input',()=>{ const e=$(i), c=e.type==='checkbox';
   if(i==='tVit'){ const t=s.ticker, n=Date.now()/1000; t.x0=(+t.x0||0)+t.vitesse*(n-(+t.t0||0)); t.t0=n; }   /* le bandeau ne saute pas quand la vitesse change */
@@ -261,11 +261,28 @@ $('nGo').onclick=()=>{
       [`Merci Seigneur pour l’année ${an-1}`,`Le Centre d’Évangélisation La Moisson Glorieuse vous souhaite une année ${an} bénie`,...s.ticker.items]];
     TEXTES_FETE.forEach(([g,k],i)=>s[g][k]=neuf[i]); }
   remplir(); env(); };
-$('nEssai').onclick=()=>{ $('voir').open=true; const pret=charge==='annee'; montrer('annee'); setTimeout(()=>dire({t:'essai-annee'}),pret?0:1200); $('voir').scrollIntoView({block:'nearest',behavior:'smooth'}); };
-$('nLance').onclick=()=>{ const {an}=S.nouvelAn(); s.fete.annonce=s.fete.annonce===an?0:an; env(); if(s.fete.annonce&&(relaisSur()||vue!=='annee')) aller('annee'); };
+/* Repetition : visible partout, y compris dans Apercu et Programme d'OBS. Second clic demande si un direct est en cours */
+const enEssai=()=>Date.now()<(+s.fete.essai||0)+30000, dureeEssai=()=>Math.max(12,S.musique(s).avant+2); let armeEssai, finEssai;
+$('nEssai').onclick=()=>{
+  clearTimeout(armeEssai); clearTimeout(finEssai);
+  if(enEssai()){ s.fete.essai=0; return env(); }
+  if((obs.direct||!$('enDirect').hidden)&&!$('nEssai').dataset.sur){ $('nEssai').dataset.sur=1; $('nEssai').textContent='Un direct est en cours : le public verra la répétition. Cliquer encore'; armeEssai=setTimeout(()=>{ delete $('nEssai').dataset.sur; majAnnee(); },4000); return; }
+  delete $('nEssai').dataset.sur; s.fete.annonce=0; const n=dureeEssai()*1000+500; s.fete.essai=Date.now()+n; env(); finEssai=setTimeout(majAnnee,n+30500); aller('annee'); };
+$('nLance').onclick=()=>{ const {an}=S.nouvelAn(); s.fete.annonce=s.fete.annonce===an?0:an; s.fete.lance=Date.now(); s.fete.essai=0; env(); if(s.fete.annonce&&(relaisSur()||vue!=='annee')) aller('annee'); };
 function majAnnee(){ const f=s.fete, {an}=S.nouvelAn(), la=f.annonce===an;
   $('nGo').textContent=f.on?'Revenir à l’habillage normal':'Activer l’habillage de fin d’année'; $('nGo').classList.toggle('on',f.on);
+  if(!$('nEssai').dataset.sur) $('nEssai').textContent=enEssai()?'Arrêter la répétition':`Répéter les ${dureeEssai()} dernières secondes`; $('nEssai').classList.toggle('on',enEssai());
   $('nLance').textContent=la?'Revenir au décompte':`Lancer « ${f.voeux} ${an} » maintenant`; $('nLance').classList.toggle('on',la); }
+/* Ecoute dans la regie seulement, a partir du point de depart choisi ; sert aussi a verifier le fichier */
+let ecoute=null;
+const finEcoute=t=>{ if(ecoute){ ecoute.pause(); ecoute=null; } $('mMsg').textContent=t||''; $('mMsg').classList.toggle('err',!!t); majMusique(); };
+$('mEcoute').onclick=()=>{ if(ecoute) return finEcoute();
+  const m=S.musique(s), a=ecoute=new Audio(m.adresse), rate=()=>ecoute===a&&finEcoute(`Impossible de lire « ${s.musique.fichier} ». Placez le fichier (MP3 ou WAV) dans le dossier obs/musique et écrivez son nom exact.`);
+  a.volume=m.volume; a.onerror=rate; a.onended=()=>finEcoute(); a.onloadedmetadata=()=>{ if(m.fort>=a.duration) return finEcoute(`Le morceau dure ${Math.floor(a.duration)} s : le moment fort doit être avant la fin.`); a.currentTime=Math.max(0,m.fort-m.avant); a.play().catch(rate); };
+  $('mMsg').textContent=''; majMusique(); };
+['mFichier','mFort','mAvant'].forEach(i=>$(i).addEventListener('input',()=>finEcoute())); $('mVol').addEventListener('input',()=>{ if(ecoute) ecoute.volume=+$('mVol').value/100; });
+function majMusique(){ const m=S.musique(s); $('mEcoute').textContent=ecoute?'Arrêter l’écoute':'Écouter dans la régie'; $('mEcoute').classList.toggle('on',!!ecoute);
+  $('mInfo').textContent=m.avant>m.fort?`Le morceau n’a que ${m.fort} s avant son moment fort : il partira ${m.fort} s avant minuit.`:`Le morceau part ${m.avant} s avant minuit, à ${Math.round(m.fort-m.avant)} s de son début.`; }
 /* Famille de nettoyage : le nom saisi est lie a la semaine en cours, il ne reste pas a l'ecran la semaine suivante */
 $('foFam').append(...S.TRIBUS.map(n=>cree('option','',n)));
 $('foFam').addEventListener('input',()=>{ s.info.semaine=S.semaine(); env(); });
@@ -284,7 +301,7 @@ $('raz').onclick=()=>{ const b=$('raz'), non=()=>{ delete b.dataset.sur; b.textC
   if(b.dataset.sur){ const sc=s.scenes; s=S.copie(S.DEFAUT); s.scenes=sc; remplir(); env(); non(); } else { b.dataset.sur=1; b.textContent='Tout effacer ? Cliquer encore pour confirmer'; setTimeout(non,4000); } };
 function maj(){
   $('aGo').textContent=s.appel.on?'Retirer le QR code de l’appel':'Afficher le QR code de l’appel'; $('aGo').classList.toggle('on',s.appel.on);
-  majAnnee(); majInfos(); majQR(); if(window.majChants) majChants();
+  majAnnee(); majMusique(); majInfos(); majQR(); if(window.majChants) majChants();
   cadences.forEach(c=>c.maj()); polices.forEach(p=>p.maj());
   const o=s.orateur.on, mo=modifO(); $('oGo').textContent=o?(mo?'Remplacer à l’antenne':'Retirer l’orateur'):'Afficher l’orateur'; $('oGo').classList.toggle('on',o&&!mo);
   const v=s.verset.on, mv=modifV(); $('vGo').textContent=v?(mv?'Remplacer à l’antenne':'Retirer le verset'):'Afficher le verset'; $('vGo').classList.toggle('on',v&&!mv);

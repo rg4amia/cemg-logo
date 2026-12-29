@@ -61,4 +61,4 @@ button{font:600 15px/1.2 Texte;color:var(--txt);background:#343842;border:0;bord
 #cDiapos{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px;max-height:380px;overflow:auto;padding:2px}#cDiapos:empty{display:none}
 #cDiapos button{text-align:left;font-weight:400;font-size:14px;white-space:pre-line;align-content:start;overflow-wrap:anywhere}#cDiapos button b{display:block;color:var(--clair);font-size:12px}
 #cDiapos button.vif{background:#d3202f}#cDiapos button.vif b{color:#fff}#cDiapos button.repere{outline:2px solid var(--clair)}
-#aGo.on{background:#d3202f}#aGo.on:hover{background:#e23140}
+#mEcoute.on,#nEssai.on{background:#d3202f}#aGo.on{background:#d3202f}#aGo.on:hover{background:#e23140}

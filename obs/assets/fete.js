@@ -9,7 +9,15 @@ const st=document.createElement('style'); st.textContent=`#guirlande{position:ab
 #guirlande:not(.on) .amp{animation:none}@keyframes briller{50%{opacity:.35}}`;
 const g=document.createElement('div'); g.id='guirlande'; g.innerHTML=`<svg width="1920" height="90" viewBox="0 0 1920 90" style="display:block;overflow:visible"><defs><radialGradient id="halo-ampoule"><stop offset="0" stop-color="#ffd98a" stop-opacity=".75"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient></defs>${svg.join('')}</svg>`;
 document.head.append(st); document.body.append(g);
-const voir=s=>g.classList.toggle('on',!!s.fete.on);
+let etat=S.lire(); const LI=S.liaison, FAIT='cemg-bascule';
+const voir=s=>{ etat=s; g.classList.toggle('on',!!s.fete.on); };
+/* Passage automatique sur Nouvel An avant minuit : c'est la page a l'antenne qui s'en charge, une seule fois.
+   Si l'operateur revient ensuite sur une autre scene, on respecte son choix. */
+setInterval(()=>{
+  const {an,minuit}=S.nouvelAn(), r=(minuit-Date.now())/1000, m=S.musique(etat);
+  if(!etat.fete.on||!m.auto||etat.fete.annonce===an||r<=0||r>m.avant||LI.apercu||!LI.actif) return;
+  try{ if(+localStorage.getItem(FAIT)===minuit) return; if(LI.nom==='annee'||LI.aller('annee')) localStorage.setItem(FAIT,minuit); }catch(e){}
+},250);
 setTimeout(()=>voir(S.lire()),100);
 if(S.canal) S.canal.addEventListener('message',e=>{ if(e.data.t==='etat') voir(e.data.s); });
 window.addEventListener('storage',e=>{ if(e.key===S.CLE) voir(S.lire()); });

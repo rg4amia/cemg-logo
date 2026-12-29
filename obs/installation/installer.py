@@ -53,6 +53,12 @@ def collection(config):
          "scaling_off_x": 0.0, "scaling_off_y": 0.0, "modules": {}, "resolution": {"x": 1920, "y": 1080}, "version": 2}
     return c, cam["settings"].get("device_name") or "à choisir dans la source caméra"
 
+def sonoriser(c):
+    """Fait passer la musique du Nouvel An par le mixeur d'OBS : direct et retour casque. Ne touche plus a rien une fois fait."""
+    for s in c["sources"]:
+        if s["name"] == nom_page("CEMG Nouvel An") and not s["settings"].get("reroute_audio"):
+            s["settings"]["reroute_audio"] = True; s["mixers"] = 255; s["monitoring_type"] = 2; return True
+
 def completer(c):
     """Ajoute a une collection deja installee les scenes apparues depuis, avec sa camera actuelle."""
     noms = {s["name"] for s in c["sources"]}
@@ -89,7 +95,7 @@ def poser_dock(ini):
 def main():
     a = argparse.ArgumentParser(); a.add_argument("--fichier", action="store_true"); a.add_argument("--config", type=pathlib.Path, default=pathlib.Path.home() / "Library/Application Support/obs-studio"); a = a.parse_args()
     if a.fichier:
-        c, cam = collection(a.config); ecrire(OBS / "installation/CEMG-scenes-obs.json", c); print("Fichier à importer : installation/CEMG-scenes-obs.json\nCaméra :", cam); return
+        c, cam = collection(a.config); sonoriser(c); ecrire(OBS / "installation/CEMG-scenes-obs.json", c); print("Fichier à importer : installation/CEMG-scenes-obs.json\nCaméra :", cam); return
     if not (a.config / "user.ini").exists(): sys.exit("OBS n’a pas encore été ouvert sur cet ordinateur. Ouvrez-le une fois, quittez-le, puis relancez.")
     if subprocess.run(["pgrep", "-x", "OBS"], capture_output=True).returncode == 0 and a.config.name == "obs-studio":
         sys.exit("OBS est ouvert. Quittez-le (Cmd+Q) puis relancez l’installation. Rien n’a été modifié.")
@@ -99,10 +105,10 @@ def main():
         c = lire_json(dest); par_nom = {nom_page(n): p for n, p in PAGES.items()}
         for s in c.get("sources", []):
             if s.get("id") == "browser_source" and s["name"] in par_nom: s["settings"].update(url=url(par_nom[s["name"]]), webpage_control_level=4)
-        ajouts = completer(c)
-        sauver(dest); ecrire(dest, c); print("Collection « CEMG » mise à jour. Vos réglages sont conservés.", *(f"\nScène ajoutée : {n}" for n in ajouts))
+        ajouts = completer(c); son = sonoriser(c)
+        sauver(dest); ecrire(dest, c); print("Collection « CEMG » mise à jour. Vos réglages sont conservés.", *(f"\nScène ajoutée : {n}" for n in ajouts), *(["\nMusique du Nouvel An reliée au mixeur d’OBS"] if son else []))
     else:
-        c, cam = collection(a.config); dest.parent.mkdir(parents=True, exist_ok=True); ecrire(dest, c); print("Collection « CEMG » créée. Caméra :", cam)
+        c, cam = collection(a.config); sonoriser(c); dest.parent.mkdir(parents=True, exist_ok=True); ecrire(dest, c); print("Collection « CEMG » créée. Caméra :", cam)
     poser_dock(a.config / "user.ini")
     print("Dock « Régie CEMG » ajouté.\n\nOuvrez OBS, puis :\n  1. menu Collection de scènes > CEMG\n  2. menu Docks > Régie CEMG")
 

@@ -11,10 +11,30 @@ document.body.innerHTML=`${L.apercu?'<div id="demo" style="display:block;backgro
 <section id="minute"><svg viewBox="-500 -500 1000 1000">${[...Array(60)].map((_,i)=>`<path d="M0 -468V-${i%5?438:420}" transform="rotate(${i*6})"/>`).join('')}</svg><b></b></section>
 <section id="voeux"><h2></h2><div id="an"></div><p></p><cite></cite></section>
 <section id="apres"><strong></strong><p></p></section><div id="eclair"></div>`;
-let etat=S.lire(), actif=false, phase='', debut=0, decal=0, vu='', tour=0, prochaine=0;
+let etat=S.lire(), actif=false, phase='', debut=0, vu='', tour=0, prochaine=0;
 const A=(e,i,retard,duree,courbe=DOUX,plus={})=>e&&e.animate(i,{delay:retard,duration:duree,easing:courbe,fill:'both',...plus});
 const fr=t=>(t||'').replace(/ ([;:!?»])/g,'\u00a0$1'), z=n=>String(n).padStart(2,'0');
-const reste=()=>{ const {an,minuit}=S.nouvelAn(); return !decal&&etat.fete.annonce===an?0:Math.max(0,Math.ceil((minuit-(Date.now()+decal))/1000)); };
+/* Repetition : un faux minuit partage par toutes les pages, oublie 30 s apres. Le vrai minuit passe toujours avant */
+const zero=()=>{ const {an,minuit}=S.nouvelAn(), n=Date.now(), e=+etat.fete.essai||0;
+  return e&&n<e+30000&&Math.abs(minuit-n)>Math.max(60,S.musique(etat).avant+10)*1000?e:etat.fete.annonce===an?+etat.fete.lance||1:minuit; };
+const reste=()=>Math.max(0,Math.ceil((zero()-Date.now())/1000));
+/* Musique : la position se calcule sur l'horloge, le moment fort du morceau tombe donc a minuit meme si la page est rechargee */
+let son=null, depuis=0;
+function musique(){
+  const m=S.musique(etat), t=(Date.now()-zero())/1000, pos=m.fort+t, voulu=actif&&!L.apercu&&m.on&&t>=-m.avant&&t<m.apres&&pos>=0;
+  if(son&&(son.dataset.a!==m.adresse)){ son.pause(); son=null; }
+  /* Chargee et placee au bon endroit jusqu'a 90 s avant : elle part alors sans attente */
+  if(!son&&!L.apercu&&m.on&&t>=-m.avant-90&&t<m.apres){ son=new Audio(m.adresse); son.dataset.a=m.adresse; son.preload='auto'; son.volume=0; depuis=0; }
+  if(son&&son.paused&&t<-m.avant&&son.readyState>0){ const d=Math.max(0,m.fort-m.avant); if(Math.abs(son.currentTime-d)>.05) son.currentTime=d; }
+  if(!son) return;
+  if(!voulu){ if(son.paused) return; son.volume=Math.max(0,son.volume-.08); if(son.volume<=0) son.pause(); return; }
+  if(son.error||son.ended||son.duration&&pos>=son.duration) return;
+  if(son.seeking) return;
+  if(son.paused||Math.abs(son.currentTime-pos)>.6){ if(Math.abs(son.currentTime-pos)>.25) son.currentTime=pos+.15; if(son.paused){ depuis=Date.now(); son.play().catch(()=>{}); } }
+  const retard=pos-son.currentTime; son.playbackRate=Math.abs(retard)>.04?1+Math.sign(retard)*(Math.abs(retard)>.15?.06:.03):1;   /* rattrape le temps de demarrage sans saut audible */
+  son.volume=m.volume*Math.min(1,(Date.now()-depuis)/600)*Math.max(0,Math.min(1,(m.apres-t)/3));
+}
+setInterval(musique,100);
 const attendue=()=>{ const r=reste(); return r>60?'attente':r>0?'minute':phase==='voeux'&&performance.now()-debut>PLEIN||phase==='apres'?'apres':'voeux'; };
 
 function chiffres(boite,t){ if(boite.children.length!==t.length) boite.replaceChildren(...[...t].map(c=>{ const s=document.createElement('span'), i=document.createElement('i'); if(c===':') s.className='deux'; i.textContent=c; s.append(i); return s; }));
@@ -33,7 +53,7 @@ function rouler(){ const {an}=S.nouvelAn(), a=String(an-1), b=String(an);
     if(c!==a[k]) A(i,[{transform:'none'},{transform:'translateY(-50%)'}],900,1300,'cubic-bezier(.6,-.25,.25,1.25)'); return s; })); }
 function entrer(p){
   const avant=phase; phase=p; debut=performance.now(); racine.dataset.phase=p; vu='';
-  if(p==='attente'){ parole(); A($('#attente h1'),[{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(-10% 0 -20% 0)'}],200,1100,LISSE); A($('#compte2'),[{opacity:0,transform:'scale(.92)'},{opacity:1,transform:'none'}],500,900); A($('#bande'),[{transform:'translateY(110%)'},{transform:'none'}],200,900); }
+  if(p==='attente'){ paroles0=tour; parole(); A($('#attente h1'),[{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(-10% 0 -20% 0)'}],200,1100,LISSE); A($('#compte2'),[{opacity:0,transform:'scale(.92)'},{opacity:1,transform:'none'}],500,900); A($('#bande'),[{transform:'translateY(110%)'},{transform:'none'}],200,900); }
   if(p==='voeux'){ rouler(); prochaine=0; if(avant==='minute') A($('#eclair'),[{opacity:1},{opacity:0}],0,1100,'ease-out');
     A($('#an'),[{transform:'scale(.6)',opacity:0},{transform:'none',opacity:1}],100,900,REBOND); A($('#voeux h2'),[{opacity:0,transform:'translateY(70px)'},{opacity:1,transform:'none'}],1900,900);
     A($('#voeux p'),[{opacity:0,transform:'translateY(40px)'},{opacity:1,transform:'none'}],2700,900); A($('#voeux cite'),[{opacity:0},{opacity:1}],3300,900); }
@@ -70,15 +90,13 @@ function boucle(t){
   dessiner(t,dt); requestAnimationFrame(boucle);
 }
 let paroles0=0; const tourVu=()=>tour-paroles0;
-function jouer(){ actif=true; decal=0; phase=''; fusees=[]; eclats=[]; paroles0=tour; }
+function jouer(){ actif=true; phase=''; fusees=[]; eclats=[]; paroles0=tour; }
 function repos(){ actif=false; fusees=[]; eclats=[]; }
-/* Repetition, dans l'apercu seulement : on avance l'horloge a 12 secondes de minuit, puis on la remet */
-let fin; function essai(){ if(!L.apercu) return; decal=S.nouvelAn().minuit-12000-Date.now(); phase=''; fusees=[]; eclats=[]; paroles0=tour; clearTimeout(fin); fin=setTimeout(()=>{ decal=0; phase=''; paroles0=tour; },42000); }
-function recevoir(s){ const a=etat; etat=s; S.peindre(s); if(JSON.stringify(a.fete)!==JSON.stringify(s.fete)){ textes(); if(a.fete.annonce!==s.fete.annonce){ decal=0; clearTimeout(fin); phase=''; paroles0=tour; } } }
+function recevoir(s){ const a=etat; etat=s; S.peindre(s); if(JSON.stringify(a.fete)!==JSON.stringify(s.fete)){ textes(); if(a.fete.annonce!==s.fete.annonce||a.fete.essai!==s.fete.essai){ phase=''; paroles0=tour; } } }
 A($('#rayons'),[{transform:'rotate(0deg)'},{transform:'rotate(360deg)'}],0,200000,'linear',{iterations:Infinity});
 S.peindre(etat); textes();
 Promise.all(['700 50px Titre','600 30px Texte','400 30px Texte','400 30px Verset','400 50px "Pancarte CEMG"'].map(f=>document.fonts.load(f).catch(()=>{}))).then(async()=>{ S.peindre(etat); if(L.actif) jouer(); requestAnimationFrame(boucle); await L.pret; if(L.actif&&!actif) jouer(); });
 L.suivre(v=>v?jouer():repos());
-if(S.canal) S.canal.addEventListener('message',e=>{ if(e.data.t==='etat') recevoir(e.data.s); if(e.data.t==='essai-annee') essai(); });
+if(S.canal) S.canal.addEventListener('message',e=>{ if(e.data.t==='etat') recevoir(e.data.s); });
 window.addEventListener('storage',e=>{ if(e.key===S.CLE) recevoir(S.lire()); });
 })();
