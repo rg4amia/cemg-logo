@@ -35,8 +35,8 @@ const DEFAUT={
   pause:{titre:'Nous revenons dans un instant',texte:'Restez avec nous.'},
   qr:{on:true,numero:'+225 01 41 57 31 76',titre1:'Besoin de prière ? Écrivez-nous',message1:'Bonjour, j’ai besoin de prière.',titre2:'Je veux Jésus-Christ !!!',message2:'Bonjour, je veux Jésus-Christ !'},
   /* Scene Infos. Cultes et cellules : « Jour | Titre | Horaire ou lieu | ... », une ligne par rendez-vous. page vide : toutes en boucle */
-  info:{v:2,page:'',duree:12,nettoyage:true,famille:'',semaine:'',
-    cultes:['Mercredi | Culte d’enseignement | 18 h 30 – 20 h','Vendredi | Culte de délivrance et de restauration | 18 h 30 – 20 h | Dernier vendredi du mois : jusqu’à 20 h 30','Dimanche | Culte de célébration'],
+  info:{v:3,page:'',duree:12,nettoyage:true,famille:'',semaine:'',
+    cultes:['Mercredi | Culte d’enseignement | 18 h 30 – 20 h','Vendredi | Culte de délivrance et de restauration | 18 h 30 – 20 h | Dernier vendredi du mois : jusqu’à 20 h 30','Dimanche | Culte de célébration | 8 h 30 – 11 h 30'],
     cellules:['Lundi | Quartier Résidentiel | Chez le frère Amessan | 19 h – 20 h','Mardi | Barrage, à l’antenne | Derrière Vase d’Honneur, chez le couple Kouamé | 19 h – 20 h','Jeudi | Derrière la pharmacie Bonoua | Chez le pasteur Baka | 19 h – 20 h'],
     departements:['Évangélisation','Service d’ordre','Intercession','Jeunesse','Mouvement des femmes','Multimédia','ÉcoDim, l’école du dimanche']},
   appel:{on:false},   /* second QR code par-dessus la camera ou la louange */
@@ -48,10 +48,12 @@ function fusion(a,b){ for(const k in b) if(objet(b[k])&&objet(a[k])) fusion(a[k]
 function lire(){ let s=null; try{ s=JSON.parse(localStorage.getItem(CLE)); }catch(e){} if(s) actualiser(s); return fusion(copie(DEFAUT),s||{}); }
 /* Les douze fils de Jacob, orthographe de Louis Segond : familles de nettoyage */
 const TRIBUS=['Ruben','Siméon','Lévi','Juda','Dan','Nephthali','Gad','Aser','Issacar','Zabulon','Joseph','Benjamin'].map(n=>'Famille '+n);
-/* Reglages enregistres avant la version 2 : ajoute le dimanche une seule fois, retire un nom de famille hors liste */
-function actualiser(s){ const i=s.info; if(!i||i.v>=2) return; i.v=2;
+/* Anciens reglages enregistres. Version 2 : ajoute le dimanche une seule fois, retire un nom de famille hors liste. Version 3 : horaire du dimanche */
+function actualiser(s){ const i=s.info; if(!i||i.v>=3) return; const v=i.v||1; i.v=3;
+  if(v<2){
   if(Array.isArray(i.cultes)&&i.cultes.some(x=>x.trim())&&!i.cultes.some(x=>/^\s*dimanche/i.test(x))) i.cultes=[...i.cultes.filter(x=>x.trim()),'Dimanche | Culte de célébration'];
   if(!TRIBUS.includes(i.famille)) i.famille=''; }
+  if(Array.isArray(i.cultes)) i.cultes=i.cultes.map(x=>/^\s*dimanche\s*\|\s*culte de célébration[\s|]*$/i.test(x)?'Dimanche | Culte de célébration | 8 h 30 – 11 h 30':x); }
 const canal='BroadcastChannel' in window?new BroadcastChannel(CLE):null;
 /* La ponctuation reste collee au mot qui precede */
 const mots=t=>(t||'').trim().replace(/\s+/g,' ').replace(/ ([;:!?»])/g,'\u00a0$1').replace(/« /g,'«\u00a0').split(' ').filter(Boolean);
