@@ -77,6 +77,21 @@ const cadences=[...document.querySelectorAll('.cadence')].map(d=>{
     maj(){ const c=s.cadence[k]; temps.hidden=c.mode==='toujours'; rang.pause.hidden=c.mode!=='boucle';
       titre.textContent='Programmation : '+[STYLES[c.style].toLowerCase(),c.delai?`après ${c.delai} s`:'',c.mode==='boucle'?`${c.duree} s affiché, ${c.pause} s masqué`:c.mode==='une'?`une fois, ${c.duree} s`:'toujours affiché'].filter(Boolean).join(', '); } };
 });
+/* ---------- Polices ---------- */
+const CHAMPS_POLICE=[['titre','Titres (thème, noms, références)','Barlow Condensed','La moisson est grande','700 26px','Titre'],['texte','Textes (infos, fonctions)','Source Sans','Bienvenue au Centre d’Évangélisation','600 18px','Texte'],['verset','Texte du verset','Source Serif','Car Dieu a tant aimé le monde','400 21px','Verset']];
+const polices=CHAMPS_POLICE.map(([k,nom,charte,phrase,taille,base])=>{
+  const bloc=cree('div','grille'), l=cree('label','',nom), e=cree('select'), la=cree('label','','Nom exact de la police installée'), autre=cree('input'), essai=cree('span','essai',phrase), msg=cree('p','note err'); autre.spellcheck=false; msg.setAttribute('role','status');
+  l.append(e); la.append(autre); bloc.append(l,la,essai,msg); $('polices').append(bloc); let libre=false;
+  const option=(v,t)=>{ const o=cree('option','',t); o.value=v; e.append(o); };
+  const lister=()=>{ e.replaceChildren(); option('',`${charte} (charte)`); S.POLICES.filter(S.installee).forEach(n=>option(n,n)); option('*','Autre police installée…'); };
+  const montrer=()=>{ const n=s.polices[k], connue=[...e.options].some(o=>o.value===n); if(n&&!connue) libre=true; e.value=libre?'*':n; la.hidden=!libre; if(document.activeElement!==autre) autre.value=libre?n:'';
+    essai.style.font=`${taille}/1.3 ${n?`"${S.nette(n)}",`:''}${base}`; msg.textContent=n&&!S.installee(n)?`« ${n} » est introuvable sur cet ordinateur : la police de la charte reste affichée.`:''; };
+  e.onchange=()=>{ libre=e.value==='*'; if(libre){ montrer(); autre.focus(); return; } s.polices[k]=e.value; env(); };
+  autre.oninput=()=>{ s.polices[k]=S.nette(autre.value); plusTard(600); };
+  lister(); return {maj:montrer,charte(){ libre=false; s.polices[k]=''; },relire(){ libre=false; lister(); montrer(); }};
+});
+document.fonts.load('400 20px "Pancarte CEMG"').then(()=>polices.forEach(p=>p.relire())).catch(()=>{});
+$('fCharte').onclick=()=>{ polices.forEach(p=>p.charte()); env(); };
 $('lOn').onchange=()=>{ s.logo=$('lOn').checked; env(); };
 $('hRejouer').onclick=()=>{ s.habillage.jeton=Date.now(); env(); };
 [0,1,2].forEach(i=>$('c'+i).oninput=()=>{ s.perso[i]=$('c'+i).value; s.theme='perso'; env(); });
@@ -118,7 +133,7 @@ async function prendre(r,k,note){
 let tour=0;
 async function tache(f){ const t=++tour; const attente=setTimeout(()=>t===tour&&dit('Ouverture de la Bible…'),120); try{ await f(); }catch(e){ dit('Cette version n’a pas pu être ouverte. Vérifiez le dossier assets/bibles.',1); } clearTimeout(attente); }
 const lancer=()=>tache(async()=>{
-  const q=$('vRef').value.trim(), k=$('vBible').value; if(!q) return $('vRef').focus(); $('vResultats').replaceChildren();
+  fermerSugg(); const q=$('vRef').value.trim().replace(/[\s:.,-]+$/,''), k=$('vBible').value; if(!q) return $('vRef').focus(); $('vResultats').replaceChildren();
   const r=Bi.lireRef(q); if(r) return r.err?dit(r.err,1):prendre(r,k);
   const ici=Bi.VERSIONS[k].enLigne?'lsg':k;   /* une version en ligne n'est pas cherchable : on cherche dans Louis Segond */
   const {out,total}=await Bi.chercherMots(q,ici); $('vResultats').replaceChildren(...out.map(x=>rangee(Bi.ecrireRef(x.r,ici),x.t,()=>tache(async()=>{ const t=await Bi.traduire(x.r,ici,k); await prendre(t.r,k,t.note); }))));
@@ -126,8 +141,76 @@ const lancer=()=>tache(async()=>{
 });
 /* Reference changee sans chercher : le texte affiche ne lui correspond plus. On cherche d'abord. */
 async function accorder(){ const v=champV(); if(v.ref===pose.ref||v.texte!==pose.texte) return true; await lancer(); return pose.ref===$('vRef').value.trim(); }
-$('vCherche').onclick=lancer; $('vRef').onkeydown=e=>{ if(e.key==='Enter') lancer(); };
-$('vBible').onchange=()=>tache(async()=>{ const k=$('vBible').value; s.regie.version=k; env();
+$('vCherche').onclick=lancer;
+
+/* ---------- Suggestions pendant la frappe : livre, puis chapitre, puis verset, ou mots du texte ---------- */
+let sugg=[], choisi=-1, frappe=0, attS;
+function fermerSugg(){ frappe++; clearTimeout(attS); sugg=[]; choisi=-1; $('vSugg').hidden=true; $('vRef').setAttribute('aria-expanded','false'); $('vRef').removeAttribute('aria-activedescendant'); }
+function marquer(n){ choisi=n; [...$('vSugg').children].forEach((e,i)=>{ e.setAttribute('aria-selected',i===n); if(i===n) e.scrollIntoView({block:'nearest'}); }); n>=0?$('vRef').setAttribute('aria-activedescendant','sugg'+n):$('vRef').removeAttribute('aria-activedescendant'); }
+function ouvrirSugg(l,premier){ if(!l.length) return fermerSugg(); sugg=l;
+  $('vSugg').replaceChildren(...l.map((x,i)=>{ const e=cree('div'); e.id='sugg'+i; e.setAttribute('role','option'); e.append(cree('b','',x.nom),x.suite||''); e.onmousedown=v=>v.preventDefault(); e.onclick=()=>x.va(); return e; }));
+  $('vSugg').hidden=false; $('vSugg').scrollTop=0; $('vRef').setAttribute('aria-expanded','true'); marquer(premier?0:-1); }
+const completer=t=>{ $('vRef').value=t; $('vRef').focus(); maj(); suggerer(); };
+async function suggerer(){
+  const f=++frappe, t=$('vRef').value, k=$('vBible').value; clearTimeout(attS); if(!t.trim()) return fermerSugg();
+  const p=Bi.partielle(t), L=p?Bi.livres(p.livre):[], nomme=i=>Bi.nomLivre(i,k);
+  try{
+    if(p&&L.length&&p.c===null&&!(/\s$/.test(t)&&L[0].direct&&t.trim()!=='1'&&t.trim()!=='2'&&t.trim()!=='3')) return ouvrirSugg(L.slice(0,8).map(x=>({nom:nomme(x.i),va:()=>completer(nomme(x.i)+' ')})),L[0].direct);
+    if(p&&L.length&&L[0].direct){
+      const i=L[0].i, B=(await Bi.charger(k))[i]; if(f!==frappe) return;
+      const seul=B.length===1, c=seul?1:+p.c, debut=seul?(p.a||(p.a===null&&p.c)||''):p.a;
+      if(!seul&&p.a===null) return ouvrirSugg(B.map((ch,j)=>({j:j+1,ch})).filter(x=>!p.c||String(x.j).startsWith(p.c)).map(x=>({nom:`${nomme(i)} ${x.j}`,suite:`${x.ch.length} versets`,va:()=>completer(`${nomme(i)} ${x.j}:`)})));
+      const web=Bi.VERSIONS[k].enLigne;
+      return ouvrirSugg((B[c-1]||[]).map((v,j)=>({a:j+1,v})).filter(x=>x.v&&String(x.a).startsWith(debut)).map(x=>({nom:`${nomme(i)} ${c}:${x.a}`,suite:web?'':x.v,va:()=>{ fermerSugg(); tache(()=>prendre({i,c,a:x.a,b:x.a},k)); }})));
+    }
+  }catch(e){ return fermerSugg(); }
+  if(/\d/.test(t)||t.trim().length<3) return fermerSugg();
+  ouvrirSugg([]); const g=frappe;
+  attS=setTimeout(async()=>{ try{ const ici=Bi.VERSIONS[k].enLigne?'lsg':k, {out}=await Bi.chercherMots(t,ici,8); if(g!==frappe) return;
+    ouvrirSugg(out.map(x=>({nom:Bi.ecrireRef(x.r,ici),suite:x.t,va:()=>{ fermerSugg(); tache(async()=>{ const q=await Bi.traduire(x.r,ici,k); await prendre(q.r,k,q.note); }); }}))); }catch(e){ fermerSugg(); } },250);
+}
+$('vRef').addEventListener('input',suggerer); $('vRef').addEventListener('blur',fermerSugg);
+$('vRef').addEventListener('focus',()=>Bi.charger($('vBible').value).catch(()=>{}));
+$('vRef').onkeydown=e=>{ const n=sugg.length;
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){ e.preventDefault(); if(!n) return suggerer(); marquer(e.key==='ArrowDown'?(choisi+1)%n:(choisi<=0?n:choisi)-1); }
+  else if(e.key==='Escape') fermerSugg();
+  else if(e.key==='Enter'&&!e.isComposing){ e.preventDefault(); n&&choisi>=0?sugg[choisi].va():lancer(); } };
+
+/* ---------- Navigateur livre, chapitre, verset ---------- */
+let nav={i:42,c:0,a:0,b:0}, etape='', ancien=false, plusieurs=false, debutV=0, vuNav='';
+const BOUTONS={livre:'nLivre',chap:'nChap',vers:'nVers'};
+function majNav(){
+  if(trouve){ const j=JSON.stringify(trouve.r); if(j!==vuNav){ vuNav=j; nav={...trouve.r}; if(etape) grille(''); } }
+  const mettre=(id,t,v)=>$(id).replaceChildren(cree('small','',t),cree('span','',v));
+  mettre('nLivre','Livre',Bi.nomLivre(nav.i,s.regie.version)); mettre('nChap','Chapitre',nav.c||'…'); mettre('nVers','Verset',nav.a?nav.a+(nav.b>nav.a?'-'+nav.b:''):'…'); $('nVers').disabled=!nav.c;
+}
+async function grille(e,focus){
+  etape=e; Object.entries(BOUTONS).forEach(([k,id])=>$(id).setAttribute('aria-expanded',k===e)); const G=$('nGrille'); if(!e){ G.hidden=true; return; }
+  const k=$('vBible').value, cases=cree('div','cases'), bouton=(t,la,clic)=>{ const b=cree('button','',t); if(la) b.setAttribute('aria-current','true'); b.onclick=clic; cases.append(b); return b; };
+  let tete=null;
+  if(e==='livre'){
+    cases.classList.add('noms'); tete=cree('div','testaments');
+    [[true,'Ancien Testament'],[false,'Nouveau Testament']].forEach(([v,t])=>{ const b=cree('button','',t); b.setAttribute('aria-pressed',v===ancien); b.onclick=()=>{ ancien=v; grille('livre'); }; tete.append(b); });
+    for(let i=ancien?0:39;i<(ancien?39:66);i++) bouton(Bi.nomLivre(i,k),i===nav.i,()=>{ nav={i,c:0,a:0,b:0}; majNav(); grille('chap',true); });
+  } else {
+    let B; try{ B=(await Bi.charger(k))[nav.i]; }catch(x){ grille(''); return dit('Cette version n’a pas pu être ouverte. Vérifiez le dossier assets/bibles.',1); } if(etape!==e) return;
+    if(e==='chap'){ if(B.length===1&&!nav.c){ nav.c=1; majNav(); return grille('vers',focus); }
+      B.forEach((x,j)=>bouton(j+1,j+1===nav.c,()=>{ nav={i:nav.i,c:j+1,a:0,b:0}; majNav(); grille('vers',true); })); }
+    else {
+      const ch=B[nav.c-1]||[], web=Bi.VERSIONS[k].enLigne;
+      ch.forEach((t,j)=>{ const a=j+1, b=bouton(a,a>=nav.a&&a<=nav.b,()=>{
+        if(plusieurs&&!debutV){ debutV=a; cases.querySelectorAll('button').forEach(x=>x.classList.toggle('debut',x===b)); $('nAide').textContent=`Du verset ${a} jusqu’au… choisissez le dernier.`; return; }
+        const r={i:nav.i,c:nav.c,a:debutV?Math.min(debutV,a):a,b:debutV?Math.max(debutV,a):a}; debutV=0; grille(''); $('nVers').focus(); tache(()=>prendre(r,k)); });
+        if(!t&&!web) b.disabled=true; else if(!web) b.title=t; });
+      tete=cree('div','ligne'); const l=cree('span','inter'), x=cree('input'); x.type='checkbox'; x.checked=plusieurs; x.setAttribute('aria-label','Choisir plusieurs versets'); x.onchange=()=>{ plusieurs=x.checked; grille('vers'); }; l.append(x,cree('i')); const aide=cree('span','note',plusieurs?'Choisissez le premier verset.':'Plusieurs versets'); aide.id='nAide'; tete.append(aide,l);
+    }
+  }
+  debutV=0; G.replaceChildren(...[tete,cases].filter(Boolean)); G.hidden=false;
+  const actif=cases.querySelector('[aria-current]'); if(actif) cases.scrollTop=actif.offsetTop-cases.offsetTop-80; if(focus) (actif||cases.querySelector('button:not(:disabled)'))?.focus({preventScroll:true});
+}
+Object.entries(BOUTONS).forEach(([k,id])=>$(id).onclick=()=>{ if(k==='livre') ancien=nav.i<39; grille(etape===k?'':k); });
+$('navig').onkeydown=e=>{ if(e.key==='Escape'&&etape){ const id=BOUTONS[etape]; grille(''); $(id).focus(); } };
+$('vBible').onchange=()=>tache(async()=>{ const k=$('vBible').value; s.regie.version=k; fermerSugg(); grille(''); env();
   if(trouve&&trouve.texte===$('vTexte').value.trim()){ const t=await Bi.traduire(trouve.r,trouve.k,k); await prendre(t.r,k,t.note); } else { await Bi.charger(k); dit(Bi.VERSIONS[k].enLigne&&!Bi.cle()?'Sans clé YouVersion, le texte se colle à la main. Voir Réglages.':''); } });
 function afficher(){ s.verset={on:true,...champV(),page:0}; env(); listes(); }
 $('vGo').onclick=async()=>{
@@ -155,16 +238,17 @@ $('yTester').onclick=async()=>{ Bi.cle($('yCle').value); const m=$('yMsg'), dis=
 $('raz').onclick=()=>{ const b=$('raz'), non=()=>{ delete b.dataset.sur; b.textContent='Revenir aux réglages d’origine'; };
   if(b.dataset.sur){ const sc=s.scenes; s=S.copie(S.DEFAUT); s.scenes=sc; remplir(); env(); non(); } else { b.dataset.sur=1; b.textContent='Tout effacer ? Cliquer encore pour confirmer'; setTimeout(non,4000); } };
 function maj(){
-  cadences.forEach(c=>c.maj());
+  cadences.forEach(c=>c.maj()); polices.forEach(p=>p.maj());
   const o=s.orateur.on, mo=modifO(); $('oGo').textContent=o?(mo?'Remplacer à l’antenne':'Retirer l’orateur'):'Afficher l’orateur'; $('oGo').classList.toggle('on',o&&!mo);
   const v=s.verset.on, mv=modifV(); $('vGo').textContent=v?(mv?'Remplacer à l’antenne':'Retirer le verset'):'Afficher le verset'; $('vGo').classList.toggle('on',v&&!mv);
   const n=S.pages(s.verset.texte,s.verset.position).length, p=Math.min(s.verset.page||0,n-1); $('vPages').style.display=v&&n>1?'':'none'; $('vNum').textContent=`${p+1} / ${n}`; $('vPrec').disabled=p<1; $('vSuiv').disabled=p>=n-1;
-  $('vAvant').disabled=$('vApres').disabled=!trouve;
+  $('vAvant').disabled=$('vApres').disabled=!trouve; majNav();
   $('iReglages').hidden=!s.intro.compte; $('iMinL').hidden=s.intro.mode==='heure'; $('iHeureL').hidden=s.intro.mode!=='heure';
   document.querySelectorAll('#themes button').forEach(b=>{ b.setAttribute('aria-pressed',b.dataset.k===s.theme); const c=b.dataset.k==='perso'?s.perso:S.THEMES[b.dataset.k].c; b.firstChild.style.background=`linear-gradient(135deg,${c[1]} 55%,${c[2]} 55%)`; });
   $('perso').style.display=s.theme==='perso'?'':'none'; document.documentElement.style.setProperty('--clair',S.couleurs(s)[2]);
 }
 function remplir(){
+  polices.forEach(p=>p.relire());
   cadences.forEach(c=>c.remplir());
   lies.forEach(([i,a,b])=>{ $(i).type==='checkbox'?$(i).checked=s[a][b]:$(i).value=s[a][b]; }); LIGNES.forEach(([i,a,b])=>$(i).value=s[a][b].join('\n'));
   $('lOn').checked=s.logo; [0,1,2].forEach(i=>$('c'+i).value=s.perso[i]); $('vBible').value=s.regie.version;

@@ -50,7 +50,7 @@ function orateur(o,retard=0){
   const montrer=()=>{
     const n=el.querySelector('.nom'), t=el.querySelector('.titre'); n.innerHTML=''; let i=0;
     for(const c of o.nom.toLocaleUpperCase('fr')){ const s=document.createElement('span'); s.textContent=c; s.style.setProperty('--i',i++); n.append(s); }
-    n.style.fontSize=o.nom.length>30?'50px':o.nom.length>22?'60px':'';
+    n.style.fontSize=o.nom.length>30?'calc(50px*var(--kt,1))':o.nom.length>22?'calc(60px*var(--kt,1))':'';
     t.innerHTML='<span></span>'; t.firstChild.textContent=o.titre; t.style.display=o.titre?'':'none';
     /* La carte s'elargit si la fonction est plus longue que le nom */
     const c=el.querySelector('.carte'); c.style.width=''; const l=Math.max(c.offsetWidth,o.titre?t.offsetWidth+210:0); c.style.width=l+'px'; c.style.clipPath=carte(l,140);
@@ -122,15 +122,15 @@ function rendre(s,retards){
   etat=s; S.peindre(s); racine.style.setProperty('--r',s.habillage.rythme);
   const p=s.programme, t=s.ticker, items=t.items.map(x=>x.trim()).filter(Boolean), tk=!!(t.on&&items.length), pg=!!(p.on&&(p.type||p.titre));
   $('#direct span').textContent=s.direct.texte;
-  if(diff('programme',p)) programme(p);
+  if(diff('programme',[p,s.polices])) programme(p);
   $('.heure').style.display=t.heure?'':'none';
-  if(diff('items',items)) construireRuban(items);
+  if(diff('items',[items,s.polices])) construireRuban(items);
   $('#direct').style.width=s.direct.on?$('#direct .dedans').offsetWidth+'px':'0px';
   ELEMENTS.forEach(k=>{ const c=$('#'+k).classList, st=s.cadence[k].style; ['fondu','glisse','zoom','coupe'].forEach(n=>c.toggle('s-'+n,n===st)); c.toggle('libre',st!=='volet'); });
   demande={logo:s.logo,direct:s.direct.on,programme:pg,ticker:tk}; montres=''; placer();
   const bas=(tk?76:0)+(pg?116:0); racine.style.setProperty('--resa',(bas||16)+'px');   /* place reservee : l'orateur et le verset ne bougent pas a chaque cycle */
-  if(diff('orateur',[s.orateur,visible])||retards) orateur(s.orateur,retards&&retards.orateur);
-  if(diff('verset',[s.verset,bas,visible])||retards) verset(s.verset,retards&&retards.verset);
+  if(diff('orateur',[s.orateur,visible,s.polices])||retards) orateur(s.orateur,retards&&retards.orateur);
+  if(diff('verset',[s.verset,bas,visible,s.polices])||retards) verset(s.verset,retards&&retards.verset);
 }
 /* Entree en scene. Si l'autre scene habillee est deja a l'antenne, logo, programme et
    bandeau restent en place : seuls l'orateur ou le verset s'animent. */
@@ -149,7 +149,7 @@ function recevoir(s){
   const rejouer=s.habillage.jeton!==jeton, bascule=s.habillage.on!==etat.habillage.on; jeton=s.habillage.jeton; relancer(etat,s); etat=s;
   if(rejouer||(bascule&&s.habillage.on)) entrer(false); else { visible=s.habillage.on; rendre(s); }
 }
-document.fonts.ready.then(()=>{ rendre(etat); entrer(false); });
+Promise.all([document.fonts.ready,document.fonts.load('400 50px "Pancarte CEMG"').catch(()=>{})]).then(()=>{ rendre(etat); entrer(false); });
 L.suivre((actif,voisine)=>{ if(actif) entrer(voisine); });
 if(S.canal) S.canal.addEventListener('message',e=>{ if(e.data.t==='etat') recevoir(e.data.s); });
 window.addEventListener('storage',e=>{ if(e.key===S.CLE) recevoir(S.lire()); });

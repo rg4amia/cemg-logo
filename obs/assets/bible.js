@@ -16,6 +16,17 @@ const ALIAS={};
  .split(' ').forEach(x=>{ const [a,i]=x.split(':'); ALIAS[a]=+i; });
 function livre(t){ const n=norm(t); if(!n) return -1; if(n in ALIAS) return ALIAS[n];
   for(const f of [x=>x===n,x=>x.startsWith(n)]) for(const L of [nFR,nEN]){ const i=L.findIndex(f); if(i>=0) return i; } return -1; }
+/* Livres possibles pour un debut de saisie. direct : la saisie commence le nom ou est une abreviation */
+function livres(t){ const n=norm(t), out=[]; if(!n) return out;
+  const mettre=(i,direct)=>{ if(i>=0&&!out.some(x=>x.i===i)) out.push({i,direct}); };
+  [nFR,nEN].forEach(L=>L.forEach((x,i)=>x===n&&mettre(i,true))); if(n in ALIAS) mettre(ALIAS[n],true);
+  [nFR,nEN].forEach(L=>L.forEach((x,i)=>x.startsWith(n)&&mettre(i,true)));
+  if(n.length>1) [nFR,nEN].forEach(L=>L.forEach((x,i)=>x.replace(/^[123]/,'').startsWith(n)&&mettre(i,false)));
+  return out; }
+/* Reference en cours de frappe : « jea », « jean 3 », « jean 3:1 ». c et a restent des debuts de nombre, a=null tant que le chapitre n'est pas fini */
+function partielle(t){
+  if(/^\s*[123]\s*$/.test(t)) return {livre:t,c:null,a:null};
+  const m=t.match(/^\s*((?:[123]\s*)?[^\d]+?)\.?\s*(?:(\d+)(?:\s*[:.,v\s]\s*(\d*))?)?\s*$/i); return m&&{livre:m[1],c:m[2]||null,a:m[3]===undefined?null:m[3]}; }
 const attente={};
 function charger(k){ k=VERSIONS[k].plan||k; window.BIBLES=window.BIBLES||{}; if(BIBLES[k]) return Promise.resolve(BIBLES[k]);
   return attente[k]=attente[k]||new Promise((ok,non)=>{ const s=document.createElement('script'); s.src='assets/bibles/'+k+'.js'; s.onload=()=>BIBLES[k]?ok(BIBLES[k]):non(); s.onerror=()=>{ delete attente[k]; non(new Error('fichier absent')); }; document.head.append(s); }); }
@@ -77,5 +88,5 @@ async function chercherMots(t,k,max=40){
   I.forEach((L,i)=>L.forEach((c,j)=>c.forEach((v,n)=>{ if(w.every(x=>v.includes(' '+x))){ total++; if(out.length<max) out.push({r:{i,c:j+1,a:n+1,b:n+1},t:B[i][j][n]}); } })));
   return {out,total};
 }
-window.CEMG.bible={VERSIONS,charger,lireRef,passage,traduire,chercherMots,ecrireRef,cle,mention};
+window.CEMG.bible={VERSIONS,livres,partielle,nomLivre,charger,lireRef,passage,traduire,chercherMots,ecrireRef,cle,mention};
 })();

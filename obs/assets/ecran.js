@@ -42,7 +42,7 @@ function generique(){
   const p=etat.programme, avecCarte=!!(p.titre||p.type), g=$('#generique'); g.style.display='block';
   g.innerHTML=`<div id="halo"></div>${svg('g',true)}<div id="carton"><div class="fiche"><small></small><strong></strong><em></em><div class="volet" style="background:var(--ton)"></div><div class="volet" style="background:var(--clair)"></div></div></div>`;
   texte($('#carton small'),p.titre?p.type:'').hidden=!(p.titre&&p.type); texte($('#carton strong'),p.titre||p.type); texte($('#carton em'),p.date).hidden=!p.date;
-  const lg=$('#generique svg.logo'), long=(p.titre||p.type||'').length; $('#carton strong').style.fontSize=long>70?'66px':long>42?'84px':'';
+  const lg=$('#generique svg.logo'), long=(p.titre||p.type||'').length; $('#carton strong').style.fontSize=long>70?'calc(66px*var(--kt,1))':long>42?'calc(84px*var(--kt,1))':'';
   $('#carton').style.display=avecCarte?'':'none';
   A($('#aube'),[{opacity:0,transform:'translateY(260px)'},{opacity:.85,transform:'none'}],0,3400,'ease-out');
   A($('#rayons'),[{opacity:0},{opacity:0,offset:.3},{opacity:.3,offset:.42},{opacity:.14}],2200,3600,'linear'); tourner();
@@ -91,7 +91,7 @@ function panneau(entree=true){
     texte($('.accroche'),etat.intro.accroche); texte($('.fiche2 small'),[p.titre?p.type:'',p.date].filter(Boolean).join(' · ')); texte($('.fiche2 strong'),p.titre||p.type); $('.fiche2').style.display=p.titre||p.type?'':'none';
     cible=calculerCible(); afficherCompte(false);
   } else {
-    const s=etat[scene]; texte($('#panneau h1'),s.titre); texte($('#panneau p'),s.texte); if(s.titre.length>34) $('#panneau h1').style.fontSize='116px';
+    const s=etat[scene]; texte($('#panneau h1'),s.titre); texte($('#panneau p'),s.texte); if(s.titre.length>34) $('#panneau h1').style.fontSize='calc(116px*var(--kt,1))';
     if(scene==='fin') s.lignes.map(x=>x.trim()).filter(Boolean).forEach(x=>{ const li=document.createElement('li'); li.className='e'; $('#panneau ul').append(texte(li,x)); });
   }
   A($('#aube'),[{opacity:.8},{opacity:.62},{opacity:.8}],0,9000,'ease-in-out',{iterations:Infinity}); tourner();
@@ -137,7 +137,7 @@ function recevoir(s){
   } else if(JSON.stringify(avant[scene])!==JSON.stringify(s[scene])) panneau(false);
 }
 S.peindre(etat);
-document.fonts.ready.then(async()=>{
+Promise.all([document.fonts.ready,document.fonts.load('400 50px "Pancarte CEMG"').catch(()=>{})]).then(async()=>{ S.peindre(etat);
   if(GEL!==null){ q.get('phase')==='generique'?generique():panneau(true); boucle(); return; }
   requestAnimationFrame(boucle);
   if(L.apercu||L.actif) return jouer();

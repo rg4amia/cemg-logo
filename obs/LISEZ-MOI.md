@@ -27,6 +27,8 @@ La régie affiche « À l'antenne : … » avec un point vert quand elle est rel
 | Pause, Fin | Écrans pleins, textes modifiables |
 
 - **Verset** : tapez `jean 3:16`, `john 3 16`, `1 cor 4 10` ou `ps 91:1-2`, puis Entrée. `jean 3` montre tout le chapitre. Des mots, par exemple `moisson ouvriers`, lancent une recherche.
+- **Suggestions** : dès les premières lettres, la régie propose le livre, puis le chapitre, puis le verset. Choisissez avec les flèches et Entrée, ou à la souris.
+- **Livre, Chapitre, Verset** : ces trois boutons ouvrent chacun une grille. Pour un passage, activez « Plusieurs versets », puis cliquez sur le premier et le dernier.
 - **Afficher le verset** passe sur la scène Verset ; **Retirer le verset** revient à la caméra. Ce passage automatique se désactive.
 - **Verset suivant** remplace aussitôt le verset s'il est déjà à l'antenne.
 - **Versets préparés** : enregistrez avant le culte les versets du message.
@@ -37,6 +39,7 @@ La régie affiche « À l'antenne : … » avec un point vert quand elle est rel
   - la **cadence** : toujours affiché, en boucle (par exemple 30 s affiché, 60 s masqué) ou une seule fois.
 
   Un changement s'applique tout de suite, sans attendre le délai. Pour tester le délai, cliquez sur « Rejouer l'entrée des éléments ».
+- **Polices** (onglet Réglages) : choisissez une police pour les titres, les textes et le verset. « Autre police installée… » accepte le nom de toute police présente sur l'ordinateur. Le logo et le compte à rebours gardent celles de la charte.
 
 ## Versions de la Bible
 

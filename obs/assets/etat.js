@@ -12,6 +12,7 @@ const THEMES={
 };
 const DEFAUT={
   theme:'bronze', perso:['#24130a','#8a5a2b','#e6b06a'],
+  polices:{titre:'',texte:'',verset:''},   /* vide : police de la charte */
   logo:true,
   direct:{on:true,texte:'DIRECT'},
   programme:{on:true,type:'Culte',titre:'La moisson est grande',date:'',avec:'Papa Kouassi'},
@@ -55,9 +56,20 @@ function pages(texte,position){
 /* L'element est-il affiche a l'instant t (s), pour un cycle commence a l'instant o ? */
 function estAffiche(c,o,t){ const a=t-o-Math.max(0,+c.delai||0), d=Math.max(1,+c.duree||1), p=Math.max(1,+c.pause||1);
   return a<0?false:c.mode==='une'?a<d:c.mode==='boucle'?a%(d+p)<d:true; }
-window.CEMG={CLE,estAffiche,THEMES,DEFAUT,copie,fusion,lire,canal,pages,mots,
+/* ---------- Polices ---------- */
+const POLICES=['Pancarte CEMG','Bebas Neue','Oswald','Avenir Next Condensed','Impact','Futura','Avenir Next','Helvetica Neue','Gill Sans','Optima','Cinzel','Georgia','Baskerville','Palatino','Didot'];
+const toile=document.createElement('canvas').getContext('2d'), nette=n=>String(n||'').replace(/["'\\;{}<>]/g,'').trim();
+const mesure=(police,graisse)=>{ toile.font=`${graisse} 100px ${police}`; return toile.measureText('LA MOISSON EST GRANDE la moisson est grande 0123').width; };
+const installee=n=>{ n=nette(n); return !!n&&['monospace','serif'].some(r=>mesure(`"${n}",${r}`,400)!==mesure(r,400)); };
+/* Largeur du texte de mesure dans les polices de la charte : une police plus large est reduite d'autant */
+const CHARTE={titre:1883,texte:2272};
+function polices(s){ const r=document.documentElement.style, p=s.polices;
+  [['titre','--ft','--kt','Titre',700,1.15],['texte','--fx','--kx','Texte',600,1.05],['verset','--fv','','Verset']].forEach(([k,f,e,base,g,marge])=>{ const n=nette(p[k]);
+    if(!n||!installee(n)){ r.removeProperty(f); e&&r.removeProperty(e); return; }
+    r.setProperty(f,`"${n}",${base}`); if(e) r.setProperty(e,Math.max(.5,Math.min(1,CHARTE[k]*marge/mesure(`"${n}",sans-serif`,g))).toFixed(3)); }); }
+window.CEMG={CLE,POLICES,installee,nette,estAffiche,THEMES,DEFAUT,copie,fusion,lire,canal,pages,mots,
   ecrire(s){ try{ localStorage.setItem(CLE,JSON.stringify(s)); }catch(e){} canal&&canal.postMessage({t:'etat',s}); },
   couleurs:s=>s.theme==='perso'?s.perso:(THEMES[s.theme]||THEMES.bronze).c,
-  peindre(s){ const c=this.couleurs(s),r=document.documentElement.style; r.setProperty('--fond',c[0]); r.setProperty('--ton',c[1]); r.setProperty('--clair',c[2]); r.setProperty('--encre',c[0]); }
+  peindre(s){ polices(s); const c=this.couleurs(s),r=document.documentElement.style; r.setProperty('--fond',c[0]); r.setProperty('--ton',c[1]); r.setProperty('--clair',c[2]); r.setProperty('--encre',c[0]); }
 };
 })();

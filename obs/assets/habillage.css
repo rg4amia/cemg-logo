@@ -1,3 +1,4 @@
+@font-face{font-family:'Pancarte CEMG';src:url(fonts/PancarteCEMG-Plein.ttf)}
 @font-face{font-family:Titre;font-weight:600;src:url(fonts/BarlowCondensed-600-normal.ttf)}
 @font-face{font-family:Titre;font-weight:700;src:url(fonts/BarlowCondensed-700-normal.ttf)}
 @font-face{font-family:Texte;font-weight:400;src:url(fonts/SourceSans3-400-normal.ttf)}
@@ -6,7 +7,7 @@
 @font-face{font-family:Verset;font-weight:600;src:url(fonts/SourceSerif4-600-normal.ttf)}
 :root{--fond:#24130a;--ton:#8a5a2b;--clair:#e6b06a;--papier:#fbf6ee;--encre:#24130a;--ease:cubic-bezier(.2,.8,.2,1)}
 *{box-sizing:border-box;margin:0}
-html,body{width:1920px;height:1080px;overflow:hidden;background:transparent;color:#fff;font-family:Texte,sans-serif}
+html,body{width:1920px;height:1080px;overflow:hidden;background:transparent;color:#fff;font-family:var(--fx,Texte),sans-serif;font-synthesis:none}
 #scene{position:absolute;inset:0}
 
 /* --- Briques : chaque element s'ouvre derriere un volet de couleur, comme une page qu'on tourne ---
@@ -32,7 +33,7 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:transparent;colo
 /* --- Haut droite : direct --- */
 #haut{position:absolute;right:72px;top:48px;display:flex;height:56px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.28))}
 #direct{position:relative;flex:none;overflow:hidden;background:#d3202f;transition:width .6s var(--ease),clip-path calc(.6s*var(--r,1)) var(--ease) calc(var(--d,0s)*var(--r,1))}
-#direct .dedans{display:flex;align-items:center;gap:11px;height:56px;padding:0 18px;width:max-content;font:700 27px/1 Titre;letter-spacing:1px}
+#direct .dedans{display:flex;align-items:center;gap:11px;height:56px;padding:0 18px;width:max-content;font:700 calc(27px*var(--kt,1))/1 var(--ft,Titre);letter-spacing:1px}
 #direct i{width:12px;height:12px;border-radius:50%;background:#fff;position:relative}
 #direct i:after{content:'';position:absolute;inset:0;border-radius:50%;border:2px solid #fff;animation:onde 1.8s ease-out infinite}
 @keyframes onde{from{transform:scale(1);opacity:.9}to{transform:scale(2.5);opacity:0}}
@@ -47,23 +48,23 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:transparent;colo
 #programme .embleme:before{content:'';position:absolute;z-index:-1;inset:0 18px 0 -40px;background:var(--ton);transform:skewX(-17.5deg)}
 #programme .embleme img{height:84px}
 #programme .type{position:relative;flex:none;max-width:520px;padding:0 44px 0 14px}
-#programme .type b{display:block;font:700 62px/1 Titre;letter-spacing:1px;text-transform:uppercase;color:var(--clair);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#programme .type.long{max-width:380px}#programme .type.long b{font-size:36px;white-space:normal}
-#programme .type span{display:block;font:600 21px/1.1 Texte;letter-spacing:1px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#programme .type b{display:block;font:700 calc(62px*var(--kt,1))/1 var(--ft,Titre);letter-spacing:1px;text-transform:uppercase;color:var(--clair);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#programme .type.long{max-width:380px}#programme .type.long b{font-size:calc(36px*var(--kt,1));white-space:normal}
+#programme .type span{display:block;font:600 calc(21px*var(--kx,1))/1.1 var(--fx,Texte);letter-spacing:1px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #programme .theme{position:relative;flex:1;min-width:0;padding:0 40px;border-left:2px solid var(--clair)}
-#programme .theme small{display:block;font:600 19px/1 Texte;letter-spacing:3px;color:var(--clair);margin-bottom:4px}
-#programme .theme strong{display:block;font:700 54px/1.04 Titre;letter-spacing:.4px;text-transform:uppercase;text-wrap:balance;overflow:hidden;max-height:86px}
+#programme .theme small{display:block;font:600 calc(19px*var(--kx,1))/1 var(--fx,Texte);letter-spacing:3px;color:var(--clair);margin-bottom:4px}
+#programme .theme strong{display:block;font:700 calc(54px*var(--kt,1))/1.04 var(--ft,Titre);letter-spacing:.4px;text-transform:uppercase;text-wrap:balance;overflow:hidden;max-height:86px}
 #programme .avec{position:relative;flex:none;max-width:420px;padding:0 72px 0 20px;text-align:right}
-#programme .avec small{display:block;font:600 19px/1 Texte;color:var(--clair);margin-bottom:6px}
-#programme .avec b{display:block;font:700 34px/1.05 Titre;text-transform:uppercase}
+#programme .avec small{display:block;font:600 calc(19px*var(--kx,1))/1 var(--fx,Texte);color:var(--clair);margin-bottom:6px}
+#programme .avec b{display:block;font:700 calc(34px*var(--kt,1))/1.05 var(--ft,Titre);text-transform:uppercase}
 
 /* --- Bandeau defilant --- */
 #ticker{position:absolute;left:0;right:0;bottom:0;height:76px;display:flex;background:var(--fond)}
 #ticker .piste{flex:1;overflow:hidden;position:relative}
 #ticker .ruban{position:absolute;left:0;top:0;height:76px;display:flex;align-items:center;white-space:nowrap;will-change:transform}
-#ticker .ruban span{font:600 31px/76px Texte;padding-right:34px}
+#ticker .ruban span{font:600 calc(31px*var(--kx,1))/76px var(--fx,Texte);padding-right:34px}
 #ticker .ruban img{height:42px;margin-right:34px;opacity:.75}
-#ticker .heure{flex:none;display:flex;align-items:center;padding:0 72px 0 34px;font:700 38px/1 Titre;font-variant-numeric:tabular-nums;color:var(--clair);background:var(--fond);z-index:2}
+#ticker .heure{flex:none;display:flex;align-items:center;padding:0 72px 0 34px;font:700 calc(38px*var(--kt,1))/1 var(--ft,Titre);font-variant-numeric:tabular-nums;color:var(--clair);background:var(--fond);z-index:2}
 
 /* --- Styles d'affichage choisis dans la regie (le style par defaut, volet, est defini plus haut) --- */
 #programme{transition-property:clip-path,bottom}
@@ -82,9 +83,9 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:transparent;colo
 #orateur .carte{display:flex;height:140px;width:max-content;background:var(--papier)}
 #orateur .carre{flex:none;width:164px;background:linear-gradient(160deg,var(--ton),var(--fond) 75%);display:grid;place-items:center}
 #orateur .carre img{width:122px;opacity:0;transform:translateY(18px);transition:all .5s var(--ease) .3s}
-#orateur .nom{display:flex;align-items:center;color:var(--encre);padding:18px 130px 0 36px;font:700 72px/1 Titre;letter-spacing:-.2px;white-space:nowrap}
+#orateur .nom{display:flex;align-items:center;color:var(--encre);padding:18px 130px 0 36px;font:700 calc(72px*var(--kt,1))/1 var(--ft,Titre);letter-spacing:-.2px;white-space:nowrap}
 #orateur .nom span{display:inline-block;transform:translateY(110%);opacity:0;transition:transform .55s var(--ease),opacity .3s;white-space:pre}
-#orateur .titre{position:absolute;right:0;top:-32px;height:62px;display:flex;align-items:center;padding:0 38px;border-radius:0 28px 28px 28px;background:linear-gradient(100deg,var(--fond),var(--ton) 85%);font:600 33px/1 Texte;white-space:nowrap;clip-path:inset(0 0 0 100%);transition:clip-path .45s var(--ease)}
+#orateur .titre{position:absolute;right:0;top:-32px;height:62px;display:flex;align-items:center;padding:0 38px;border-radius:0 28px 28px 28px;background:linear-gradient(100deg,var(--fond),var(--ton) 85%);font:600 calc(33px*var(--kx,1))/1 var(--fx,Texte);white-space:nowrap;clip-path:inset(0 0 0 100%);transition:clip-path .45s var(--ease)}
 #orateur .titre span{transform:translateX(24px);opacity:0;transition:all .4s var(--ease)}
 #orateur.on .corps{clip-path:inset(0 0 0 0);transition:clip-path .9s var(--ease)}
 #orateur.on .carre img{opacity:1;transform:none;transition-delay:.35s}
@@ -106,12 +107,12 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:transparent;colo
 #verset .contenu{position:absolute;display:flex;flex-direction:column}
 #verset .ref{display:flex;align-items:baseline;gap:22px;transform:translateY(20px);opacity:0;transition:all .5s var(--ease)}
 #verset.on .ref{transform:none;opacity:1;transition-delay:.45s}
-#verset .ref b{font:700 60px/1 Titre;color:var(--ton)}
-#verset .ref span{font:400 25px/1 Texte;color:var(--encre);opacity:.72}
-#verset .texte{font-family:Verset,serif;font-weight:400;line-height:1.32;text-wrap:pretty}
+#verset .ref b{font:700 calc(60px*var(--kt,1))/1 var(--ft,Titre);color:var(--ton)}
+#verset .ref span{font:400 calc(25px*var(--kx,1))/1 var(--fx,Texte);color:var(--encre);opacity:.72}
+#verset .texte{font-family:var(--fv,Verset),serif;font-weight:400;line-height:1.32;text-wrap:pretty}
 #verset .texte span{opacity:0;transform:translateY(14px);display:inline-block;transition:opacity .45s,transform .45s var(--ease)}
 #verset.on .texte span{opacity:1;transform:none;transition-delay:calc(.6s + var(--i)*.03s)}
-#verset .suite{position:absolute;font:600 24px/1 Texte;color:var(--ton)}
+#verset .suite{position:absolute;font:600 calc(24px*var(--kx,1))/1 var(--fx,Texte);color:var(--ton)}
 #verset .carte{position:absolute;inset:0}
 #verset .mention:empty{display:none}#verset.droite .mention{display:none}
 #verset.bas{left:72px;right:72px;bottom:calc(max(var(--resa,76px),76px) + 36px);height:240px;filter:drop-shadow(0 14px 28px rgba(0,0,0,.34));transition:opacity .45s,bottom .6s var(--ease),height .45s var(--ease)}
@@ -120,9 +121,9 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:transparent;colo
 #verset.bas.on .fond{clip-path:inset(0 0 0 0)}
 #verset.bas .contenu{inset:0;padding:22px 250px 0 56px;justify-content:center}
 #verset.bas .ref{position:absolute;right:0;top:-38px;height:80px;align-items:center;gap:14px;padding:0 44px;border-radius:0 34px 34px 34px;background:linear-gradient(100deg,var(--fond),var(--ton) 85%);color:#fff;white-space:nowrap}
-#verset.bas .ref b{font-size:46px;color:#fff}#verset.bas .ref span{font:600 30px/1 Texte;color:#fff;opacity:1}
+#verset.bas .ref b{font-size:calc(46px*var(--kt,1));color:#fff}#verset.bas .ref span{font:600 calc(30px*var(--kx,1))/1 var(--fx,Texte);color:#fff;opacity:1}
 #verset.bas .texte{text-wrap:balance}
-#verset.bas .mention{font:400 19px/1 Texte;opacity:.75;margin-top:12px}
+#verset.bas .mention{font:400 calc(19px*var(--kx,1))/1 var(--fx,Texte);opacity:.75;margin-top:12px}
 #verset.bas .filigrane i{right:120px;bottom:-64px;width:330px;height:290px;opacity:.13}
 #verset.bas .suite{right:150px;bottom:26px}
 #verset.droite{right:0;top:0;bottom:var(--bas,76px);width:800px}

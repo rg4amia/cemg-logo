@@ -13,7 +13,10 @@
 <div class="panneau" data-o="verset" data-nom="Verset">
  <section>
   <label>Version de la Bible<select id="vBible"></select></label>
-  <label>Référence ou mots à chercher<div class="champ"><input id="vRef" placeholder="Jean 3:16, john 3 16, ps 91:1-2, moisson ouvriers" autocomplete="off" spellcheck="false"><button id="vCherche">Chercher</button></div></label>
+  <div class="chercheur"><label for="vRef">Référence ou mots à chercher</label><div class="champ"><input id="vRef" placeholder="Jean 3:16, john 3 16, ps 91:1-2, moisson ouvriers" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="vSugg"><button id="vCherche">Chercher</button></div>
+   <div id="vSugg" role="listbox" aria-label="Suggestions" hidden></div></div>
+  <div id="navig"><div class="pas" role="group" aria-label="Choisir un livre, un chapitre et un verset"><button id="nLivre" aria-expanded="false"></button><button id="nChap" aria-expanded="false"></button><button id="nVers" aria-expanded="false"></button></div>
+   <div id="nGrille" hidden></div></div>
   <p class="note" id="vMsg" role="status"></p>
   <div class="liste haute" id="vResultats"></div>
   <div class="duo"><button id="vAvant">Verset précédent</button><button id="vApres">Verset suivant</button></div>
@@ -62,6 +65,7 @@
 </div>
 
 <div class="panneau" data-o="reglages" data-nom="Réglages">
+ <section><h2>Polices</h2><div class="grille" id="polices"></div><p class="note">Le logo et le compte à rebours gardent les polices de la charte. Une police plus large est réduite pour ne pas déborder.</p><button id="fCharte">Revenir aux polices de la charte</button></section>
  <section><h2>Couleurs</h2><div class="themes" id="themes"></div><div class="trio" id="perso"><label>Fond<input type="color" id="c0"></label><label>Principale<input type="color" id="c1"></label><label>Accent<input type="color" id="c2"></label></div></section>
  <section><h2>Scènes OBS</h2><p class="note">Indiquez quelle scène d’OBS correspond à chaque bouton.</p><div id="rScenes" class="grille"></div>
   <label id="rTransL">Transition<select id="rTrans"></select></label></section>
