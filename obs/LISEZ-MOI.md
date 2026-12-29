@@ -10,6 +10,7 @@ Tout fonctionne hors connexion, sauf la Bible du Semeur en ligne. Gardez le doss
 4. Menu **Docks > Régie CEMG**, puis placez le dock où vous voulez.
 
 L'installateur reprend la caméra et l'audio de votre collection actuelle. Vos autres collections ne sont pas modifiées, et une copie de sauvegarde est faite avant chaque changement.
+Après une mise à jour du dossier, relancez l'installateur, OBS fermé : il ajoute les nouvelles scènes.
 Si vous déplacez le dossier, relancez l'installateur : il remet les bonnes adresses et garde vos réglages.
 
 **Sans quitter OBS** : menu Collection de scènes > Importer, fichier `installation/CEMG-scenes-obs.json`. Ajoutez ensuite la régie dans Docks > Docks de navigateur personnalisés, avec l'adresse
@@ -17,12 +18,13 @@ Si vous déplacez le dossier, relancez l'installateur : il remet les bonnes adre
 
 ## Pendant le culte
 
-La régie affiche « À l'antenne : … » avec un point vert quand elle est reliée à OBS. Les cinq boutons du haut changent la scène.
+La régie affiche « À l'antenne : … » avec un point vert quand elle est reliée à OBS. Les six boutons du haut changent la scène.
 
 | Scène | Contenu |
 |---|---|
 | Intro | Compte à rebours, générique du logo, puis passage automatique à la caméra |
 | Caméra | Logo, direct, bande du programme (type, thème, orateur), bandeau, orateur |
+| Louange | Le même habillage avec les paroles des chants |
 | Verset | Le même habillage avec le verset |
 | Pause, Fin | Écrans pleins, textes modifiables |
 
@@ -32,6 +34,10 @@ La régie affiche « À l'antenne : … » avec un point vert quand elle est rel
 - **Afficher le verset** passe sur la scène Verset ; **Retirer le verset** revient à la caméra. Ce passage automatique se désactive.
 - **Verset suivant** remplace aussitôt le verset s'il est déjà à l'antenne.
 - **Versets préparés** : enregistrez avant le culte les versets du message. Un clic sur un verset l'affiche à l'antenne. Les flèches haut et bas du clavier passent au précédent ou au suivant, quand le curseur n'est pas dans un champ. Un verset long montre d'abord ses pages.
+- **Louange** : collez les paroles, une ligne vide entre deux diapositives, puis enregistrez le chant. Un clic sur une diapositive l'affiche à l'antenne ; les flèches haut et bas passent à la précédente ou à la suivante. « Retirer les paroles » laisse la caméra seule pendant un passage instrumental, et « Suivante » reprend où vous en étiez.
+- **Bandes masquées pendant la lecture** : le programme et le bandeau défilant s'effacent tant qu'un verset ou des paroles sont affichés, puis reviennent. Réglage dans l'onglet Habillage.
+- **QR code de l'appel** : le bouton en haut de la régie affiche le second QR code (« Je veux Jésus-Christ !!! ») par-dessus la caméra ou la louange, jusqu'à ce que vous le retiriez. Depuis une autre scène, il passe d'abord à la caméra.
+- **Écran Fin** (onglet Écrans) : deux QR codes WhatsApp et le prochain culte. Le numéro, les titres et les messages se modifient dans la régie. Après un changement de numéro, scannez les deux codes avant le culte.
 - **Rejouer l'entrée des éléments** (onglet Habillage) relance l'animation du logo, du programme et du bandeau.
 - **Programmation** (onglet Habillage, sous Logo, Direct, Programme et Bandeau défilant) : pour chaque élément, choisissez
   - le **style d'affichage** : volet de couleur, fondu, glissement, zoom ou sans animation ;

@@ -115,7 +115,7 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:transparent;colo
 #verset .suite{position:absolute;font:600 calc(24px*var(--kx,1))/1 var(--fx,Texte);color:var(--ton)}
 #verset .carte{position:absolute;inset:0}
 #verset .mention:empty{display:none}#verset.droite .mention{display:none}
-#verset.bas{left:72px;right:72px;bottom:calc(max(var(--resa,76px),76px) + 36px);height:240px;filter:drop-shadow(0 14px 28px rgba(0,0,0,.34));transition:opacity .45s,bottom .6s var(--ease),height .45s var(--ease)}
+#verset.bas{left:72px;right:72px;bottom:calc(max(var(--resa,76px),var(--plancher,76px)) + 36px);height:240px;filter:drop-shadow(0 14px 28px rgba(0,0,0,.34));transition:opacity .45s,bottom .6s var(--ease),height .45s var(--ease)}
 #verset.bas .carte{right:20px;transition:clip-path .45s var(--ease)}
 #verset.bas .fond{clip-path:inset(0 100% 0 0)}
 #verset.bas.on .fond{clip-path:inset(0 0 0 0)}
@@ -134,6 +134,22 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:transparent;colo
 #verset.droite .ref{flex-direction:column;gap:12px}
 #verset.droite .filigrane i{right:-60px;bottom:-40px;width:560px;height:500px;opacity:.07}
 #verset.droite .suite{right:72px;bottom:40px}
+
+/* --- Paroles de louange : texte clair sur un degrade, sans carte, pour garder l'image visible --- */
+#paroles{position:absolute;left:0;right:0;bottom:0;padding:170px 120px calc(var(--resa,16px) + 56px);text-align:center;opacity:0;transition:opacity .4s,padding .6s var(--ease);background:linear-gradient(0deg,rgba(0,0,0,.82),rgba(0,0,0,.62) 55%,transparent)}
+#paroles.on{opacity:1}
+#paroles .lignes{max-height:350px;font-family:var(--fx,Texte),sans-serif;font-weight:600;line-height:1.2;text-wrap:balance;text-shadow:0 2px 10px rgba(0,0,0,.7);transition:opacity .18s}
+#paroles .chant{font:400 28px/1.2 var(--fx,Texte),sans-serif;color:var(--clair);margin-top:16px;transition:opacity .18s}
+#paroles .chant:empty{display:none}
+#paroles.acote .lignes,#paroles.acote .chant{margin-right:400px}
+#paroles.change .lignes,#paroles.change .chant{opacity:0}
+
+/* --- QR code de l'appel --- */
+#appel{position:absolute;right:72px;top:132px;width:408px;background:#fff;color:var(--encre);display:flex;flex-direction:column;align-items:center;opacity:0;transform:translateX(60px);transition:opacity .5s,transform .7s var(--ease);filter:drop-shadow(0 8px 22px rgba(0,0,0,.4))}
+#appel.on{opacity:1;transform:none}
+#appel strong{align-self:stretch;padding:16px 20px 18px;text-align:center;background:var(--ton);color:#fff;font:700 calc(48px*var(--kt,1))/1.04 var(--ft,Titre);text-wrap:balance}
+#appel .carre{padding:38px 0 30px}#appel .carre svg{display:block;fill:#000}
+#appel small{font:600 calc(25px*var(--kx,1))/1 var(--fx,Texte);padding:0 0 24px}
 
 /* Fond de demonstration, jamais visible dans OBS */
 #demo{position:absolute;inset:0;display:none}

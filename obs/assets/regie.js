@@ -4,7 +4,7 @@ const env=()=>{ clearTimeout(delai); S.ecrire(s); maj(); };
 const plusTard=(ms=350)=>{ clearTimeout(delai); delai=setTimeout(env,ms); };
 
 /* ---------- Liaison avec OBS ---------- */
-const ROLES={intro:'Intro',camera:'Caméra',verset:'Verset',pause:'Pause',fin:'Fin'};
+const ROLES={intro:'Intro',camera:'Caméra',louange:'Louange',verset:'Verset',pause:'Pause',fin:'Fin'};
 let relais={}, obs={scenes:[],courante:null,transitions:[],transition:null};
 const vivants=()=>Object.values(relais).filter(r=>r.obs&&!r.apercu&&Date.now()-r.vu<8000);
 const relaisSur=()=>vivants().find(r=>r.niveau>=4);
@@ -44,19 +44,19 @@ function reglagesScenes(){
 $('rTrans').onchange=()=>{ const r=relaisSur(); if(r) dire({t:'transition!',cible:r.id,nom:$('rTrans').value}); };
 
 /* ---------- Aperçu et onglets ---------- */
-const PAGES={intro:'scene-intro.html',camera:'scene-1-camera-habillage.html',verset:'scene-2-camera-habillage-verset.html',pause:'scene-pause.html',fin:'scene-fin.html'};
+const PAGES={intro:'scene-intro.html',camera:'scene-1-camera-habillage.html',louange:'scene-louange.html',verset:'scene-2-camera-habillage-verset.html',pause:'scene-pause.html',fin:'scene-fin.html'};
 let vue='camera', charge='';
 function taille(){ const f=$('aEcran').firstChild; if(f) f.style.transform=`scale(${$('aEcran').clientWidth/1920})`; }
 function montrer(r,force){ vue=r; document.querySelectorAll('#aChoix button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r===r)); if(!$('voir').open){ $('aEcran').innerHTML=''; charge=''; return; }
   if(charge===r&&!force) return; charge=r; const f=cree('iframe'); f.src=PAGES[r]+'?apercu'; f.title='Aperçu '+ROLES[r]; $('aEcran').replaceChildren(f); taille(); }
 $('voir').ontoggle=()=>montrer(vue); new ResizeObserver(taille).observe($('aEcran'));
-const VUE_ONGLET={verset:'verset',orateur:'camera',habillage:'camera',ecrans:'intro'};
+const VUE_ONGLET={louange:'louange',verset:'verset',orateur:'camera',habillage:'camera',ecrans:'intro'};
 document.querySelectorAll('.panneau').forEach(p=>{ const b=cree('button','',p.dataset.nom); b.setAttribute('role','tab'); b.dataset.o=p.dataset.o; p.setAttribute('role','tabpanel'); p.setAttribute('aria-label',p.dataset.nom); b.onclick=()=>onglet(p.dataset.o); $('onglets').append(b); });
 function onglet(o){ document.querySelectorAll('.panneau').forEach(p=>p.classList.toggle('on',p.dataset.o===o)); document.querySelectorAll('#onglets button').forEach(b=>b.setAttribute('aria-selected',b.dataset.o===o)); if(VUE_ONGLET[o]) montrer(VUE_ONGLET[o]); }
 
 /* ---------- Champs appliques en direct : [champ, groupe, cle] ---------- */
 const lies=[['dOn','direct','on'],['dTexte','direct','texte'],['pOn','programme','on'],['pType','programme','type'],['pTitre','programme','titre'],['pDate','programme','date'],['pAvec','programme','avec'],['tOn','ticker','on'],['tVit','ticker','vitesse'],['tHeure','ticker','heure'],
- ['hOn','habillage','on'],['hRythme','habillage','rythme'],['iCompte','intro','compte'],['iMode','intro','mode'],['iMin','intro','minutes'],['iHeure','intro','heure'],['iAccroche','intro','accroche'],['iAuto','intro','auto'],['paTitre','pause','titre'],['paTexte','pause','texte'],['fTitre','fin','titre'],['fTexte','fin','texte'],['vAuto','regie','autoVerset']];
+ ['hOn','habillage','on'],['hRythme','habillage','rythme'],['hDiscret','habillage','discret'],['fProchain','fin','prochain'],['qOn','qr','on'],['qNum','qr','numero'],['qT1','qr','titre1'],['qM1','qr','message1'],['qT2','qr','titre2'],['qM2','qr','message2'],['iCompte','intro','compte'],['iMode','intro','mode'],['iMin','intro','minutes'],['iHeure','intro','heure'],['iAccroche','intro','accroche'],['iAuto','intro','auto'],['paTitre','pause','titre'],['paTexte','pause','texte'],['fTitre','fin','titre'],['fTexte','fin','texte'],['vAuto','regie','autoVerset']];
 const LIGNES=[['tItems','ticker','items'],['fLignes','fin','lignes']];
 lies.forEach(([i,a,b])=>$(i).addEventListener('input',()=>{ const e=$(i), c=e.type==='checkbox';
   if(i==='tVit'){ const t=s.ticker, n=Date.now()/1000; t.x0=(+t.x0||0)+t.vitesse*(n-(+t.t0||0)); t.t0=n; }   /* le bandeau ne saute pas quand la vitesse change */
@@ -251,9 +251,20 @@ $('yTester').onclick=async()=>{ Bi.cle($('yCle').value); const m=$('yMsg'), dis=
   if(!Bi.cle()) return dis('Clé effacée. Le texte du Semeur se colle à la main.'); dis('Vérification…'); const f=await Bi.mention('bds'); dis(f.err||'La Bible du Semeur est prête.',!!f.err); };
 
 /* ---------- Remise a zero et affichage ---------- */
+/* QR code de l'appel : reste sur Camera ou Louange si l'une des deux est a l'antenne, sinon passe sur Camera */
+$('aGo').onclick=()=>{
+  if(!s.appel.on&&!S.lienWhatsApp(s.qr.numero,s.qr.message2)) return alerte('Le numéro WhatsApp est incomplet : corrigez-le dans l’onglet Écrans.');
+  s.appel.on=!s.appel.on; env(); if(!s.appel.on) return;
+  const libre=['camera','louange']; if(relaisSur()?!libre.some(r=>s.scenes[r]===obs.courante):!libre.includes(vue)) aller('camera');
+};
+/* Liens des QR codes : a ouvrir une fois pour verifier le numero */
+function majQR(){ let ok=true; [1,2].forEach(i=>{ const l=S.lienWhatsApp(s.qr.numero,s.qr['message'+i]), a=$('qL'+i); a.hidden=!l; if(l) a.href=l; else ok=false; });
+  $('qMsg').textContent=ok?'Essayez les deux liens une fois : ils doivent ouvrir la bonne conversation WhatsApp.':'Numéro incomplet : écrivez-le avec l’indicatif, par exemple +225 01 41 57 31 76.'; $('qMsg').classList.toggle('err',!ok); }
 $('raz').onclick=()=>{ const b=$('raz'), non=()=>{ delete b.dataset.sur; b.textContent='Revenir aux réglages d’origine'; };
   if(b.dataset.sur){ const sc=s.scenes; s=S.copie(S.DEFAUT); s.scenes=sc; remplir(); env(); non(); } else { b.dataset.sur=1; b.textContent='Tout effacer ? Cliquer encore pour confirmer'; setTimeout(non,4000); } };
 function maj(){
+  $('aGo').textContent=s.appel.on?'Retirer le QR code de l’appel':'Afficher le QR code de l’appel'; $('aGo').classList.toggle('on',s.appel.on);
+  majQR(); if(window.majChants) majChants();
   cadences.forEach(c=>c.maj()); polices.forEach(p=>p.maj());
   const o=s.orateur.on, mo=modifO(); $('oGo').textContent=o?(mo?'Remplacer à l’antenne':'Retirer l’orateur'):'Afficher l’orateur'; $('oGo').classList.toggle('on',o&&!mo);
   const v=s.verset.on, mv=modifV(); $('vGo').textContent=v?(mv?'Remplacer à l’antenne':'Retirer le verset'):'Afficher le verset'; $('vGo').classList.toggle('on',v&&!mv);
@@ -267,6 +278,7 @@ function remplir(){
   polices.forEach(p=>p.relire());
   cadences.forEach(c=>c.remplir());
   lies.forEach(([i,a,b])=>{ $(i).type==='checkbox'?$(i).checked=s[a][b]:$(i).value=s[a][b]; }); LIGNES.forEach(([i,a,b])=>$(i).value=s[a][b].join('\n'));
+  if(window.remplirChants) remplirChants();
   $('lOn').checked=s.logo; [0,1,2].forEach(i=>$('c'+i).value=s.perso[i]); $('vBible').value=s.regie.version;
   $('oNom').value=s.orateur.nom; $('oTitre').value=s.orateur.titre; $('oDuree').value=s.orateur.duree; $('vRef').value=s.verset.ref; $('vTexte').value=s.verset.texte; $('vVersion').value=s.verset.version; $('vPos').value=s.verset.position; pose={ref:s.verset.ref,texte:s.verset.texte};
   listes(); reglagesScenes(); maj();

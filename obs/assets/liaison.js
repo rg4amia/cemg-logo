@@ -8,7 +8,7 @@ const L=S.liaison={id:Math.random().toString(36).slice(2), apercu, nom, niveau:0
   /* Change de scene dans OBS. Renvoie false si la page n'en a pas le droit. */
   aller(role){ const n=S.lire().scenes[role]; if(apercu||!O||L.niveau<4||!n) return false; O.setCurrentScene(n); return true; },
   /* Une autre scene habillee est-elle a l'antenne (ou l'etait il y a un instant) ? */
-  voisine(){ const a=antenne(); return Object.keys(a).some(k=>k!==nom&&(k==='camera'||k==='verset')&&(a[k]===true||Date.now()-a[k]<1500)); }
+  voisine(){ const a=antenne(); return Object.keys(a).some(k=>k!==nom&&(k==='camera'||k==='verset'||k==='louange')&&(a[k]===true||Date.now()-a[k]<1500)); }
 };
 function antenne(){ try{ return JSON.parse(localStorage.getItem(ANTENNE))||{}; }catch(e){ return {}; } }
 function noter(v){ if(apercu||!O) return; const a=antenne(); a[nom]=v; try{ localStorage.setItem(ANTENNE,JSON.stringify(a)); }catch(e){} }

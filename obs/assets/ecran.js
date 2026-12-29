@@ -80,18 +80,29 @@ function afficherCompte(anime=true){
   else [...t].forEach((c,k)=>{ if(c!==chiffres[k]){ const i=el.children[k].firstChild; i.textContent=c; if(anime&&GEL===null) i.animate([{transform:'translateY(-45%)',opacity:0},{transform:'none',opacity:1}],{duration:380,easing:DOUX}); } });
   el.style.zoom=t.length>5?.72:1; chiffres=t;
 }
+/* QR codes WhatsApp, calcules sur place : aucun service en ligne */
+function codes(){
+  const q=etat.qr, z=$('#qr'), l=q.on?[1,2].filter(i=>q['titre'+i].trim()&&S.lienWhatsApp(q.numero,q['message'+i])):[];
+  $('#panneau').classList.toggle('avecqr',!!l.length);
+  z.replaceChildren(...l.map(i=>{ const c=document.createElement('div'), t=document.createElement('strong'), n=document.createElement('small'); c.className='code e';
+    texte(t,q['titre'+i].trim().replace(/ ([;:!?»])/g,'\u00a0$1')); texte(n,'Scannez pour ouvrir WhatsApp');
+    const dessin=S.dessinQR(S.lienWhatsApp(q.numero,q['message'+i]),344); if(!dessin) return document.createComment('message trop long');
+    const s=document.createElement('div'); s.className='carre'; s.innerHTML=dessin;
+    c.append(t,s,n); return c; }));
+}
 function panneau(entree=true){
   vider(); phase=scene==='intro'?'attente':scene; depart=performance.now(); eclat=1e9; chiffres='';
   $('#ecran').className='panneau'; $('#generique').style.display='none'; $('#feuilles').style.display='none';
   const b=$('#panneau'), p=etat.programme; b.style.display='block';
   b.innerHTML=svg('p',false)+(scene==='intro'
     ?`<div class="texte"><div class="accroche e"></div><div id="compte" class="e"></div><div class="fiche2 e"><small></small><strong></strong></div></div>`
-    :`<div class="texte"><h1 class="e"></h1><p class="e"></p>${scene==='fin'?'<ul></ul>':''}</div>`)+(scene==='fin'?'':'<div id="infos"><span></span></div>');
+    :`<div class="texte"><h1 class="e"></h1><p class="e"></p>${scene==='fin'?'<div class="fiche2 e"><small>Prochain culte</small><strong></strong></div><ul></ul>':''}</div>${scene==='fin'?'<div id="qr"></div>':''}`)+(scene==='fin'?'':'<div id="infos"><span></span></div>');
   if(scene==='intro'){
     texte($('.accroche'),etat.intro.accroche); texte($('.fiche2 small'),[p.titre?p.type:'',p.date].filter(Boolean).join(' · ')); texte($('.fiche2 strong'),p.titre||p.type); $('.fiche2').style.display=p.titre||p.type?'':'none';
     cible=calculerCible(); afficherCompte(false);
   } else {
     const s=etat[scene]; texte($('#panneau h1'),s.titre); texte($('#panneau p'),s.texte); if(s.titre.length>34) $('#panneau h1').style.fontSize='calc(116px*var(--kt,1))';
+    if(scene==='fin'){ texte($('.fiche2 strong'),s.prochain); $('.fiche2').style.display=s.prochain.trim()?'':'none'; codes(); }
     if(scene==='fin') s.lignes.map(x=>x.trim()).filter(Boolean).forEach(x=>{ const li=document.createElement('li'); li.className='e'; $('#panneau ul').append(texte(li,x)); });
   }
   A($('#aube'),[{opacity:.8},{opacity:.62},{opacity:.8}],0,9000,'ease-in-out',{iterations:Infinity}); tourner();
@@ -134,7 +145,7 @@ function recevoir(s){
     if(lancer&&(L.actif||L.apercu)){ if(phase!=='generique') generique(); return; }
     if(phase!=='attente') return;
     if(JSON.stringify([avant.intro,avant.programme])!==JSON.stringify([s.intro,s.programme])){ if(!s.intro.compte&&enCours&&!L.apercu) return; panneau(false); }
-  } else if(JSON.stringify(avant[scene])!==JSON.stringify(s[scene])) panneau(false);
+  } else if(JSON.stringify([avant[scene],avant.qr])!==JSON.stringify([s[scene],s.qr])) panneau(false);
 }
 S.peindre(etat);
 Promise.all([document.fonts.ready,document.fonts.load('400 50px "Pancarte CEMG"').catch(()=>{})]).then(async()=>{ S.peindre(etat);

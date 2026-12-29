@@ -9,7 +9,7 @@ body{background:var(--bg);color:var(--txt);font:400 15px/1.4 Texte,sans-serif;pa
 header{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0 0;display:grid;gap:10px;margin-bottom:12px}
 .tete{display:flex;align-items:center;gap:10px}.tete img{height:30px}.tete b{font:700 21px/1 Titre;white-space:nowrap}
 #lien{margin-left:auto;font-size:13px;line-height:1.25;color:var(--doux);display:flex;gap:7px;align-items:center;text-align:right}#lien:before{content:'';flex:none;width:9px;height:9px;border-radius:50%;background:#e0a030}#lien.ok:before{background:#3ecf7a}
-#scenes{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:6px}
+#scenes{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}@media(min-width:480px){#scenes{grid-template-columns:repeat(6,1fr)}}
 #scenes button{padding:13px 4px;font:700 19px/1 Titre;letter-spacing:.2px}
 #scenes button[aria-current=true]{background:#d3202f;color:#fff}
 #onglets{display:flex;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--bord)}
@@ -57,4 +57,8 @@ button{font:600 15px/1.2 Texte;color:var(--txt);background:#343842;border:0;bord
 .note{font-size:13px;color:var(--doux)}.note:empty{display:none}.err{color:#ff9c94}
 .choix{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 10px}.choix button{padding:6px 10px;font-weight:400}.choix button[aria-pressed=true]{outline:2px solid var(--clair)}
 .ecran{position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:6px;background:#000}.ecran iframe{position:absolute;left:0;top:0;width:1920px;height:1080px;border:0;transform-origin:0 0;pointer-events:none}
-@media(min-width:900px){body{padding:0 18px 18px}main{grid-template-columns:minmax(0,430px) minmax(0,1fr)}#voir{position:sticky;top:160px}#onglets button{padding:9px 14px;flex:none}}
+@media(min-width:900px){body{padding:0 18px 18px}main{grid-template-columns:minmax(0,430px) minmax(0,1fr)}#voir{position:sticky;top:210px}#onglets button{padding:9px 14px;flex:none}}
+#cDiapos{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px;max-height:380px;overflow:auto;padding:2px}#cDiapos:empty{display:none}
+#cDiapos button{text-align:left;font-weight:400;font-size:14px;white-space:pre-line;align-content:start;overflow-wrap:anywhere}#cDiapos button b{display:block;color:var(--clair);font-size:12px}
+#cDiapos button.vif{background:#d3202f}#cDiapos button.vif b{color:#fff}#cDiapos button.repere{outline:2px solid var(--clair)}
+#aGo.on{background:#d3202f}#aGo.on:hover{background:#e23140}

@@ -11,6 +11,8 @@ document.body.innerHTML=`
    <g filter="url(#f)" transform="${scene==='verset'?'translate(-250 -40)':''}"><path d="M960 300 c64 0 98 48 94 112 c-3 56 -30 100 -52 114 l4 40 c70 26 160 40 190 104 c32 70 40 250 44 410 H680 c4 -160 12 -340 44 -410 c30 -64 120 -78 190 -104 l4 -40 c-22 -14 -49 -58 -52 -114 c-4 -64 30 -112 94 -112Z" fill="#1c1718"/><path d="M914 566 L960 640 L1006 566 L1000 700 H920Z" fill="#cfc6bd"/><path d="M700 830 H1220 L1190 1080 H730Z" fill="#5a3a20"/><path d="M680 800 H1240 V838 H680Z" fill="#7a5230"/></g></svg></div>
   <div id="scene">
    ${scene==='verset'?`<section id="verset" class="bas"><div class="carte"><div class="fond p1"></div><div class="fond p2"></div><div class="fond p3"></div><div class="filigrane"><i>${window.EMBLEME}</i></div></div><div class="contenu"><div class="ref"><b></b><span></span></div><div class="zone"><div class="texte"></div></div><div class="mention"></div></div><div class="suite"></div></section>`:''}
+   ${scene==='louange'?'<section id="paroles"><div class="lignes"></div><div class="chant"></div></section>':''}
+   ${scene==='camera'||scene==='louange'?'<section id="appel"><strong></strong><div class="carre"></div><small>Scannez pour ouvrir WhatsApp</small></section>':''}
    <div id="logo" class="brique gauche off"><div class="forme"><img class="monte" src="${emb}" alt=""><div><b class="monte" style="--n:1">MOISSON GLORIEUSE</b><span class="monte" style="--n:2">CENTRE D’ÉVANGÉLISATION</span></div>${volets}</div></div>
    <div id="haut"><div id="direct" class="brique haut off"><div class="dedans"><i></i><span></span></div></div></div>
    ${scene==='camera'?`<section id="orateur"><div class="corps"><div class="carte"><div class="carre"><img src="${emb}" alt=""></div><div class="nom"></div></div></div><div class="titre"></div></section>`:''}
@@ -77,6 +79,7 @@ function verset(v,retard=0){
     el.querySelector('.ref span').textContent=bas?sigle(v.version):v.version||''; el.querySelector('.mention').textContent=droits?v.version:''; t.innerHTML='';
     S.mots(p[n]).forEach((m,i)=>{ const s=document.createElement('span'); s.textContent=m; s.style.setProperty('--i',Math.min(i,50)); t.append(s,' '); });
     el.querySelector('.suite').textContent=p.length>1?`${n+1} / ${p.length}`:'';
+    if(!bas) el.style.height='';   /* sinon la hauteur de la carte du bas fausse la mesure */
     let f=bas?52:58; do{ t.style.fontSize=f+'px'; f-=1; }while(t.scrollHeight>(bas?208:z.clientHeight)&&f>26);
     if(bas){ const h=Math.max(190,t.scrollHeight+(droits?122:96)); el.style.height=h+'px'; c.style.clipPath=carte(1756,h); } else { el.style.height=''; c.style.clipPath=''; }
     void el.offsetWidth; el.classList.remove('change'); el.classList.add('on');
@@ -87,6 +90,29 @@ function verset(v,retard=0){
     if(el.classList.contains(v.position)){ el.classList.add('change'); attV=setTimeout(go,260); }   /* panneau deja ouvert : seul le texte change */
     else { el.classList.remove('on'); attV=setTimeout(go,480); }
   } else if(retard) attV=setTimeout(go,retard); else go();
+}
+/* Paroles : la diapositive change en fondu court, la taille s'ajuste aux lignes */
+let attP=null;
+function paroles(l,retard=0){
+  const el=$('#paroles'); if(!el) return; clearTimeout(attP);
+  const d=S.diapos(l.texte), n=Math.max(0,Math.min(l.page||0,d.length-1));
+  if(!l.on||!visible||!d.length){ el.classList.remove('on'); return; }
+  const poser=()=>{
+    const z=el.querySelector('.lignes'); z.replaceChildren(...d[n].lignes.map(x=>{ const e=document.createElement('div'); e.textContent=x.replace(/ ([;:!?»])/g,'\u00a0$1'); return e; }));
+    el.querySelector('.chant').textContent=n?'':[l.titre,l.auteur].filter(Boolean).join(' · ');
+    el.classList.toggle('acote',$('#appel').classList.contains('on'));   /* laisse la place au QR code de l'appel */
+    let f=70; do{ z.style.fontSize=f+'px'; f-=2; }while((z.scrollHeight>340||z.scrollWidth>z.clientWidth)&&f>32);
+    el.classList.remove('change'); el.classList.add('on');
+  };
+  const go=()=>{ const m=attP; document.fonts.load('600 70px Texte').catch(()=>{}).then(()=>{ if(m===attP&&etat.louange.on&&visible) poser(); }); };
+  if(el.classList.contains('on')){ el.classList.add('change'); attP=setTimeout(go,180); } else if(retard) attP=setTimeout(go,retard); else go();
+}
+/* QR code de l'appel : a droite, sous le badge direct, au-dessus des paroles et des bandes */
+function appel(s){
+  const el=$('#appel'); if(!el) return; const lien=S.lienWhatsApp(s.qr.numero,s.qr.message2), dessin=s.appel.on&&visible&&lien?S.dessinQR(lien,344):'';
+  if(!dessin){ el.classList.remove('on'); return; }
+  const t=el.querySelector('strong'); t.textContent=s.qr.titre2.trim().replace(/ ([;:!?»])/g,'\u00a0$1'); t.style.display=t.textContent?'':'none';
+  el.querySelector('.carre').innerHTML=dessin; el.classList.add('on');
 }
 /* Bande du programme : le theme passe sur deux lignes puis retrecit s'il est long */
 function programme(p){
@@ -112,7 +138,7 @@ function relancer(avant,apres){
 function placer(){
   const t=present(), a={}; ELEMENTS.forEach(k=>{ a[k]=!!(visible&&demande[k]&&S.estAffiche(etat.cadence[k],origines[k]??t,t)); });
   const cle=JSON.stringify(a); if(cle===montres) return; montres=cle;
-  $('#programme').classList.toggle('surticker',a.ticker);
+  if(a.programme) $('#programme').classList.toggle('surticker',a.ticker);   /* masquee, la bande garde sa place pour ne pas glisser */
   racine.style.setProperty('--bas',(a.ticker?76:0)+(a.programme?116:0)+'px');
   ELEMENTS.forEach(k=>$('#'+k).classList.toggle('off',!a[k]));
 }
@@ -120,23 +146,27 @@ setInterval(placer,200);
 const diff=(k,v)=>{ const j=JSON.stringify(v); if(vieux[k]===j) return false; vieux[k]=j; return true; };
 function rendre(s,retards){
   etat=s; S.peindre(s); racine.style.setProperty('--r',s.habillage.rythme);
-  const p=s.programme, t=s.ticker, items=t.items.map(x=>x.trim()).filter(Boolean), tk=!!(t.on&&items.length), pg=!!(p.on&&(p.type||p.titre));
+  const p=s.programme, t=s.ticker, items=t.items.map(x=>x.trim()).filter(Boolean), tk=!!(t.on&&items.length), pg0=!!(p.on&&(p.type||p.titre));
+  /* Lecture en cours : le programme et le bandeau s'effacent pour laisser l'image et le texte */
+  const lecture=!!(s.habillage.discret&&((scene==='verset'&&s.verset.on)||(scene==='louange'&&s.louange.on))), pg=pg0&&!lecture, bandeau=tk&&!lecture;
   $('#direct span').textContent=s.direct.texte;
   if(diff('programme',[p,s.polices])) programme(p);
   $('.heure').style.display=t.heure?'':'none';
   if(diff('items',[items,s.polices])) construireRuban(items);
   $('#direct').style.width=s.direct.on?$('#direct .dedans').offsetWidth+'px':'0px';
   ELEMENTS.forEach(k=>{ const c=$('#'+k).classList, st=s.cadence[k].style; ['fondu','glisse','zoom','coupe'].forEach(n=>c.toggle('s-'+n,n===st)); c.toggle('libre',st!=='volet'); });
-  demande={logo:s.logo,direct:s.direct.on,programme:pg,ticker:tk}; montres=''; placer();
-  const bas=(tk?76:0)+(pg?116:0); racine.style.setProperty('--resa',(bas||16)+'px');   /* place reservee : l'orateur et le verset ne bougent pas a chaque cycle */
+  demande={logo:s.logo,direct:s.direct.on,programme:pg,ticker:bandeau}; montres=''; placer();
+  const bas=(bandeau?76:0)+(pg?116:0); racine.style.setProperty('--plancher',lecture?'36px':'76px'); racine.style.setProperty('--resa',(bas||16)+'px');   /* place reservee : l'orateur et le verset ne bougent pas a chaque cycle */
   if(diff('orateur',[s.orateur,visible,s.polices])||retards) orateur(s.orateur,retards&&retards.orateur);
   if(diff('verset',[s.verset,bas,visible,s.polices])||retards) verset(s.verset,retards&&retards.verset);
+  if(diff('appel',[s.appel,s.qr,visible])||retards) appel(s);
+  if(diff('louange',[s.louange,s.appel,visible,s.polices])||retards) paroles(s.louange,retards&&retards.verset);
 }
 /* Entree en scene. Si l'autre scene habillee est deja a l'antenne, logo, programme et
    bandeau restent en place : seuls l'orateur ou le verset s'animent. */
 function entrer(continuite){
   clearTimeout(fini); const r=+etat.habillage.rythme||1, on=etat.habillage.on;
-  racine.classList.add('fige'); visible=false; ['#orateur','#verset'].forEach(i=>$(i)&&$(i).classList.remove('on'));
+  racine.classList.add('fige'); visible=false; ['#orateur','#verset','#paroles','#appel'].forEach(i=>$(i)&&$(i).classList.remove('on'));
   if(!continuite) document.querySelectorAll('.brique').forEach(b=>b.classList.add('off'));
   void document.body.offsetWidth; racine.classList.remove('fige');
   if(continuite) relire(); else { ELEMENTS.forEach(k=>origines[k]=present()); garder(); }

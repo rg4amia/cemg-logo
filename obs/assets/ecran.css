@@ -46,6 +46,17 @@ svg.logo .mot path{fill:#fff}
 #infos{position:absolute;left:0;right:0;bottom:0;height:96px;padding:0 110px;display:flex;align-items:center;background:var(--fond);font:600 calc(36px*var(--kx,1))/1 var(--fx,Texte);border-top:4px solid var(--ton)}
 #infos span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
+/* Ecran de fin avec QR codes : le logo se reduit et laisse la place */
+#panneau.avecqr svg.logo{left:1214px;top:64px;width:420px;height:289px}
+.avecqr .texte{width:850px}
+.texte .fiche2{margin-bottom:24px}
+#qr{position:absolute;left:1000px;top:392px;width:848px;display:flex;justify-content:center;gap:32px}
+#qr .code{width:408px;background:#fff;color:var(--encre);display:flex;flex-direction:column;align-items:center}
+#qr strong{align-self:stretch;height:132px;padding:0 20px;display:grid;place-items:center;text-align:center;background:var(--ton);color:#fff;font:700 calc(48px*var(--kt,1))/1.04 var(--ft,Titre);text-wrap:balance}
+#qr .carre{height:412px;display:grid;place-items:center}
+#qr .carre svg{display:block;fill:#000}
+#qr small{font:600 calc(25px*var(--kx,1))/1 var(--fx,Texte);padding:0 0 24px}
+
 /* Grandes pages qui tournent et revelent la camera */
 #feuilles{position:absolute;inset:0;overflow:hidden;pointer-events:none;display:none}
 #feuilles svg{position:absolute;left:0;top:0;width:3600px;height:1080px;transform:translateX(-3700px)}

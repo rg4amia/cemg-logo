@@ -5,8 +5,8 @@
 import argparse, copy, json, pathlib, re, shutil, subprocess, sys, time, uuid
 
 OBS = pathlib.Path(__file__).resolve().parent.parent
-PAGES = {"CEMG Intro": "scene-intro.html", "CEMG Caméra": "scene-1-camera-habillage.html", "CEMG Verset": "scene-2-camera-habillage-verset.html", "CEMG Pause": "scene-pause.html", "CEMG Fin": "scene-fin.html"}
-AVEC_CAMERA = ("CEMG Intro", "CEMG Caméra", "CEMG Verset")
+PAGES = {"CEMG Intro": "scene-intro.html", "CEMG Caméra": "scene-1-camera-habillage.html", "CEMG Louange": "scene-louange.html", "CEMG Verset": "scene-2-camera-habillage-verset.html", "CEMG Pause": "scene-pause.html", "CEMG Fin": "scene-fin.html"}
+AVEC_CAMERA = ("CEMG Intro", "CEMG Caméra", "CEMG Louange", "CEMG Verset")
 CAMERAS = ("macos-avcapture", "macos-avcapture-fast", "av_capture_input", "av_capture_input_v2", "dshow_input", "v4l2_input")
 uid = lambda n: str(uuid.uuid5(uuid.NAMESPACE_URL, "cemg-obs/" + n))
 url = lambda f: (OBS / f).as_uri()
@@ -53,6 +53,22 @@ def collection(config):
          "scaling_off_x": 0.0, "scaling_off_y": 0.0, "modules": {}, "resolution": {"x": 1920, "y": 1080}, "version": 2}
     return c, cam["settings"].get("device_name") or "à choisir dans la source caméra"
 
+def completer(c):
+    """Ajoute a une collection deja installee les scenes apparues depuis, avec sa camera actuelle."""
+    noms = {s["name"] for s in c["sources"]}
+    cam = next((s for s in c["sources"] if s.get("id") in CAMERAS), None)
+    ajouts = []
+    for nom, page in PAGES.items():
+        if nom in noms or nom_page(nom) in noms: continue
+        p = source(nom_page(nom), "browser_source", {"is_local_file": False, "url": url(page), "width": 1920, "height": 1080, "fps_custom": False, "shutdown": False,
+            "restart_when_active": False, "css": "", "reroute_audio": False, "webpage_control_level": 4})
+        items = ([cam] if cam and nom in AVEC_CAMERA else []) + [p]
+        c["sources"] += [p, source(nom, "scene", {"custom_size": False, "id_counter": len(items), "items": [element(i + 1, s, s is cam) for i, s in enumerate(items)]})]
+        ordre = c.setdefault("scene_order", []); avant = list(PAGES)[:list(PAGES).index(nom)]
+        rang = max((i + 1 for i, s in enumerate(ordre) if s["name"] in avant), default=len(ordre))
+        ordre.insert(rang, {"name": nom}); ajouts.append(nom)
+    return ajouts
+
 def ecrire(f, d): f.write_text(json.dumps(d, ensure_ascii=False, indent=2), encoding="utf-8")
 def sauver(f): shutil.copy2(f, f.with_name(f.name + time.strftime(".avant-cemg-%Y%m%d-%H%M%S")))
 
@@ -83,7 +99,8 @@ def main():
         c = lire_json(dest); par_nom = {nom_page(n): p for n, p in PAGES.items()}
         for s in c.get("sources", []):
             if s.get("id") == "browser_source" and s["name"] in par_nom: s["settings"].update(url=url(par_nom[s["name"]]), webpage_control_level=4)
-        sauver(dest); ecrire(dest, c); print("Collection « CEMG » mise à jour. Vos réglages sont conservés.")
+        ajouts = completer(c)
+        sauver(dest); ecrire(dest, c); print("Collection « CEMG » mise à jour. Vos réglages sont conservés.", *(f"\nScène ajoutée : {n}" for n in ajouts))
     else:
         c, cam = collection(a.config); dest.parent.mkdir(parents=True, exist_ok=True); ecrire(dest, c); print("Collection « CEMG » créée. Caméra :", cam)
     poser_dock(a.config / "user.ini")

@@ -4,6 +4,7 @@
 <header>
  <div class="tete"><img src="assets/cemg-embleme-blanc.svg" alt=""><b>Régie CEMG</b><span id="enDirect" hidden></span><span id="lien" role="status">Recherche d’OBS…</span></div>
  <nav id="scenes" aria-label="Changer de scène"></nav>
+ <button id="aGo"></button>
  <p class="note err" id="alerte" role="alert" hidden></p>
  <div id="onglets" role="tablist"></div>
 </header>
@@ -27,6 +28,20 @@
   <div class="ligne"><span>Changer de scène avec le verset</span><span class="inter"><input type="checkbox" id="vAuto" aria-label="Changer de scène avec le verset"><i></i></span></div>
  </section>
  <section><h2>Versets préparés</h2><p class="note" id="vVide">Préparez ici les versets du message, dans l’ordre.</p><p class="note">Un clic affiche le verset à l’antenne. Les flèches ↑ et ↓ du clavier passent au précédent ou au suivant.</p><div class="liste" id="vListe"></div><button id="vAdd">Ajouter le verset ci-dessus</button></section>
+</div>
+
+<div class="panneau" data-o="louange" data-nom="Louange">
+ <section>
+  <div class="duo"><label>Titre du chant<input id="cTitre" autocomplete="off"></label><label>Auteur (facultatif)<input id="cAuteur" autocomplete="off"></label></div>
+  <label>Paroles<textarea id="cTexte" rows="7" placeholder="Collez les paroles. Une ligne vide sépare deux diapositives."></textarea></label>
+  <p class="note">Deux à quatre lignes par diapositive. « Refrain » ou « Couplet 2 », seul sur une ligne, sert de repère ici et n’apparaît pas à l’écran.</p>
+  <button id="cAdd">Enregistrer ce chant</button></section>
+ <section><h2>Diapositives</h2><p class="note" id="cVide">Les diapositives apparaissent ici dès que vous collez des paroles.</p>
+  <div id="cDiapos"></div>
+  <div class="duo"><button id="cPrec">Précédente</button><button id="cSuiv">Suivante</button></div>
+  <button class="antenne" id="cGo"></button>
+  <p class="note">Un clic affiche la diapositive et passe sur la scène Louange. Les flèches ↑ et ↓ du clavier passent à la précédente ou à la suivante.</p></section>
+ <section><h2>Chants enregistrés</h2><p class="note" id="cAucun">Enregistrez avant le culte les chants du jour, dans l’ordre.</p><div class="liste" id="cListe"></div></section>
 </div>
 
 <div class="panneau" data-o="orateur" data-nom="Orateur">
@@ -54,6 +69,7 @@
 <div class="panneau" data-o="habillage" data-nom="Habillage">
  <section><h2>Tout l’habillage<span class="inter"><input type="checkbox" id="hOn" aria-label="Afficher tout l’habillage"><i></i></span></h2>
   <label>Rythme des animations<select id="hRythme"><option value="0.65">Rapide</option><option value="1">Normal</option><option value="1.5">Lent</option></select></label>
+  <div class="ligne"><span>Masquer programme et bandeau pendant un verset ou des paroles</span><span class="inter"><input type="checkbox" id="hDiscret" aria-label="Masquer programme et bandeau pendant un verset ou des paroles"><i></i></span></div>
   <button id="hRejouer">Rejouer l’entrée des éléments</button><p class="note">Rejouer relance aussi les délais et les cadences programmés ci-dessous.</p></section>
  <section><h2>Logo<span class="inter"><input type="checkbox" id="lOn" aria-label="Afficher le logo"><i></i></span></h2><details class="cadence" data-k="logo"></details></section>
  <section><h2>Direct<span class="inter"><input type="checkbox" id="dOn" aria-label="Afficher le badge direct"><i></i></span></h2><label>Texte du badge<input id="dTexte"></label><details class="cadence" data-k="direct"></details></section>
@@ -75,7 +91,12 @@
   <button class="antenne" id="iGo">Lancer le générique maintenant</button><button id="iVoir">Voir le générique dans l’aperçu</button>
   <p class="note">Le titre du générique vient de « Programme », dans l’onglet Habillage.</p></section>
  <section><h2>Pause</h2><label>Titre<input id="paTitre"></label><label>Texte<input id="paTexte"></label></section>
- <section><h2>Fin</h2><label>Titre<input id="fTitre"></label><label>Texte<input id="fTexte"></label><label>Contacts (un par ligne)<textarea id="fLignes" rows="3"></textarea></label></section>
+ <section><h2>Fin</h2><label>Titre<input id="fTitre"></label><label>Texte<input id="fTexte"></label><label>Prochain culte (vide : masqué)<input id="fProchain" placeholder="Dimanche à 9 h" autocomplete="off"></label><label>Contacts (un par ligne)<textarea id="fLignes" rows="3"></textarea></label></section>
+ <section><h2>QR codes WhatsApp<span class="inter"><input type="checkbox" id="qOn" aria-label="Afficher les QR codes WhatsApp"><i></i></span></h2><p class="note">Ils s’affichent sur l’écran Fin. Videz un titre pour masquer son code.</p>
+  <label>Numéro WhatsApp, avec l’indicatif<input id="qNum" autocomplete="off"></label>
+  <label>Titre du premier code<input id="qT1"></label><label>Message déjà écrit pour la personne<input id="qM1"></label><a class="lien" id="qL1" target="_blank" rel="noreferrer">Essayer le premier lien</a>
+  <label>Titre du second code<input id="qT2"></label><label>Message déjà écrit pour la personne<input id="qM2"></label><a class="lien" id="qL2" target="_blank" rel="noreferrer">Essayer le second lien</a>
+  <p class="note" id="qMsg" role="status"></p></section>
 </div>
 
 <div class="panneau" data-o="reglages" data-nom="Réglages">
@@ -85,11 +106,11 @@
   <label id="rTransL">Transition<select id="rTrans"></select></label></section>
  <section><h2>Bible du Semeur</h2><p class="note">Le texte est protégé : il se lit en ligne chez YouVersion, avec une clé gratuite à créer sur platform.youversion.com. Sans clé, collez le texte du verset à la main.</p>
   <label>Clé YouVersion (App Key)<div class="champ"><input id="yCle" type="password" autocomplete="off" spellcheck="false"><button id="yTester">Enregistrer</button></div></label><p class="note" id="yMsg" role="status"></p></section>
- <section><h2>Remise à zéro</h2><p class="note">Efface textes, orateurs et versets préparés.</p><button id="raz">Revenir aux réglages d’origine</button></section>
+ <section><h2>Remise à zéro</h2><p class="note">Efface textes, orateurs, chants et versets préparés.</p><button id="raz">Revenir aux réglages d’origine</button></section>
 </div>
 </div>
 
 <details id="voir"><summary>Aperçu</summary><div class="choix" id="aChoix"></div><div class="ecran" id="aEcran"></div></details>
 </main>
-<script src="assets/etat.js"></script><script src="assets/bible.js"></script><script src="assets/regie.js"></script><script src="assets/direct.js"></script>
+<script src="assets/etat.js"></script><script src="assets/bible.js"></script><script src="assets/regie.js"></script><script src="assets/chants.js"></script><script src="assets/direct.js"></script>
 </body></html>

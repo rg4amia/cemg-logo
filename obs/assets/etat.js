@@ -27,11 +27,15 @@ const DEFAUT={
   orateur:{on:false,nom:'Papa Kouassi',titre:'Président fondateur',duree:0,jeton:0},
   verset:{on:false,ref:'Matthieu 9:37',texte:'Alors il dit à ses disciples : La moisson est grande, mais il y a peu d’ouvriers.',version:'Louis Segond 1910',position:'bas',page:0},
   versets:[],
-  habillage:{on:true,rythme:1,jeton:0},
-  scenes:{intro:'CEMG Intro',camera:'CEMG Caméra',verset:'CEMG Verset',pause:'CEMG Pause',fin:'CEMG Fin'},
+  chants:[],
+  louange:{on:false,titre:'',auteur:'',texte:'',page:-1},   /* page -1 : chant pret, rien d'affiche encore */
+  habillage:{on:true,rythme:1,jeton:0,discret:true},   /* discret : programme et bandeau s'effacent pendant un verset ou des paroles */
+  scenes:{intro:'CEMG Intro',camera:'CEMG Caméra',louange:'CEMG Louange',verset:'CEMG Verset',pause:'CEMG Pause',fin:'CEMG Fin'},
   intro:{compte:true,mode:'duree',minutes:5,heure:'09:30',accroche:'Le programme commence dans',auto:true,jeton:0},
   pause:{titre:'Nous revenons dans un instant',texte:'Restez avec nous.'},
-  fin:{titre:'Merci d’avoir été avec nous',texte:'Que Dieu vous bénisse et vous garde.',lignes:['+225 01 41 57 31 76','Bonoua Barrage, tout droit après Lantene']},
+  qr:{on:true,numero:'+225 01 41 57 31 76',titre1:'Besoin de prière ? Écrivez-nous',message1:'Bonjour, j’ai besoin de prière.',titre2:'Je veux Jésus-Christ !!!',message2:'Bonjour, je veux Jésus-Christ !'},
+  appel:{on:false},   /* second QR code par-dessus la camera ou la louange */
+  fin:{prochain:'',titre:'Merci d’avoir été avec nous',texte:'Que Dieu vous bénisse et vous garde.',lignes:['+225 01 41 57 31 76','Bonoua Barrage, tout droit après Lantene']},
   regie:{version:'lsg',autoVerset:true}
 };
 const copie=o=>JSON.parse(JSON.stringify(o)), objet=o=>o&&typeof o==='object'&&!Array.isArray(o);
@@ -67,7 +71,27 @@ function polices(s){ const r=document.documentElement.style, p=s.polices;
   [['titre','--ft','--kt','Titre',700,1.15],['texte','--fx','--kx','Texte',600,1.05],['verset','--fv','','Verset']].forEach(([k,f,e,base,g,marge])=>{ const n=nette(p[k]);
     if(!n||!installee(n)){ r.removeProperty(f); e&&r.removeProperty(e); return; }
     r.setProperty(f,`"${n}",${base}`); if(e) r.setProperty(e,Math.max(.5,Math.min(1,CHARTE[k]*marge/mesure(`"${n}",sans-serif`,g))).toFixed(3)); }); }
-window.CEMG={CLE,POLICES,installee,nette,estAffiche,THEMES,DEFAUT,copie,fusion,lire,canal,pages,mots,
+/* Paroles : une ligne vide separe deux diapositives, quatre lignes au plus par diapositive.
+   « Refrain », « Couplet 2 » ou [Pont] seuls sur une ligne servent de repere dans la regie, jamais a l'ecran. */
+const REPERE=/^(?:\[(.+)\]|((?:pré-?refrain|refrain|couplet|strophe|pont|intro|final|fin|chorus|verse|bridge)\s*\d*)\s*:?)$/i;
+function diapos(texte){
+  const out=[]; let nom='';
+  (texte||'').replace(/\r/g,'').split(/\n\s*\n/).forEach(bloc=>{ const l=[];
+    const vider=()=>{ if(!l.length) return; const par=Math.ceil(l.length/Math.ceil(l.length/4)); for(let i=0;i<l.length;i+=par) out.push({nom,lignes:l.slice(i,i+par)}); l.length=0; nom=''; };
+    bloc.split('\n').map(x=>x.trim()).filter(Boolean).forEach(x=>{ const r=x.match(REPERE); if(r){ vider(); nom=(r[1]||r[2]).trim(); } else l.push(x); }); vider(); });
+  return out;
+}
+/* Lien WhatsApp : numero complet avec indicatif, message deja ecrit. Vide si le numero est incomplet */
+const lienWhatsApp=(numero,message)=>{ const n=String(numero||'').replace(/\D/g,'').replace(/^00/,''); return n.length<10||n.length>15?'':`https://wa.me/${n}`+(message&&message.trim()?'?text='+encodeURIComponent(message.trim()):''); };
+
+/* QR code calcule sur place (qrcode.js), modules de taille entiere pour rester net. Vide si le message est trop long */
+function dessinQR(lien,taille){
+  let k; try{ k=qrcode(0,'M'); k.addData(lien); k.make(); }catch(e){ return ''; }
+  const m=k.getModuleCount(), p=Math.max(3,Math.floor(taille/m)); let d=''; for(let y=0;y<m;y++) for(let x=0;x<m;x++) if(k.isDark(y,x)) d+=`M${x} ${y}h1v1h-1z`;
+  return `<svg viewBox="0 0 ${m} ${m}" width="${m*p}" height="${m*p}" shape-rendering="crispEdges"><path d="${d}"/></svg>`;
+}
+
+window.CEMG={dessinQR,diapos,lienWhatsApp,CLE,POLICES,installee,nette,estAffiche,THEMES,DEFAUT,copie,fusion,lire,canal,pages,mots,
   ecrire(s){ try{ localStorage.setItem(CLE,JSON.stringify(s)); }catch(e){} canal&&canal.postMessage({t:'etat',s}); },
   couleurs:s=>s.theme==='perso'?s.perso:(THEMES[s.theme]||THEMES.bronze).c,
   peindre(s){ polices(s); const c=this.couleurs(s),r=document.documentElement.style; r.setProperty('--fond',c[0]); r.setProperty('--ton',c[1]); r.setProperty('--clair',c[2]); r.setProperty('--encre',c[0]); }
