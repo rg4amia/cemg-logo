@@ -109,8 +109,8 @@ $('oAdd').onclick=()=>{ const o=champO(); if(!o.nom) return $('oNom').focus(); c
 function rangee(titre,suite,clic,suppr,vif){ const d=cree('div'), b=cree('button',vif?'vif':''); b.append(cree('b','',titre),suite?' · '+suite:''); b.onclick=clic; d.append(b); if(suppr){ const x=cree('button','x','✕'); x.setAttribute('aria-label','Supprimer '+titre); x.onclick=suppr; d.append(x); } return d; }
 function listes(){
   $('oListe').replaceChildren(...s.orateurs.map((o,i)=>rangee(o.nom,o.titre,()=>{ $('oNom').value=o.nom; $('oTitre').value=o.titre; maj(); },()=>{ s.orateurs.splice(i,1); listes(); env(); })));
-  $('vListe').replaceChildren(...s.versets.map((v,i)=>rangee(v.ref,v.version,()=>v.enLigne?tache(()=>prendre(v.r,v.k)):poser(v),()=>{ s.versets.splice(i,1); listes(); env(); },s.verset.on&&s.verset.ref===v.ref&&s.verset.version===v.version)));
-  $('vVide').hidden=!!s.versets.length;
+  $('vListe').replaceChildren(...s.versets.map((v,i)=>rangee(v.ref,v.version,()=>montrerPrepare(i),()=>{ s.versets.splice(i,1); if(rang>=i) rang--; listes(); env(); },s.verset.on&&s.verset.ref===v.ref&&s.verset.version===v.version)));
+  $('vVide').hidden=!!s.versets.length; const vif=$('vListe').querySelector('.vif'); if(vif){ const L=$('vListe'), r=vif.getBoundingClientRect(), l=L.getBoundingClientRect(); if(r.top<l.top) L.scrollTop-=l.top-r.top; else if(r.bottom>l.bottom) L.scrollTop+=r.bottom-l.bottom; }
 }
 
 /* ---------- Verset ---------- */
@@ -217,8 +217,24 @@ $('vGo').onclick=async()=>{
   if(s.verset.on&&!modifV()){ s.verset.on=false; env(); listes(); if(s.regie.autoVerset&&obs.courante===s.scenes.verset) setTimeout(()=>{ if(!s.verset.on) aller('camera'); },650); return; }
   if(!await accorder()) return;
   if(!$('vTexte').value.trim()) return $('vRef').focus();
-  afficher(); if(s.regie.autoVerset&&(relaisSur()||vue!=='verset')) aller('verset');
+  envoyer();
 };
+function envoyer(){ afficher(); if(s.regie.autoVerset&&(relaisSur()||vue!=='verset')) aller('verset'); }
+/* Versets prepares : un clic affiche, les fleches haut et bas passent de l'un a l'autre */
+let rang=-1;
+function montrerPrepare(i){ const v=s.versets[i]; if(!v) return; rang=i;
+  if(!v.enLigne){ tour++; demande++; poser(v); dit(''); return envoyer(); }
+  tache(async()=>{ if(await prendre(v.r,v.k)===true&&rang===i) envoyer(); }); }
+function passer(d){
+  const vu=s.verset.on?s.versets.findIndex(v=>v.ref===s.verset.ref&&v.version===s.verset.version):-1; if(vu>=0&&!(s.versets[rang]&&s.versets[rang].enLigne)) rang=vu;
+  if(vu>=0&&vu===rang){ const n=S.pages(s.verset.texte,s.verset.position).length, p=Math.min(s.verset.page||0,n-1); if(p+d>=0&&p+d<n) return page(d); }   /* un verset long montre d'abord ses pages */
+  const j=rang<0?(d>0?0:s.versets.length-1):rang+d;
+  if(j<0) return dit('C’est le premier verset préparé.'); if(j>=s.versets.length) return dit('C’est le dernier verset préparé.'); montrerPrepare(j);
+}
+document.addEventListener('keydown',e=>{
+  if((e.key!=='ArrowDown'&&e.key!=='ArrowUp')||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey||!s.versets.length) return;
+  if(!document.querySelector('.panneau[data-o="verset"]').classList.contains('on')||etape||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+  e.preventDefault(); passer(e.key==='ArrowDown'?1:-1); });
 /* Verset suivant : si le verset est a l'antenne, il est remplace tout de suite */
 const voisin=d=>tache(async()=>{ if(!trouve) return; const direct=s.verset.on&&!modifV(), {r,k}=trouve, n=r.b-r.a+1, B=await Bi.charger(k); let i=r.i,c=r.c,a=r.a+d*n;
   if(a>B[i][c-1].length){ if(!B[i][c]) return dit('Fin du livre.'); c++; a=1; } else if(a<1){ if(r.a>1) a=1; else { if(c<2) return dit('Début du livre.'); c--; a=Math.max(1,B[i][c-1].length-n+1); } }

@@ -31,7 +31,7 @@ La régie affiche « À l'antenne : … » avec un point vert quand elle est rel
 - **Livre, Chapitre, Verset** : ces trois boutons ouvrent chacun une grille. Pour un passage, activez « Plusieurs versets », puis cliquez sur le premier et le dernier.
 - **Afficher le verset** passe sur la scène Verset ; **Retirer le verset** revient à la caméra. Ce passage automatique se désactive.
 - **Verset suivant** remplace aussitôt le verset s'il est déjà à l'antenne.
-- **Versets préparés** : enregistrez avant le culte les versets du message.
+- **Versets préparés** : enregistrez avant le culte les versets du message. Un clic sur un verset l'affiche à l'antenne. Les flèches haut et bas du clavier passent au précédent ou au suivant, quand le curseur n'est pas dans un champ. Un verset long montre d'abord ses pages.
 - **Rejouer l'entrée des éléments** (onglet Habillage) relance l'animation du logo, du programme et du bandeau.
 - **Programmation** (onglet Habillage, sous Logo, Direct, Programme et Bandeau défilant) : pour chaque élément, choisissez
   - le **style d'affichage** : volet de couleur, fondu, glissement, zoom ou sans animation ;
@@ -50,7 +50,10 @@ Onglet **Direct** de la régie.
 3. Choisissez le réseau, puis cliquez deux fois sur **Lancer le direct**.
 
 - **Basculer** : pendant un direct, choisissez un autre réseau puis « Basculer ». Le premier direct est coupé avant que le second démarre.
-- OBS diffuse sur un seul réseau à la fois. Pour plusieurs réseaux en même temps, utilisez le module Multiple RTMP d'OBS, en synchronisant ses cibles avec le démarrage du direct.
+- **Plusieurs réseaux en même temps** : le réseau choisi dans la régie est le direct principal, les autres passent par le module Multiple RTMP d'OBS.
+  1. Dans OBS, menu Docks, ouvrez le dock Multiple RTMP et ajoutez une fois les autres réseaux avec leur adresse et leur clé. N'y remettez pas le réseau principal.
+  2. Dans la régie, activez « Diffuser aussi sur les réseaux du module Multiple RTMP ». Le même bouton lance ou arrête alors tous les directs.
+  3. Votre connexion doit envoyer un flux par réseau : trois directs à 4,5 Mbit/s demandent environ 15 Mbit/s en envoi, avec une marge.
 - **Réglage d'OBS** remet la destination qui était réglée dans OBS avant la régie.
 - Le titre et la description du direct se règlent sur le site de chaque réseau.
 - Les clés et le mot de passe sont enregistrés en clair dans le navigateur d'OBS, sur cet ordinateur, jamais dans ce dossier.

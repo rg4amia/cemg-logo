@@ -26,7 +26,7 @@
   <div class="ligne" id="vPages"><button id="vPrec">Page précédente</button><span id="vNum"></span><button id="vSuiv">Page suivante</button></div>
   <div class="ligne"><span>Changer de scène avec le verset</span><span class="inter"><input type="checkbox" id="vAuto" aria-label="Changer de scène avec le verset"><i></i></span></div>
  </section>
- <section><h2>Versets préparés</h2><p class="note" id="vVide">Préparez ici les versets du message, dans l’ordre.</p><div class="liste" id="vListe"></div><button id="vAdd">Ajouter le verset ci-dessus</button></section>
+ <section><h2>Versets préparés</h2><p class="note" id="vVide">Préparez ici les versets du message, dans l’ordre.</p><p class="note">Un clic affiche le verset à l’antenne. Les flèches ↑ et ↓ du clavier passent au précédent ou au suivant.</p><div class="liste" id="vListe"></div><button id="vAdd">Ajouter le verset ci-dessus</button></section>
 </div>
 
 <div class="panneau" data-o="orateur" data-nom="Orateur">
@@ -40,6 +40,8 @@
 <div class="panneau" data-o="direct" data-nom="Direct">
  <section><h2>Direct</h2><div class="etat" id="dirEtat" role="status"></div><p class="note err" id="dirPertes"></p>
   <div id="dirChoix" role="radiogroup" aria-label="Où diffuser"></div>
+  <div class="ligne"><span>Diffuser aussi sur les réseaux du module Multiple RTMP</span><span class="inter"><input type="checkbox" id="dirMulti" aria-label="Diffuser aussi sur les réseaux du module Multiple RTMP"><i></i></span></div>
+  <p class="note" id="dirMultiMsg"></p>
   <button class="antenne" id="dirGo"></button><button class="antenne on" id="dirStop" hidden></button>
   <p class="note" id="dirManque"></p><p class="note" id="dirMsg" role="status"></p></section>
  <section><h2>Réseaux</h2><p class="note">Les clés restent sur cet ordinateur. Ne les montrez jamais à l’écran : elles permettent de diffuser à votre place.</p>
