@@ -41,6 +41,20 @@ La régie affiche « À l'antenne : … » avec un point vert quand elle est rel
   Un changement s'applique tout de suite, sans attendre le délai. Pour tester le délai, cliquez sur « Rejouer l'entrée des éléments ».
 - **Polices** (onglet Réglages) : choisissez une police pour les titres, les textes et le verset. « Autre police installée… » accepte le nom de toute police présente sur l'ordinateur. Le logo et le compte à rebours gardent celles de la charte.
 
+## Diffuser en direct
+
+Onglet **Direct** de la régie.
+
+1. Une seule fois, dans OBS : Outils > Paramètres du serveur WebSocket, cochez « Activer le serveur WebSocket » et copiez le mot de passe dans la régie, puis **Relier OBS**.
+2. Dans **Réseaux**, collez la clé de diffusion de YouTube, Facebook, TikTok, Instagram ou d'une autre plateforme. TikTok et Instagram donnent une nouvelle clé à chaque direct.
+3. Choisissez le réseau, puis cliquez deux fois sur **Lancer le direct**.
+
+- **Basculer** : pendant un direct, choisissez un autre réseau puis « Basculer ». Le premier direct est coupé avant que le second démarre.
+- OBS diffuse sur un seul réseau à la fois. Pour plusieurs réseaux en même temps, utilisez le module Multiple RTMP d'OBS, en synchronisant ses cibles avec le démarrage du direct.
+- **Réglage d'OBS** remet la destination qui était réglée dans OBS avant la régie.
+- Le titre et la description du direct se règlent sur le site de chaque réseau.
+- Les clés et le mot de passe sont enregistrés en clair dans le navigateur d'OBS, sur cet ordinateur, jamais dans ce dossier.
+
 ## Versions de la Bible
 
 | Français | Anglais |

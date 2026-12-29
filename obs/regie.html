@@ -2,7 +2,7 @@
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CEMG - Régie OBS</title>
 <link rel="stylesheet" href="assets/regie.css"></head><body>
 <header>
- <div class="tete"><img src="assets/cemg-embleme-blanc.svg" alt=""><b>Régie CEMG</b><span id="lien" role="status">Recherche d’OBS…</span></div>
+ <div class="tete"><img src="assets/cemg-embleme-blanc.svg" alt=""><b>Régie CEMG</b><span id="enDirect" hidden></span><span id="lien" role="status">Recherche d’OBS…</span></div>
  <nav id="scenes" aria-label="Changer de scène"></nav>
  <p class="note err" id="alerte" role="alert" hidden></p>
  <div id="onglets" role="tablist"></div>
@@ -35,6 +35,18 @@
   <label>Retrait automatique<select id="oDuree"><option value="0">Non, je retire moi-même</option><option value="8">Après 8 secondes</option><option value="12">Après 12 secondes</option><option value="20">Après 20 secondes</option></select></label>
   <button class="antenne" id="oGo"></button><p class="note">Le bandeau de l’orateur s’affiche sur la scène Caméra.</p></section>
  <section><h2>Orateurs enregistrés</h2><div class="liste" id="oListe"></div><button id="oAdd">Enregistrer l’orateur ci-dessus</button></section>
+</div>
+
+<div class="panneau" data-o="direct" data-nom="Direct">
+ <section><h2>Direct</h2><div class="etat" id="dirEtat" role="status"></div><p class="note err" id="dirPertes"></p>
+  <div id="dirChoix" role="radiogroup" aria-label="Où diffuser"></div>
+  <button class="antenne" id="dirGo"></button><button class="antenne on" id="dirStop" hidden></button>
+  <p class="note" id="dirManque"></p><p class="note" id="dirMsg" role="status"></p></section>
+ <section><h2>Réseaux</h2><p class="note">Les clés restent sur cet ordinateur. Ne les montrez jamais à l’écran : elles permettent de diffuser à votre place.</p>
+  <div class="grille" id="dirReseaux"></div><button id="dirAjout">Ajouter une plateforme</button></section>
+ <section><h2>Liaison avec OBS</h2><p class="note" id="obsAide">Dans OBS : Outils > Paramètres du serveur WebSocket. Cochez « Activer le serveur WebSocket », puis copiez ici le mot de passe (Afficher les informations de connexion).</p>
+  <div class="duo"><label>Mot de passe<input type="password" id="obsMdp" autocomplete="new-password"></label><label>Port<input type="number" id="obsPort" min="1" max="65535"></label></div>
+  <button id="obsLier">Relier OBS</button><p class="note" id="obsMsg" role="status"></p></section>
 </div>
 
 <div class="panneau" data-o="habillage" data-nom="Habillage">
@@ -77,5 +89,5 @@
 
 <details id="voir"><summary>Aperçu</summary><div class="choix" id="aChoix"></div><div class="ecran" id="aEcran"></div></details>
 </main>
-<script src="assets/etat.js"></script><script src="assets/bible.js"></script><script src="assets/regie.js"></script>
+<script src="assets/etat.js"></script><script src="assets/bible.js"></script><script src="assets/regie.js"></script><script src="assets/direct.js"></script>
 </body></html>
