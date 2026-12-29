@@ -20,6 +20,10 @@ Si vous déplacez le dossier, relancez l'installateur : il remet les bonnes adre
 
 La régie affiche « À l'antenne : … » avec un point vert quand elle est reliée à OBS. Les huit boutons du haut changent la scène.
 
+- **Sous ces boutons**, la régie rappelle le verset, le chant et l'orateur affichés, quel que soit l'onglet ouvert. En rouge : la scène à l'antenne le montre. En simple contour : il attend sa scène. Un clic le retire.
+- **Onglets** : à gauche ceux du culte, à droite ceux de la préparation. La régie rouvre le dernier onglet utilisé.
+- **Aperçu** : il suit l'onglet ouvert et reste visible à droite dès que le dock fait 720 px de large. « Passer … à l'antenne » envoie la scène montrée.
+
 | Scène | Contenu |
 |---|---|
 | Intro | Compte à rebours, générique du logo, puis passage automatique à la caméra |
@@ -92,7 +96,7 @@ La numérotation des Psaumes change selon les versions : la régie la décale et
 
 - **« OBS non relié »** : la régie doit être ouverte dans OBS, pas dans Chrome, et la collection CEMG doit être active.
 - **« Sans droit de changer de scène »** : dans les propriétés d'une source « Page … », mettez les autorisations de la page sur « Accès avancé à OBS ».
-- **Pas d'image** : ouvrez les propriétés de la source caméra et choisissez votre appareil.
+- **Pas d'image, ou le logo d'OBS à la place de la caméra** : ouvrez les propriétés de la source caméra et choisissez votre appareil, pas « OBS Virtual Camera » (OBS se filmerait lui-même).
 - **Page figée** : clic droit sur la source, Propriétés, « Actualiser le cache de la page actuelle ».
 - Dans les sources « Page … », ne cochez pas « Fichier local » ni « Désactiver la source quand elle n'est pas visible » : la régie perdrait la liaison.
 

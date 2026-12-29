@@ -12,11 +12,18 @@ header{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0 0;dis
 #scenes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}@media(min-width:560px){#scenes{grid-template-columns:repeat(8,1fr)}}
 #scenes button{padding:13px 4px;font:700 19px/1 Titre;letter-spacing:.2px}
 #scenes button[aria-current=true]{background:#d3202f;color:#fff}
-#onglets{display:flex;flex-wrap:wrap;scrollbar-width:none;border-bottom:1px solid var(--bord)}
-#onglets button{background:none;border-radius:0;padding:9px 8px;flex:1 0 auto;font-weight:400;color:var(--doux);white-space:nowrap;border-bottom:3px solid transparent}
+#pupitre{display:flex;gap:8px;align-items:stretch;min-height:38px}#pupitre #aGo{flex:none;padding:8px 12px;font-size:14px}
+#vifs{flex:1;min-width:0;display:flex;gap:6px;align-items:center;overflow:hidden}
+#vifs button{display:flex;gap:7px;align-items:center;min-width:0;height:100%;padding:0 10px;font-weight:400;font-size:14px;background:none;box-shadow:inset 0 0 0 1px #5b616e}#vifs button:hover{background:#343842}
+#vifs button.vif{background:#d3202f;box-shadow:none}#vifs button.vif:hover{background:#e23140}
+#vifs b{font-weight:600}#vifs button span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#vifs i{font-style:normal;font-size:12px}
+#onglets{display:flex;flex-wrap:wrap;border-bottom:1px solid var(--bord)}#onglets div{display:flex;flex:1 1 auto}
+@media(min-width:720px){#onglets div+div{border-left:1px solid var(--bord)}}
+#onglets button{background:none;border-radius:0;padding:9px 6px;flex:1 0 auto;font-weight:400;color:var(--doux);white-space:nowrap;border-bottom:3px solid transparent}
 #onglets button:hover{color:var(--txt)}#onglets button[aria-selected=true]{color:var(--txt);font-weight:600;border-color:var(--clair)}
 main{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}
 .panneau{display:none;gap:12px;align-content:start}.panneau.on{display:grid}
+#voir[open]>summary{margin-bottom:10px}#voir .champ{margin:10px 0 8px}#aVers{width:100%}#aVers:disabled{background:#343842;opacity:1;color:var(--doux)}
 section,#voir{background:var(--carte);border-radius:8px;padding:14px;min-width:0}section{display:grid;gap:10px}
 h2,summary{font:700 21px/1 Titre}h2{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:26px}
 summary{cursor:pointer;min-height:26px;display:flex;align-items:center;gap:8px}summary:before{content:'▸';font:15px Texte;color:var(--doux)}[open]>summary:before{content:'▾'}
@@ -55,9 +62,12 @@ button{font:600 15px/1.2 Texte;color:var(--txt);background:#343842;border:0;bord
 .essai{display:block;color:var(--txt);background:#15171b;border-radius:6px;padding:8px 10px;line-height:1.3;font-synthesis:none;overflow-wrap:anywhere}
 .cadence{border-top:1px solid var(--bord);padding-top:8px}.cadence summary{font:400 14px/1.35 Texte;color:var(--doux)}.cadence .grille{margin-top:10px}
 .note{font-size:13px;color:var(--doux)}.note:empty{display:none}.err{color:#ff9c94}
-.choix{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 10px}.choix button{padding:6px 10px;font-weight:400}.choix button[aria-pressed=true]{outline:2px solid var(--clair)}
 .ecran{position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:6px;background:#000}.ecran iframe{position:absolute;left:0;top:0;width:1920px;height:1080px;border:0;transform-origin:0 0;pointer-events:none}
-@media(min-width:900px){body{padding:0 18px 18px}main{grid-template-columns:minmax(0,430px) minmax(0,1fr)}#voir{position:sticky;top:210px}#onglets button{padding:9px 14px;flex:none}}
+/* Des 720 px : reglages a gauche, apercu toujours visible a droite */
+@media(min-width:720px){main{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}#panneaux{grid-column:1;grid-row:1}#voir{grid-column:2;grid-row:1;position:sticky;top:calc(var(--tete,190px) + 12px)}}
+@media(min-width:1100px){body{padding:0 18px 18px}main{grid-template-columns:minmax(0,520px) minmax(0,1fr)}#onglets div{flex:none}#onglets button{padding:9px 14px}}
+/* Dock tres bas : l'en-tete defile avec la page au lieu de tout couvrir */
+@media(max-height:480px){header{position:static}#voir{top:12px}}
 #cDiapos{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px;max-height:380px;overflow:auto;padding:2px}#cDiapos:empty{display:none}
 #cDiapos button{text-align:left;font-weight:400;font-size:14px;white-space:pre-line;align-content:start;overflow-wrap:anywhere}#cDiapos button b{display:block;color:var(--clair);font-size:12px}
 #cDiapos button.vif{background:#d3202f}#cDiapos button.vif b{color:#fff}#cDiapos button.repere{outline:2px solid var(--clair)}

@@ -38,7 +38,7 @@ setInterval(musique,100);
 const attendue=()=>{ const r=reste(); return r>60?'attente':r>0?'minute':phase==='voeux'&&performance.now()-debut>PLEIN||phase==='apres'?'apres':'voeux'; };
 
 function chiffres(boite,t){ if(boite.children.length!==t.length) boite.replaceChildren(...[...t].map(c=>{ const s=document.createElement('span'), i=document.createElement('i'); if(c===':') s.className='deux'; i.textContent=c; s.append(i); return s; }));
-  else [...t].forEach((c,k)=>{ const i=boite.children[k].firstChild; if(i.textContent!==c){ i.textContent=c; i.animate([{transform:'translateY(-45%)',opacity:0},{transform:'none',opacity:1}],{duration:380,easing:DOUX}); } }); }
+  else [...t].forEach((c,k)=>{ const i=boite.children[k].firstChild; if(i.textContent!==c){ i.textContent=c; S.chiffre(i); } }); }
 function textes(){
   const f=etat.fete, {an}=S.nouvelAn(); racine.dataset.mode=f.mode;
   $('#attente h1').textContent=fr(f.titre); $('#bande strong').textContent=an+' dans';
@@ -86,7 +86,7 @@ function boucle(t){
     if(cle!==vu){ vu=cle;
       if(phase==='attente'){ const c=z(h)+':'+z(Math.floor(r/60)%60)+':'+z(r%60); $('#compte2').classList.toggle('long',h>99); chiffres($('#compte2'),c); chiffres($('#compte3'),c); if(t-debut>9000*tourVu()) parole(); }
       else { const b=$('#minute b'); b.textContent=r; $$('#minute path').forEach((e,i)=>e.classList.toggle('vif',i<r)); racine.classList.toggle('dix',r<=10);
-        b.animate(r<=10?[{transform:'scale(1.5)',opacity:0},{transform:'scale(1)',opacity:1,offset:.3},{transform:'scale(.94)',opacity:1}]:[{transform:'scale(1.06)'},{transform:'none'}],{duration:r<=10?950:350,easing:DOUX}); } } }
+        r<=10?S.elan(b,950,(st,k,p)=>{ const e=Math.min(1,p/.3), v=1-(1-e)**3; st.transform=`scale(${p<.3?1.5-.5*v:1-.06*(p-.3)/.7})`; st.opacity=.25+.75*v; }):S.elan(b,350,(st,k)=>{ st.transform=`scale(${1.06-.06*k})`; }); } } }
   dessiner(t,dt); requestAnimationFrame(boucle);
 }
 let paroles0=0; const tourVu=()=>tour-paroles0;

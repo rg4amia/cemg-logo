@@ -23,8 +23,10 @@ function aller(role){
 function etatLien(){
   const v=vivants(), ok=!!relaisSur(), c=obs.courante; $('lien').className=ok?'ok':'';
   $('lien').textContent=ok?(c?`À l’antenne : ${c}`:'OBS relié'):v.length?'OBS relié, sans droit de changer de scène':'OBS non relié';
-  document.querySelectorAll('#scenes button').forEach(b=>b.setAttribute('aria-current',!!(ok&&c&&s.scenes[b.dataset.r]===c)));
+  document.querySelectorAll('#scenes button').forEach(b=>b.setAttribute('aria-current',enAntenne(b.dataset.r)));
+  majVers(); majVifs();
 }
+const enAntenne=r=>!!(relaisSur()&&obs.courante&&s.scenes[r]===obs.courante);
 if(S.canal){
   S.canal.addEventListener('message',e=>{ const m=e.data;
     if(m.t==='pong'){ const neuf=!relais[m.id]; relais[m.id]={...m,vu:Date.now()}; if(neuf&&m.obs&&m.niveau>=2) dire({t:'infos?',cible:m.id}); etatLien(); }
@@ -34,7 +36,9 @@ if(S.canal){
   const ping=()=>{ dire({t:'ping'}); const r=relaisSur(); if(r) dire({t:'infos?',cible:r.id}); setTimeout(etatLien,500); }; ping(); setInterval(ping,3000);
 }
 Object.entries(ROLES).forEach(([r,n])=>{ const b=cree('button','',n); b.dataset.r=r; b.onclick=()=>aller(r); $('scenes').append(b);
-  const a=cree('button','',n); a.dataset.r=r; a.onclick=()=>montrer(r,true); $('aChoix').append(a); });
+  const a=cree('option','',n); a.value=r; $('aChoix').append(a); });
+$('aChoix').onchange=()=>montrer($('aChoix').value,true); $('aRejouer').onclick=()=>montrer(vue,true); $('aVers').onclick=()=>aller(vue);
+function majVers(){ const la=enAntenne(vue); $('aVers').disabled=la; $('aVers').textContent=la?`${ROLES[vue]} est à l’antenne`:`Passer ${ROLES[vue]} à l’antenne`; }
 function reglagesScenes(){
   $('rScenes').innerHTML='';
   Object.entries(ROLES).forEach(([r,n])=>{ const l=cree('label','',n), e=cree('select'); const noms=[...new Set([...obs.scenes,s.scenes[r]])];
@@ -47,12 +51,15 @@ $('rTrans').onchange=()=>{ const r=relaisSur(); if(r) dire({t:'transition!',cibl
 const PAGES={intro:'scene-intro.html',camera:'scene-1-camera-habillage.html',louange:'scene-louange.html',verset:'scene-2-camera-habillage-verset.html',info:'scene-info.html',annee:'scene-nouvel-an.html',pause:'scene-pause.html',fin:'scene-fin.html'};
 let vue='camera', charge='';
 function taille(){ const f=$('aEcran').firstChild; if(f) f.style.transform=`scale(${$('aEcran').clientWidth/1920})`; }
-function montrer(r,force){ vue=r; document.querySelectorAll('#aChoix button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r===r)); if(!$('voir').open){ $('aEcran').innerHTML=''; charge=''; return; }
+function montrer(r,force){ vue=r; $('aChoix').value=r; majVers(); if(!$('voir').open){ $('aEcran').innerHTML=''; charge=''; return; }
   if(charge===r&&!force) return; charge=r; const f=cree('iframe'); f.src=PAGES[r]+'?apercu'; f.title='Aperçu '+ROLES[r]; $('aEcran').replaceChildren(f); taille(); }
 $('voir').ontoggle=()=>montrer(vue); new ResizeObserver(taille).observe($('aEcran'));
 const VUE_ONGLET={annee:'annee',infos:'info',louange:'louange',verset:'verset',orateur:'camera',habillage:'camera',ecrans:'intro'};
-document.querySelectorAll('.panneau').forEach(p=>{ const b=cree('button','',p.dataset.nom); b.setAttribute('role','tab'); b.dataset.o=p.dataset.o; p.setAttribute('role','tabpanel'); p.setAttribute('aria-label',p.dataset.nom); b.onclick=()=>onglet(p.dataset.o); $('onglets').append(b); });
-function onglet(o){ document.querySelectorAll('.panneau').forEach(p=>p.classList.toggle('on',p.dataset.o===o)); document.querySelectorAll('#onglets button').forEach(b=>b.setAttribute('aria-selected',b.dataset.o===o)); if(VUE_ONGLET[o]) montrer(VUE_ONGLET[o]); }
+/* Deux groupes : ce qui sert pendant le culte, puis ce qui se prepare avant */
+const GROUPES=[['Pendant le culte',['verset','louange','orateur','infos','direct']],['Préparation',['habillage','ecrans','annee','reglages']]], ONGLET='cemg-regie-onglet';
+GROUPES.forEach(([nom,l])=>{ const g=cree('div'); g.setAttribute('role','presentation'); g.title=nom; $('onglets').append(g); l.forEach(o=>{ const p=document.querySelector(`.panneau[data-o="${o}"]`), b=cree('button','',p.dataset.nom); b.setAttribute('role','tab'); b.dataset.o=p.dataset.o; p.setAttribute('role','tabpanel'); p.setAttribute('aria-label',p.dataset.nom); b.onclick=()=>onglet(o); g.append(b); }); });
+$('onglets').onkeydown=e=>{ const d={ArrowRight:1,ArrowLeft:-1}[e.key]; if(!d) return; e.preventDefault(); const l=[...document.querySelectorAll('#onglets button')], b=l[(l.indexOf(document.activeElement)+d+l.length)%l.length]; b.focus(); onglet(b.dataset.o); };
+function onglet(o){ document.querySelectorAll('.panneau').forEach(p=>p.classList.toggle('on',p.dataset.o===o)); document.querySelectorAll('#onglets button').forEach(b=>{ b.setAttribute('aria-selected',b.dataset.o===o); b.tabIndex=b.dataset.o===o?0:-1; }); try{ localStorage.setItem(ONGLET,o); }catch(e){} if(VUE_ONGLET[o]) montrer(VUE_ONGLET[o]); }
 
 /* ---------- Champs appliques en direct : [champ, groupe, cle] ---------- */
 const lies=[['dOn','direct','on'],['dTexte','direct','texte'],['pOn','programme','on'],['pType','programme','type'],['pTitre','programme','titre'],['pDate','programme','date'],['pAvec','programme','avec'],['tOn','ticker','on'],['tVit','ticker','vitesse'],['tHeure','ticker','heure'],
@@ -214,11 +221,12 @@ $('vBible').onchange=()=>tache(async()=>{ const k=$('vBible').value; s.regie.ver
   if(trouve&&trouve.texte===$('vTexte').value.trim()){ const t=await Bi.traduire(trouve.r,trouve.k,k); await prendre(t.r,k,t.note); } else { await Bi.charger(k); dit(Bi.VERSIONS[k].enLigne&&!Bi.cle()?'Sans clé YouVersion, le texte se colle à la main. Voir Réglages.':''); } });
 function afficher(){ s.verset={on:true,...champV(),page:0}; env(); listes(); }
 $('vGo').onclick=async()=>{
-  if(s.verset.on&&!modifV()){ s.verset.on=false; env(); listes(); if(s.regie.autoVerset&&obs.courante===s.scenes.verset) setTimeout(()=>{ if(!s.verset.on) aller('camera'); },650); return; }
+  if(s.verset.on&&!modifV()) return retirerVerset();
   if(!await accorder()) return;
   if(!$('vTexte').value.trim()) return $('vRef').focus();
   envoyer();
 };
+function retirerVerset(){ s.verset.on=false; env(); listes(); if(s.regie.autoVerset&&obs.courante===s.scenes.verset) setTimeout(()=>{ if(!s.verset.on) aller('camera'); },650); }
 function envoyer(){ afficher(); if(s.regie.autoVerset&&(relaisSur()||vue!=='verset')) aller('verset'); }
 /* Versets prepares : un clic affiche, les fleches haut et bas passent de l'un a l'autre */
 let rang=-1;
@@ -268,11 +276,15 @@ $('nEssai').onclick=()=>{
   if(enEssai()){ s.fete.essai=0; return env(); }
   if((obs.direct||!$('enDirect').hidden)&&!$('nEssai').dataset.sur){ $('nEssai').dataset.sur=1; $('nEssai').textContent='Un direct est en cours : le public verra la répétition. Cliquer encore'; armeEssai=setTimeout(()=>{ delete $('nEssai').dataset.sur; majAnnee(); },4000); return; }
   delete $('nEssai').dataset.sur; s.fete.annonce=0; const n=dureeEssai()*1000+500; s.fete.essai=Date.now()+n; env(); finEssai=setTimeout(majAnnee,n+30500); aller('annee'); };
-$('nLance').onclick=()=>{ const {an}=S.nouvelAn(); s.fete.annonce=s.fete.annonce===an?0:an; s.fete.lance=Date.now(); s.fete.essai=0; env(); if(s.fete.annonce&&(relaisSur()||vue!=='annee')) aller('annee'); };
+/* Loin de minuit, un clic isole est surement une erreur : on en demande un second */
+let armeLance;
+$('nLance').onclick=()=>{ const {an,minuit}=S.nouvelAn(), b=$('nLance'); clearTimeout(armeLance);
+  if(s.fete.annonce!==an&&Math.abs(minuit-Date.now())>900000&&!b.dataset.sur){ b.dataset.sur=1; b.classList.add('sur'); b.textContent='Minuit est encore loin. Cliquer encore pour lancer les vœux'; armeLance=setTimeout(()=>{ delete b.dataset.sur; b.classList.remove('sur'); majAnnee(); },4000); return; }
+  delete b.dataset.sur; b.classList.remove('sur'); s.fete.annonce=s.fete.annonce===an?0:an; s.fete.lance=Date.now(); s.fete.essai=0; env(); if(s.fete.annonce&&(relaisSur()||vue!=='annee')) aller('annee'); };
 function majAnnee(){ const f=s.fete, {an}=S.nouvelAn(), la=f.annonce===an;
   $('nGo').textContent=f.on?'Revenir à l’habillage normal':'Activer l’habillage de fin d’année'; $('nGo').classList.toggle('on',f.on);
   if(!$('nEssai').dataset.sur) $('nEssai').textContent=enEssai()?'Arrêter la répétition':`Répéter les ${dureeEssai()} dernières secondes`; $('nEssai').classList.toggle('on',enEssai());
-  $('nLance').textContent=la?'Revenir au décompte':`Lancer « ${f.voeux} ${an} » maintenant`; $('nLance').classList.toggle('on',la); }
+  if(!$('nLance').dataset.sur) $('nLance').textContent=la?'Revenir au décompte':`Lancer « ${f.voeux} ${an} » maintenant`; $('nLance').classList.toggle('on',la); }
 /* Ecoute dans la regie seulement, a partir du point de depart choisi ; sert aussi a verifier le fichier */
 let ecoute=null;
 const finEcoute=t=>{ if(ecoute){ ecoute.pause(); ecoute=null; } $('mMsg').textContent=t||''; $('mMsg').classList.toggle('err',!!t); majMusique(); };
@@ -288,6 +300,12 @@ $('foFam').append(...S.TRIBUS.map(n=>cree('option','',n)));
 $('foFam').addEventListener('input',()=>{ s.info.semaine=S.semaine(); env(); });
 function majInfos(){ const f=s.info.famille.trim(), ici=s.info.semaine===S.semaine(); $('foMsg').classList.toggle('err',!!f&&!ici);
   $('foMsg').textContent=!f?'Sans choix, l’écran remercie la famille de service sans la nommer.':ici?'Affiché jusqu’à dimanche, puis masqué automatiquement.':`« ${f} » date d’une autre semaine et n’est plus affiché. Choisissez la famille de cette semaine.`; }
+/* Elements affiches, visibles depuis tous les onglets. Rouge : la scene a l'antenne le montre. Contour : il attend sa scene */
+const VIFS=[['Verset','verset',()=>s.verset.on&&s.verset.ref,()=>retirerVerset()],['Paroles','louange',()=>s.louange.on&&(s.louange.titre||'sans titre'),()=>{ s.louange.on=false; env(); }],['Orateur','camera',()=>s.orateur.on&&s.orateur.nom,()=>{ s.orateur.on=false; clearTimeout(fin); env(); }]];
+let vuVifs='';
+function majVifs(){ const l=VIFS.map(([n,r,f,x])=>({n,r,t:f(),x,la:enAntenne(r)})).filter(v=>v.t!==false), cle=JSON.stringify(l); if(cle===vuVifs) return; vuVifs=cle;
+  $('vifs').replaceChildren(...l.map(v=>{ const b=cree('button',v.la?'vif':''); b.append(cree('b','',v.n),cree('span','',v.t),cree('i','','✕')); b.title=`Retirer : ${v.n} ${v.t}${v.la?'':` (visible seulement sur la scène ${ROLES[v.r]})`}`; b.setAttribute('aria-label',b.title); b.onclick=v.x; return b; }));
+  if(!l.length) $('vifs').append(cree('span','note','Aucun verset, chant ou orateur affiché')); }
 /* QR code de l'appel : reste sur Camera ou Louange si l'une des deux est a l'antenne, sinon passe sur Camera */
 $('aGo').onclick=()=>{
   if(!s.appel.on&&!S.lienWhatsApp(s.qr.numero,s.qr.message2)) return alerte('Le numéro WhatsApp est incomplet : corrigez-le dans l’onglet Écrans.');
@@ -300,8 +318,8 @@ function majQR(){ let ok=true; [1,2].forEach(i=>{ const l=S.lienWhatsApp(s.qr.nu
 $('raz').onclick=()=>{ const b=$('raz'), non=()=>{ delete b.dataset.sur; b.textContent='Revenir aux réglages d’origine'; };
   if(b.dataset.sur){ const sc=s.scenes; s=S.copie(S.DEFAUT); s.scenes=sc; remplir(); env(); non(); } else { b.dataset.sur=1; b.textContent='Tout effacer ? Cliquer encore pour confirmer'; setTimeout(non,4000); } };
 function maj(){
-  $('aGo').textContent=s.appel.on?'Retirer le QR code de l’appel':'Afficher le QR code de l’appel'; $('aGo').classList.toggle('on',s.appel.on);
-  majAnnee(); majMusique(); majInfos(); majQR(); if(window.majChants) majChants();
+  $('aGo').textContent=s.appel.on?'Retirer le QR de l’appel':'Afficher le QR de l’appel'; $('aGo').classList.toggle('on',s.appel.on);
+  majVifs(); majAnnee(); majMusique(); majInfos(); majQR(); if(window.majChants) majChants();
   cadences.forEach(c=>c.maj()); polices.forEach(p=>p.maj());
   const o=s.orateur.on, mo=modifO(); $('oGo').textContent=o?(mo?'Remplacer à l’antenne':'Retirer l’orateur'):'Afficher l’orateur'; $('oGo').classList.toggle('on',o&&!mo);
   const v=s.verset.on, mv=modifV(); $('vGo').textContent=v?(mv?'Remplacer à l’antenne':'Retirer le verset'):'Afficher le verset'; $('vGo').classList.toggle('on',v&&!mv);
@@ -321,6 +339,7 @@ function remplir(){
   listes(); reglagesScenes(); maj();
 }
 if(s.orateur.on&&s.orateur.duree){ s.orateur.on=false; S.ecrire(s); }
-remplir(); $('voir').open=innerWidth>=900; onglet('verset'); etatLien();
+new ResizeObserver(()=>document.documentElement.style.setProperty('--tete',$('onglets').parentNode.offsetHeight+'px')).observe($('onglets').parentNode);
+remplir(); $('voir').open=innerWidth>=720; { let o; try{ o=localStorage.getItem(ONGLET); }catch(e){} onglet(GROUPES.some(g=>g[1].includes(o))?o:'verset'); } etatLien();
 /* Le verset deja en place redevient navigable apres un rechargement */
 (async()=>{ const k=Object.keys(Bi.VERSIONS).find(k=>Bi.VERSIONS[k].nom===s.verset.version), r=k&&!Bi.VERSIONS[k].enLigne&&Bi.lireRef(s.verset.ref); if(!r||r.err||!r.a) return; try{ const p=await Bi.passage(r,k); if(p.texte===$('vTexte').value.trim()){ trouve={r:p.r,k,texte:p.texte}; maj(); } }catch(e){} })();

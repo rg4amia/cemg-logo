@@ -77,7 +77,7 @@ function afficherCompte(anime=true){
   const el=$('#compte'); if(!el) return; const reste=Math.max(0,Math.ceil((cible-Date.now())/1000)), h=Math.floor(reste/3600), z=n=>String(n).padStart(2,'0');
   const t=(h?h+':':'')+z(Math.floor(reste/60)%60)+':'+z(reste%60); if(t===chiffres) return;
   if(t.length!==chiffres.length) el.innerHTML=[...t].map(c=>`<span class="${c===':'?'deux':''}"><i>${c}</i></span>`).join('');
-  else [...t].forEach((c,k)=>{ if(c!==chiffres[k]){ const i=el.children[k].firstChild; i.textContent=c; if(anime&&GEL===null) i.animate([{transform:'translateY(-45%)',opacity:0},{transform:'none',opacity:1}],{duration:380,easing:DOUX}); } });
+  else [...t].forEach((c,k)=>{ if(c!==chiffres[k]){ const i=el.children[k].firstChild; i.textContent=c; if(anime&&GEL===null) S.chiffre(i); } });
   el.style.zoom=t.length>5?.72:1; chiffres=t;
 }
 /* QR codes WhatsApp, calcules sur place : aucun service en ligne */

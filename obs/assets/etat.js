@@ -122,7 +122,14 @@ const borne=(v,a,b,d)=>v===''||!isFinite(v)?d:Math.max(a,Math.min(b,+v));
 const musique=s=>{ const m=s.musique; return {on:m.on&&!!m.fichier.trim(),auto:m.auto,avant:borne(m.avant,5,120,20),fort:borne(m.fort,0,3600,20),apres:borne(m.apres,0,300,25),volume:borne(m.volume,0,100,80)/100,
   adresse:'musique/'+m.fichier.trim().replace(/^musique\//,'').split('/').map(encodeURIComponent).join('/')}; };
 
-window.CEMG={musique,nouvelAn,TRIBUS,lundi,semaine,dessinQR,diapos,lienWhatsApp,CLE,POLICES,installee,nette,estAffiche,THEMES,DEFAUT,copie,fusion,lire,canal,pages,mots,
+/* Petit mouvement joue image par image. Dans OBS, un chiffre anime par element.animate pouvait rester invisible :
+   ici le texte garde toujours une opacite, et retrouve seul son etat normal a la fin. f(style, avance adoucie, avance) */
+const elans=new WeakMap();
+function elan(e,ms,f){ const m={}, t0=performance.now(); elans.set(e,m);
+  (function pas(){ if(elans.get(e)!==m) return; const p=Math.min(1,(performance.now()-t0)/ms); if(p<1){ f(e.style,1-(1-p)**3,p); requestAnimationFrame(pas); } else e.style.transform=e.style.opacity=''; })(); }
+const chiffre=e=>elan(e,380,(st,k)=>{ st.transform=`translateY(${-45*(1-k)}%)`; st.opacity=.25+.75*k; });
+
+window.CEMG={elan,chiffre,musique,nouvelAn,TRIBUS,lundi,semaine,dessinQR,diapos,lienWhatsApp,CLE,POLICES,installee,nette,estAffiche,THEMES,DEFAUT,copie,fusion,lire,canal,pages,mots,
   ecrire(s){ try{ localStorage.setItem(CLE,JSON.stringify(s)); }catch(e){} canal&&canal.postMessage({t:'etat',s}); },
   couleurs:s=>s.theme==='perso'?s.perso:(THEMES[s.theme]||THEMES.bronze).c,
   peindre(s){ polices(s); const c=this.couleurs(s),r=document.documentElement.style; r.setProperty('--fond',c[0]); r.setProperty('--ton',c[1]); r.setProperty('--clair',c[2]); r.setProperty('--encre',c[0]); }

@@ -28,6 +28,8 @@ def lire_json(f):
     try: return json.loads(f.read_text(encoding="utf-8"))
     except (OSError, ValueError): return {}
 
+def virtuelle(s): return "obs virtual camera" in str(s.get("settings", {}).get("device_name", "")).lower()
+
 def modele(config):
     """Reprend camera et audio de la collection active, sinon de la premiere qui en a une."""
     ini = (config / "user.ini").read_text(encoding="utf-8-sig") if (config / "user.ini").exists() else ""
@@ -35,7 +37,7 @@ def modele(config):
     active = dossier / (m[1].strip().removesuffix(".json") + ".json") if m else None
     fichiers = ([active] if active and active.exists() else []) + [f for f in sorted(dossier.glob("*.json")) if f != active and f.name != "CEMG.json"]
     cols = [lire_json(f) for f in fichiers]
-    cam = next((s for c in cols for s in c.get("sources", []) if s.get("id") in CAMERAS and s.get("settings")), None)
+    cam = next((s for c in cols for s in c.get("sources", []) if s.get("id") in CAMERAS and s.get("settings") and not virtuelle(s)), None)
     audio = {k: v for k, v in (cols[0] if cols else {}).items() if re.fullmatch(r"(Desktop|Aux)AudioDevice\d", k)}
     return copy.deepcopy(cam), copy.deepcopy(audio)
 
@@ -109,6 +111,7 @@ def main():
         sauver(dest); ecrire(dest, c); print("Collection « CEMG » mise à jour. Vos réglages sont conservés.", *(f"\nScène ajoutée : {n}" for n in ajouts), *(["\nMusique du Nouvel An reliée au mixeur d’OBS"] if son else []))
     else:
         c, cam = collection(a.config); sonoriser(c); dest.parent.mkdir(parents=True, exist_ok=True); ecrire(dest, c); print("Collection « CEMG » créée. Caméra :", cam)
+    if any(s.get("id") in CAMERAS and virtuelle(s) for s in c["sources"]): print("\nATTENTION : la caméra est réglée sur « OBS Virtual Camera », qui ne montre pas votre caméra.\nDans OBS, double-cliquez sur la source caméra et choisissez votre appareil.\n")
     poser_dock(a.config / "user.ini")
     print("Dock « Régie CEMG » ajouté.\n\nOuvrez OBS, puis :\n  1. menu Collection de scènes > CEMG\n  2. menu Docks > Régie CEMG")
 

@@ -4,27 +4,31 @@
 <header>
  <div class="tete"><img src="assets/cemg-embleme-blanc.svg" alt=""><b>Régie CEMG</b><span id="enDirect" hidden></span><span id="lien" role="status">Recherche d’OBS…</span></div>
  <nav id="scenes" aria-label="Changer de scène"></nav>
- <button id="aGo"></button>
+ <div id="pupitre"><div id="vifs" role="group" aria-label="Éléments affichés, un clic les retire"></div><button id="aGo"></button></div>
  <p class="note err" id="alerte" role="alert" hidden></p>
  <div id="onglets" role="tablist"></div>
 </header>
 <main>
+<details id="voir"><summary>Aperçu</summary>
+ <div class="ecran" id="aEcran"></div>
+ <div class="champ"><select id="aChoix" aria-label="Scène montrée dans l’aperçu"></select><button id="aRejouer">Rejouer</button></div>
+ <button class="antenne" id="aVers"></button></details>
 <div id="panneaux">
 
 <div class="panneau" data-o="verset" data-nom="Verset">
  <section>
-  <label>Version de la Bible<select id="vBible"></select></label>
   <div class="chercheur"><label for="vRef">Référence ou mots à chercher</label><div class="champ"><input id="vRef" placeholder="Jean 3:16, john 3 16, ps 91:1-2, moisson ouvriers" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="vSugg"><button id="vCherche">Chercher</button></div>
    <div id="vSugg" role="listbox" aria-label="Suggestions" hidden></div></div>
   <div id="navig"><div class="pas" role="group" aria-label="Choisir un livre, un chapitre et un verset"><button id="nLivre" aria-expanded="false"></button><button id="nChap" aria-expanded="false"></button><button id="nVers" aria-expanded="false"></button></div>
    <div id="nGrille" hidden></div></div>
   <p class="note" id="vMsg" role="status"></p>
   <div class="liste haute" id="vResultats"></div>
-  <div class="duo"><button id="vAvant">Verset précédent</button><button id="vApres">Verset suivant</button></div>
-  <label>Texte affiché<textarea id="vTexte" rows="5"></textarea></label>
-  <div class="duo"><label>Nom de version affiché<input id="vVersion"></label><label>Position<select id="vPos"><option value="bas">En bas</option><option value="droite">Panneau à droite</option></select></label></div>
+  <label>Texte affiché<textarea id="vTexte" rows="4"></textarea></label>
   <button class="antenne" id="vGo"></button>
   <div class="ligne" id="vPages"><button id="vPrec">Page précédente</button><span id="vNum"></span><button id="vSuiv">Page suivante</button></div>
+  <div class="duo"><button id="vAvant">Verset précédent</button><button id="vApres">Verset suivant</button></div>
+  <label>Version de la Bible<select id="vBible"></select></label>
+  <div class="duo"><label>Nom de version affiché<input id="vVersion"></label><label>Position<select id="vPos"><option value="bas">En bas</option><option value="droite">Panneau à droite</option></select></label></div>
   <div class="ligne"><span>Changer de scène avec le verset</span><span class="inter"><input type="checkbox" id="vAuto" aria-label="Changer de scène avec le verset"><i></i></span></div>
  </section>
  <section><h2>Versets préparés</h2><p class="note" id="vVide">Préparez ici les versets du message, dans l’ordre.</p><p class="note">Un clic affiche le verset à l’antenne. Les flèches ↑ et ↓ du clavier passent au précédent ou au suivant.</p><div class="liste" id="vListe"></div><button id="vAdd">Ajouter le verset ci-dessus</button></section>
@@ -145,7 +149,6 @@
 </div>
 </div>
 
-<details id="voir"><summary>Aperçu</summary><div class="choix" id="aChoix"></div><div class="ecran" id="aEcran"></div></details>
 </main>
 <script src="assets/etat.js"></script><script src="assets/bible.js"></script><script src="assets/regie.js"></script><script src="assets/chants.js"></script><script src="assets/direct.js"></script>
 </body></html>
