@@ -30,10 +30,15 @@ const DEFAUT={
   chants:[],
   louange:{on:false,titre:'',auteur:'',texte:'',page:-1},   /* page -1 : chant pret, rien d'affiche encore */
   habillage:{on:true,rythme:1,jeton:0,discret:true},   /* discret : programme et bandeau s'effacent pendant un verset ou des paroles */
-  scenes:{intro:'CEMG Intro',camera:'CEMG Caméra',louange:'CEMG Louange',verset:'CEMG Verset',pause:'CEMG Pause',fin:'CEMG Fin'},
+  scenes:{intro:'CEMG Intro',camera:'CEMG Caméra',louange:'CEMG Louange',verset:'CEMG Verset',info:'CEMG Infos',pause:'CEMG Pause',fin:'CEMG Fin'},
   intro:{compte:true,mode:'duree',minutes:5,heure:'09:30',accroche:'Le programme commence dans',auto:true,jeton:0},
   pause:{titre:'Nous revenons dans un instant',texte:'Restez avec nous.'},
   qr:{on:true,numero:'+225 01 41 57 31 76',titre1:'Besoin de prière ? Écrivez-nous',message1:'Bonjour, j’ai besoin de prière.',titre2:'Je veux Jésus-Christ !!!',message2:'Bonjour, je veux Jésus-Christ !'},
+  /* Scene Infos. Cultes et cellules : « Jour | Titre | Horaire ou lieu | ... », une ligne par rendez-vous. page vide : toutes en boucle */
+  info:{page:'',duree:12,nettoyage:true,famille:'',semaine:'',
+    cultes:['Mercredi | Culte d’enseignement | 18 h 30 – 20 h','Vendredi | Culte de délivrance et de restauration | 18 h 30 – 20 h | Dernier vendredi du mois : jusqu’à 20 h 30'],
+    cellules:['Lundi | Quartier Résidentiel | Chez le frère Amessan | 19 h – 20 h','Mardi | Barrage, à l’antenne | Derrière Vase d’Honneur, chez le couple Kouamé | 19 h – 20 h','Jeudi | Derrière la pharmacie Bonoua | Chez le pasteur Baka | 19 h – 20 h'],
+    departements:['Évangélisation','Service d’ordre','Intercession','Jeunesse','Mouvement des femmes','Multimédia','ÉcoDim, l’école du dimanche']},
   appel:{on:false},   /* second QR code par-dessus la camera ou la louange */
   fin:{prochain:'',titre:'Merci d’avoir été avec nous',texte:'Que Dieu vous bénisse et vous garde.',lignes:['+225 01 41 57 31 76','Bonoua Barrage, tout droit après Lantene']},
   regie:{version:'lsg',autoVerset:true}
@@ -91,7 +96,11 @@ function dessinQR(lien,taille){
   return `<svg viewBox="0 0 ${m} ${m}" width="${m*p}" height="${m*p}" shape-rendering="crispEdges"><path d="${d}"/></svg>`;
 }
 
-window.CEMG={dessinQR,diapos,lienWhatsApp,CLE,POLICES,installee,nette,estAffiche,THEMES,DEFAUT,copie,fusion,lire,canal,pages,mots,
+/* Lundi de la semaine en cours, et sa cle AAAA-MM-JJ : le nom de la famille de nettoyage ne vaut que pour sa semaine */
+const lundi=()=>{ const d=new Date(); d.setHours(12,0,0,0); d.setDate(d.getDate()-(d.getDay()+6)%7); return d; };
+const semaine=()=>{ const d=lundi(), z=n=>String(n).padStart(2,'0'); return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}`; };
+
+window.CEMG={lundi,semaine,dessinQR,diapos,lienWhatsApp,CLE,POLICES,installee,nette,estAffiche,THEMES,DEFAUT,copie,fusion,lire,canal,pages,mots,
   ecrire(s){ try{ localStorage.setItem(CLE,JSON.stringify(s)); }catch(e){} canal&&canal.postMessage({t:'etat',s}); },
   couleurs:s=>s.theme==='perso'?s.perso:(THEMES[s.theme]||THEMES.bronze).c,
   peindre(s){ polices(s); const c=this.couleurs(s),r=document.documentElement.style; r.setProperty('--fond',c[0]); r.setProperty('--ton',c[1]); r.setProperty('--clair',c[2]); r.setProperty('--encre',c[0]); }

@@ -1,0 +1,69 @@
+/* Scene Infos : pages de la semaine */
+#ecran svg.logo{right:110px;top:58px;width:204px;height:140px}
+#ecran.panneau #rayons{left:78%;top:46%}
+#page{position:absolute;inset:0 110px 120px}
+#page header{position:absolute;left:0;top:64px;width:1440px}
+#page h1{font:700 calc(104px*var(--kt,1))/1 var(--ft,Titre);letter-spacing:-.5px;margin-left:-3px}
+#page h1 span{display:inline-block;overflow:hidden;padding:.16em .03em .12em;margin:-.16em -.03em -.12em}
+#page h1 i{display:inline-block;font-style:normal;transform-origin:0 100%}
+#page header p{font:400 calc(42px*var(--kx,1))/1.3 var(--fx,Texte);color:var(--clair);margin-top:16px}
+#page article h2{font:700 100px/1 var(--ft,Titre);text-transform:uppercase}
+.jour-j{font:700 calc(32px*var(--kt,1))/1 var(--ft,Titre);letter-spacing:.4px;text-transform:none;white-space:nowrap;background:#d3202f;color:#fff;padding:9px 16px 11px;animation:battre 1.6s ease-in-out infinite}
+@keyframes battre{50%{transform:scale(1.07)}}
+.reflet{position:absolute;left:0;top:0;bottom:0;width:150px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.28),transparent)}
+
+/* Cultes */
+.cultes{position:absolute;left:0;right:0;top:246px;bottom:36px;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:36px}
+.cultes article{position:relative;display:flex;flex-direction:column;background:var(--papier);color:var(--encre);overflow:hidden}
+.cultes .bande{position:relative;overflow:hidden;background:var(--ton);color:#fff;padding:22px 44px 20px;flex:none}
+#page .cultes h2{overflow:hidden;white-space:nowrap;line-height:1.02}
+.cultes h2 span{display:inline-block;white-space:pre}
+.cultes .jour-j{position:absolute;right:28px;top:24px}
+.cultes .corps{flex:1;min-height:0;padding:0 44px;display:flex;flex-direction:column;justify-content:center;gap:22px}
+.cultes strong{font:700 72px/1.04 var(--ft,Titre);text-wrap:balance}
+.cultes .heure{font:700 118px/1.05 var(--ft,Titre);color:var(--ton);white-space:nowrap;letter-spacing:-1px}
+.cultes .precision{flex:none;background:var(--clair);font:600 calc(36px*var(--kx,1))/1.2 var(--fx,Texte);padding:18px 44px 20px}
+.cultes .precision.vif{background:#d3202f;color:#fff}
+
+/* Cellules */
+.cellules{position:absolute;left:0;top:340px;width:1700px;height:600px}
+.cellules>svg{position:absolute;left:0;top:0;overflow:visible}
+.trace{fill:none;stroke:var(--ton);stroke-width:7;stroke-linecap:round;stroke-dasharray:1 1.1}
+.lueur{position:absolute;left:0;top:0;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 0 26px 10px var(--clair)}
+.repere{position:absolute;width:0;height:0}
+.repere svg{position:absolute;left:-38px;top:-102px;width:76px;height:100px;fill:var(--clair)}.repere .toit{fill:var(--fond)}
+.repere i{position:absolute;left:-22px;top:-22px;width:44px;height:44px;border-radius:50%;border:4px solid var(--clair)}
+.cellules article{position:absolute;padding-top:14px}
+#page .cellules h2{display:flex;align-items:center;gap:20px;font-size:calc(92px*var(--kt,1));color:var(--clair)}
+.cellules strong{display:block;font:700 calc(56px*var(--kt,1))/1.06 var(--ft,Titre);margin-top:8px;text-wrap:balance}
+.cellules p{font:400 calc(38px*var(--kx,1))/1.25 var(--fx,Texte);margin-top:10px;text-wrap:balance}
+.cellules .heure{display:inline-block;margin-top:20px;background:var(--papier);color:var(--encre);font:700 calc(50px*var(--kt,1))/1 var(--ft,Titre);padding:11px 20px 14px}
+
+/* Departements */
+#page.cote header{width:680px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center}
+#page.cote h1{font-size:calc(168px*var(--kt,1));line-height:.94}
+#page.cote header p{margin-top:36px}
+.deps{position:absolute;left:780px;right:0;top:222px}
+.deps ul{list-style:none;padding:0;position:relative}
+.deps li{display:flex;align-items:center;padding:0 40px;border-bottom:2px solid color-mix(in srgb,var(--clair) 28%,transparent)}
+.deps li span{flex:1;min-width:0;font:700 80px/1.1 var(--ft,Titre);white-space:nowrap;transition:transform .55s var(--ease),color .3s}
+.deps li.vif span{color:var(--encre);transform:translateX(26px)}
+.bande-dep{position:absolute;left:0;right:0;top:0;background:var(--papier);border-left:18px solid var(--clair);opacity:0;transition:transform .6s var(--ease),opacity .4s}
+.bande-dep.on{opacity:1}
+
+/* Nettoyage */
+.famille{position:absolute;left:0;right:0;top:372px;height:270px;background:var(--papier);color:var(--encre);padding:34px 56px 0 76px;overflow:hidden}
+.famille:before{content:'';position:absolute;left:0;top:0;bottom:0;width:20px;background:var(--ton)}
+.famille small{display:block;font:600 calc(38px*var(--kx,1))/1.1 var(--fx,Texte);color:var(--ton)}
+.famille strong{display:block;font:700 150px/1.1 var(--ft,Titre);white-space:nowrap}
+.semaine{position:absolute;left:0;right:0;top:680px;display:grid;grid-template-columns:repeat(7,1fr);gap:16px}
+.semaine div{height:236px;background:var(--ton);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.semaine span{font:600 calc(34px*var(--kx,1))/1 var(--fx,Texte)}.semaine span:first-letter{text-transform:uppercase}
+.semaine b{display:block;font:700 116px/1 var(--ft,Titre)}
+.semaine .vif{background:var(--clair);color:var(--encre)}
+
+/* Pied : avancement des pages */
+#pied{position:absolute;left:110px;right:110px;bottom:34px;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:20px}
+#pied div{font:600 calc(30px*var(--kx,1))/1 var(--fx,Texte);opacity:.7}#pied .vif{opacity:1;color:var(--clair)}
+#pied i{display:block;height:8px;background:rgba(255,255,255,.22);margin-bottom:12px;overflow:hidden}
+#pied u{display:block;height:100%;background:var(--clair);transform-origin:0 0}

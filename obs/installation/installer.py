@@ -5,7 +5,7 @@
 import argparse, copy, json, pathlib, re, shutil, subprocess, sys, time, uuid
 
 OBS = pathlib.Path(__file__).resolve().parent.parent
-PAGES = {"CEMG Intro": "scene-intro.html", "CEMG Caméra": "scene-1-camera-habillage.html", "CEMG Louange": "scene-louange.html", "CEMG Verset": "scene-2-camera-habillage-verset.html", "CEMG Pause": "scene-pause.html", "CEMG Fin": "scene-fin.html"}
+PAGES = {"CEMG Intro": "scene-intro.html", "CEMG Caméra": "scene-1-camera-habillage.html", "CEMG Louange": "scene-louange.html", "CEMG Verset": "scene-2-camera-habillage-verset.html", "CEMG Infos": "scene-info.html", "CEMG Pause": "scene-pause.html", "CEMG Fin": "scene-fin.html"}
 AVEC_CAMERA = ("CEMG Intro", "CEMG Caméra", "CEMG Louange", "CEMG Verset")
 CAMERAS = ("macos-avcapture", "macos-avcapture-fast", "av_capture_input", "av_capture_input_v2", "dshow_input", "v4l2_input")
 uid = lambda n: str(uuid.uuid5(uuid.NAMESPACE_URL, "cemg-obs/" + n))

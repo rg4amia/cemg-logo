@@ -18,7 +18,7 @@ Si vous déplacez le dossier, relancez l'installateur : il remet les bonnes adre
 
 ## Pendant le culte
 
-La régie affiche « À l'antenne : … » avec un point vert quand elle est reliée à OBS. Les six boutons du haut changent la scène.
+La régie affiche « À l'antenne : … » avec un point vert quand elle est reliée à OBS. Les sept boutons du haut changent la scène.
 
 | Scène | Contenu |
 |---|---|
@@ -26,6 +26,7 @@ La régie affiche « À l'antenne : … » avec un point vert quand elle est rel
 | Caméra | Logo, direct, bande du programme (type, thème, orateur), bandeau, orateur |
 | Louange | Le même habillage avec les paroles des chants |
 | Verset | Le même habillage avec le verset |
+| Infos | Cultes de la semaine, cellules, départements et nettoyage, en pages animées |
 | Pause, Fin | Écrans pleins, textes modifiables |
 
 - **Verset** : tapez `jean 3:16`, `john 3 16`, `1 cor 4 10` ou `ps 91:1-2`, puis Entrée. `jean 3` montre tout le chapitre. Des mots, par exemple `moisson ouvriers`, lancent une recherche.
@@ -37,6 +38,7 @@ La régie affiche « À l'antenne : … » avec un point vert quand elle est rel
 - **Louange** : collez les paroles, une ligne vide entre deux diapositives, puis enregistrez le chant. Un clic sur une diapositive l'affiche à l'antenne ; les flèches haut et bas passent à la précédente ou à la suivante. « Retirer les paroles » laisse la caméra seule pendant un passage instrumental, et « Suivante » reprend où vous en étiez.
 - **Bandes masquées pendant la lecture** : le programme et le bandeau défilant s'effacent tant qu'un verset ou des paroles sont affichés, puis reviennent. Réglage dans l'onglet Habillage.
 - **QR code de l'appel** : le bouton en haut de la régie affiche le second QR code (« Je veux Jésus-Christ !!! ») par-dessus la caméra ou la louange, jusqu'à ce que vous le retiriez. Depuis une autre scène, il passe d'abord à la caméra.
+- **Infos** (onglet Infos) : quatre pages tournent en boucle, ou une seule au choix. Chaque ligne se modifie avec des barres `|` entre les parties. Le rendez-vous du jour porte la mention « Aujourd'hui » et le dernier vendredi du mois est signalé tout seul. Écrivez chaque semaine le nom de la famille de nettoyage : il disparaît le lundi suivant.
 - **Écran Fin** (onglet Écrans) : deux QR codes WhatsApp et le prochain culte. Le numéro, les titres et les messages se modifient dans la régie. Après un changement de numéro, scannez les deux codes avant le culte.
 - **Rejouer l'entrée des éléments** (onglet Habillage) relance l'animation du logo, du programme et du bandeau.
 - **Programmation** (onglet Habillage, sous Logo, Direct, Programme et Bandeau défilant) : pour chaque élément, choisissez

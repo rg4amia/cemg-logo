@@ -81,6 +81,18 @@
   <label>Vitesse<input type="range" id="tVit" min="40" max="260" step="10"></label><div class="ligne"><span>Afficher l’heure</span><span class="inter"><input type="checkbox" id="tHeure" aria-label="Afficher l’heure"><i></i></span></div><details class="cadence" data-k="ticker"></details></section>
 </div>
 
+<div class="panneau" data-o="infos" data-nom="Infos">
+ <section><h2>Affichage</h2>
+  <div class="duo"><label>Pages<select id="foPage"><option value="">Toutes, en boucle</option><option value="cultes">Cultes</option><option value="cellules">Cellules</option><option value="departements">Départements</option><option value="nettoyage">Nettoyage</option></select></label>
+  <label>Secondes par page<input type="number" id="foDuree" min="6" max="60"></label></div>
+  <p class="note">Le bouton Infos, en haut, met ces pages à l’antenne. Une liste vide masque sa page. Le rendez-vous du jour est signalé tout seul.</p></section>
+ <section><h2>Nettoyage<span class="inter"><input type="checkbox" id="foNet" aria-label="Afficher la page Nettoyage"><i></i></span></h2>
+  <label>Famille de cette semaine<input id="foFam" placeholder="Famille Kouassi" autocomplete="off"></label><p class="note" id="foMsg" role="status"></p></section>
+ <section><h2>Cultes</h2><label>Jour | Culte | Horaire | Précision (facultatif)<textarea id="foCultes" rows="5"></textarea></label></section>
+ <section><h2>Cellules</h2><label>Jour | Quartier | Chez qui | Horaire<textarea id="foCellules" rows="7"></textarea></label></section>
+ <section><h2>Départements</h2><label>Un par ligne<textarea id="foDeps" rows="8"></textarea></label></section>
+</div>
+
 <div class="panneau" data-o="ecrans" data-nom="Écrans">
  <section><h2>Intro</h2>
   <div class="ligne"><span>Compte à rebours avant le générique</span><span class="inter"><input type="checkbox" id="iCompte" aria-label="Compte à rebours"><i></i></span></div>
