@@ -113,6 +113,9 @@ def main():
         c, cam = collection(a.config); sonoriser(c); dest.parent.mkdir(parents=True, exist_ok=True); ecrire(dest, c); print("Collection « CEMG » créée. Caméra :", cam)
     if any(s.get("id") in CAMERAS and virtuelle(s) for s in c["sources"]): print("\nATTENTION : la caméra est réglée sur « OBS Virtual Camera », qui ne montre pas votre caméra.\nDans OBS, double-cliquez sur la source caméra et choisissez votre appareil.\n")
     poser_dock(a.config / "user.ini")
+    if sys.platform == "darwin" and a.config.name == "obs-studio":
+        sys.dont_write_bytecode = True; import photos
+        photos.activer()
     print("Dock « Régie CEMG » ajouté.\n\nOuvrez OBS, puis :\n  1. menu Collection de scènes > CEMG\n  2. menu Docks > Régie CEMG")
 
 if __name__ == "__main__": main()

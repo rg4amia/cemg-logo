@@ -73,6 +73,9 @@ button{font:600 15px/1.2 Texte;color:var(--txt);background:#343842;border:0;bord
 #cDiapos button{text-align:left;font-weight:400;font-size:14px;white-space:pre-line;align-content:start;overflow-wrap:anywhere}#cDiapos button b{display:block;color:var(--clair);font-size:12px}
 #cDiapos button.vif{background:#d3202f}#cDiapos button.vif b{color:#fff}#cDiapos button.repere{outline:2px solid var(--clair)}
 #mEcoute.on,#nEssai.on{background:#d3202f}#aGo.on{background:#d3202f}#aGo.on:hover{background:#e23140}
+/* Zone ou deposer la feuille du pasteur */
+#phZone{display:grid;gap:4px;justify-items:center;padding:26px 14px;background:#15171b;border:2px dashed #5a606d}#phZone *{pointer-events:none}#phZone span{font-weight:400;font-size:13px;color:var(--doux)}
+#phZone:hover,#phZone.survol{border-color:var(--clair);background:#1b1d22}#phZone.lit{opacity:.6;pointer-events:none}
 /* Versets lus sur une photo : la photo, puis une ligne par reference */
 #phImages{max-height:340px;overflow:auto;border-radius:6px;background:#15171b;display:grid;gap:6px}#phImages img{width:100%;display:block}
 #phListe{display:grid;gap:8px}.lue{display:grid;grid-template-columns:22px minmax(0,1fr);gap:4px 8px;align-items:center;padding-left:8px;border-left:3px solid transparent}.lue.doute{border-color:#e0a030}

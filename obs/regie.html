@@ -32,11 +32,9 @@
   <div class="ligne"><span>Changer de scène avec le verset</span><span class="inter"><input type="checkbox" id="vAuto" aria-label="Changer de scène avec le verset"><i></i></span></div>
  </section>
  <section><h2>Versets préparés</h2><p class="note" id="vVide">Préparez ici les versets du message, dans l’ordre.</p><p class="note">Un clic affiche le verset à l’antenne. Les flèches ↑ et ↓ du clavier passent au précédent ou au suivant.</p><div class="liste" id="vListe"></div>
- <div class="duo"><button id="vAdd">Ajouter le verset ci-dessus</button><button id="vPasteur">Ajouter les versets du pasteur</button></div>
- <input type="file" id="vFichier" accept=".json,application/json" hidden><button id="vImport">Importer une liste (.json)</button><p class="note" id="vImportMsg" role="status"></p></section>
- <section><h2>Versets depuis une photo</h2><p class="note">Sur le Mac, double-cliquez sur « Lire une photo de versets.command » (dossier obs) et choisissez la photo de la feuille. Puis revenez ici.</p>
-  <button id="phLire">Voir la photo lue</button>
-  <details class="cadence"><summary>Ou coller le texte</summary><div class="grille"><label>Une référence par ligne<textarea id="phColle" rows="4" spellcheck="false" placeholder="Jerem 29=12-14"></textarea></label></div></details>
+ <button id="vAdd">Ajouter le verset ci-dessus</button></section>
+ <section><h2>Feuille du pasteur</h2>
+  <button id="phZone"><b>Déposez la photo ici, ou cliquez pour la choisir</b><span>Les versets sont lus tout seuls. Plusieurs photos possibles.</span></button><input type="file" id="phFichier" accept="image/*,.heic,.heif" multiple hidden>
   <p class="note" id="phMsg" role="status"></p>
   <div class="grille" id="phVue" hidden><div id="phImages"></div><div id="phListe"></div>
    <p class="note" id="phCle" hidden>Sans clé YouVersion, les versets demandés en Semeur sont ajoutés en Louis Segond.</p>
@@ -165,5 +163,5 @@
 </div>
 
 </main>
-<script src="assets/etat.js"></script><script src="assets/bible.js"></script><script src="assets/versets-pasteur.js"></script><script src="assets/regie.js"></script><script src="assets/photo.js"></script><script src="assets/chants.js"></script><script src="assets/direct.js"></script>
+<script src="assets/etat.js"></script><script src="assets/bible.js"></script><script src="assets/regie.js"></script><script src="assets/photo.js"></script><script src="assets/chants.js"></script><script src="assets/direct.js"></script>
 </body></html>

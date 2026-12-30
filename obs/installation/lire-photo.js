@@ -1,5 +1,5 @@
 /* Lit les versets ecrits sur une ou plusieurs photos, avec la reconnaissance de texte de macOS (rien ne part sur Internet).
-   Usage : osascript -l JavaScript lire-photo.js SORTIE.js [photo ...]   Sans photo : une fenetre propose de les choisir. */
+   Usage : osascript -l JavaScript lire-photo.js photo ...   Rend {photos:[{image, lignes:[{lectures, variantes}]}]}. Lance par photos.py. */
 ObjC.import('Vision'); ObjC.import('CoreImage'); ObjC.import('AppKit');
 
 /* Lignes de texte d'une image, chacune avec ses lectures possibles, la meilleure d'abord */
@@ -26,20 +26,13 @@ function croiser(image){
   return rangs.sort((a,b)=>b.m-a.m).map(r=>({lectures:r.lectures,variantes:[...new Set(r.variantes)]}));
 }
 function photo(chemin){
-  const nom=chemin.split('/').pop(), base=$.CIImage.imageWithContentsOfURLOptions($.NSURL.fileURLWithPath(chemin),$({kCIImageApplyOrientationProperty:true}));
-  if(base.isNil()) return {nom,erreur:'Cette image ne s’ouvre pas.',lignes:[]};
+  const base=$.CIImage.imageWithContentsOfURLOptions($.NSURL.fileURLWithPath(chemin),$({kCIImageApplyOrientationProperty:true}));
+  if(base.isNil()) return {erreur:'Cette image ne s’ouvre pas.',lignes:[]};
   /* Photo couchee : la direction des lignes dit dans quel sens la redresser */
   const sens={}; lire(base).forEach(o=>{ const q=(Math.round(Math.atan2(o.dy,o.dx)*2/Math.PI)+4)%4; sens[q]=(sens[q]||0)+Math.hypot(o.dx,o.dy); });
   const q=Object.keys(sens).sort((a,b)=>sens[b]-sens[a])[0]||0, image=+q?base.imageByApplyingOrientation([1,6,3,8][q]):base, e=image.extent.size, cote=Math.max(e.width,e.height);
   const petite=taille(image,Math.min(1100,cote));
   const jpeg=$.NSBitmapImageRep.alloc.initWithCIImage(petite).representationUsingTypeProperties($.NSBitmapImageFileTypeJPEG,$({NSImageCompressionFactor:.6}));
-  return {nom,image:jpeg.isNil()?'':'data:image/jpeg;base64,'+ObjC.unwrap(jpeg.base64EncodedStringWithOptions(0)),lignes:croiser(image)};
+  return {image:jpeg.isNil()?'':'data:image/jpeg;base64,'+ObjC.unwrap(jpeg.base64EncodedStringWithOptions(0)),lignes:croiser(image)};
 }
-function run(a){
-  const app=Application.currentApplication(); app.includeStandardAdditions=true;
-  let l=a.slice(1);
-  if(!l.length){ try{ l=app.chooseFile({withPrompt:'Choisissez la ou les photos des versets',ofType:['public.image'],multipleSelectionsAllowed:true}).map(String); }catch(e){ return 'Aucune photo choisie.'; } }
-  const photos=l.map(photo), texte='window.PHOTO_VERSETS='+JSON.stringify({date:new Date().toISOString(),photos})+';\n';
-  if(!$(texte).writeToFileAtomicallyEncodingError($(a[0]),true,$.NSUTF8StringEncoding,null)) return 'La lecture n’a pas pu être enregistrée dans '+a[0];
-  return photos.map(p=>`${p.nom} : ${p.erreur||p.lignes.length+' lignes lues'}`).join('\n')+'\n\nDans la régie, onglet Verset, cliquez sur « Voir la photo lue ».';
-}
+function run(a){ return JSON.stringify({photos:a.map(photo)}); }

@@ -254,29 +254,10 @@ const voisin=d=>tache(async()=>{ if(!trouve) return; const direct=s.verset.on&&!
   if(await prendre({i,c,a,b:Math.min(a+n-1,B[i][c-1].length)},k)&&direct) afficher(); });
 $('vAvant').onclick=()=>voisin(-1); $('vApres').onclick=()=>voisin(1);
 $('vAdd').onclick=async()=>{ if(!await accorder()) return; const v=champV(); if(!v.texte) return $('vRef').focus(); if(!s.versets.some(x=>x.ref===v.ref&&x.version===v.version)) { const l=trouve&&trouve.texte===v.texte, web=l&&!!Bi.VERSIONS[trouve.k].enLigne; s.versets.push({...v,...(l?{r:trouve.r,k:trouve.k}:{}),...(web?{texte:'',enLigne:true}:{})}); }   /* texte en ligne : on garde la reference, pas le texte */ listes(); env(); };
-/* Import de versets : liste du pasteur incluse, ou fichier .json (chaines « Jean 3:16 » ou objets {ref, texte, version}) */
-const vImportMsg=(t,err)=>{ const e=$('vImportMsg'); e.textContent=t; e.classList.toggle('err',!!err); };
-async function importerVersets(brut){
-  let ajoutes=0, ignores=0, doubles=0;
-  for(const x of brut){ let e=null;
-    if(typeof x==='string'){ const r=Bi.lireRef(x); if(r&&!r.err){ try{ const enLigne=Bi.VERSIONS[s.regie.version]&&Bi.VERSIONS[s.regie.version].enLigne, k=enLigne?'lsg':s.regie.version, p=await Bi.passage(r,k); if(!p.err&&!p.coller&&p.texte) e={ref:p.ref,texte:p.texte,version:p.version,position:'bas',r:p.r,k}; }catch(err){} } }
-    else if(x&&x.enLigne&&typeof x.ref==='string'&&x.r&&Bi.VERSIONS[x.k]&&Bi.VERSIONS[x.k].enLigne) e={ref:x.ref,texte:'',version:String(x.version||Bi.VERSIONS[x.k].affiche),position:x.position==='droite'?'droite':'bas',r:x.r,k:x.k,enLigne:true};
-    else if(x&&typeof x==='object'&&typeof x.ref==='string'&&x.ref.trim()&&typeof x.texte==='string'&&x.texte.trim()){ e={ref:x.ref.trim(),texte:x.texte.trim(),version:typeof x.version==='string'&&x.version.trim()?x.version.trim():s.verset.version,position:x.position==='droite'?'droite':'bas'}; if(x.r&&typeof x.r==='object'){ e.r=x.r; if(typeof x.k==='string') e.k=x.k; } }
-    if(!e){ ignores++; continue; }
-    if(s.versets.some(v=>v.ref===e.ref&&v.version===e.version)){ doubles++; continue; }
-    s.versets.push(e); ajoutes++; }
-  listes(); env();
-  vImportMsg(ajoutes?`${ajoutes} verset${ajoutes>1?'s':''} ajouté${ajoutes>1?'s':''} aux versets préparés.${ignores?` ${ignores} ligne${ignores>1?'s':''} non lue${ignores>1?'s':''}.`:''}`:'Aucun nouveau verset à ajouter.',!ajoutes&&ignores>0);
-  return {ajoutes,ignores,doubles};
-}
-$('vImport').onclick=()=>$('vFichier').click();
-$('vFichier').onchange=async()=>{ const f=$('vFichier').files[0]; $('vFichier').value=''; if(!f) return;
-  let d; try{ d=JSON.parse(await f.text()); }catch(e){ return vImportMsg('Ce fichier n’est pas lisible (JSON attendu).',1); }
-  const brut=Array.isArray(d)?d:d&&Array.isArray(d.versets)?d.versets:d&&d.etat&&Array.isArray(d.etat.versets)?d.etat.versets:null;
-  if(!brut) return vImportMsg('Ce fichier ne contient pas de versets.',1);
-  importerVersets(brut); };
-if(window.VERSETS_PASTEUR&&Array.isArray(VERSETS_PASTEUR.versets)) $('vPasteur').textContent=`Ajouter les versets du pasteur (${VERSETS_PASTEUR.versets.length})`; else $('vPasteur').hidden=true;
-$('vPasteur').onclick=()=>{ if(window.VERSETS_PASTEUR&&Array.isArray(VERSETS_PASTEUR.versets)) importerVersets(VERSETS_PASTEUR.versets); };
+/* Ajout de plusieurs versets, sans doublon. enLigne : texte protege, on garde la reference seule */
+function ajouterVersets(l){ let ajoutes=0, doubles=0, ignores=0;
+  l.forEach(v=>{ if(!v.texte&&!v.enLigne) ignores++; else if(s.versets.some(x=>x.ref===v.ref&&x.version===v.version)) doubles++; else { s.versets.push({position:'bas',...v}); ajoutes++; } });
+  listes(); env(); return {ajoutes,doubles,ignores}; }
 const page=d=>{ const n=S.pages(s.verset.texte,s.verset.position).length; s.verset.page=Math.max(0,Math.min(n-1,(s.verset.page||0)+d)); env(); };
 $('vPrec').onclick=()=>page(-1); $('vSuiv').onclick=()=>page(1);
 ['oNom','oTitre','vRef','vTexte','vVersion','vPos'].forEach(i=>$(i).addEventListener('input',()=>maj()));

@@ -1,4 +1,4 @@
-/* Versets lus sur une photo (ou colles) : retrouver les references malgre les erreurs de lecture, puis faire verifier avant l'ajout */
+/* Versets lus sur une photo : retrouver les references malgre les erreurs de lecture, puis faire verifier avant l'ajout */
 const PH=(function(){
 /* Une ecriture penchee est parfois lue en cyrillique : lettres latines de meme dessin */
 const CYR={а:'a',б:'b',в:'b',г:'r',д:'d',е:'e',ё:'e',з:'j',и:'u',й:'u',к:'k',л:'l',м:'m',н:'n',о:'o',п:'n',р:'p',с:'c',т:'m',у:'y',х:'x',ч:'r',ш:'m',щ:'m',ь:'b',э:'e',я:'r',і:'i',ј:'j',ѕ:'s',Н:'H',Т:'T',В:'B',Р:'P',С:'C',З:'J'};
@@ -65,7 +65,7 @@ const phSemeur=()=>phLignes.some(x=>x.coche&&x.semeur)&&!Bi.cle();
 function phTotal(){ const n=phLignes.filter(x=>x.coche).length; $('phAdd').disabled=!n; $('phAdd').textContent=n?`Ajouter ${n} verset${n>1?'s':''} aux versets préparés`:'Cochez les versets à ajouter'; $('phCle').hidden=!phSemeur(); }
 async function phMontrer(photos){ const t=++phTour, B=await Bi.charger('lsg'), l=[]; for(const p of photos) l.push(...await PH.analyser(p.lignes)); if(t!==phTour) return;
   const net=new Set(l.filter(x=>x.ref&&!x.aussi).map(x=>x.ref)), vus=new Set(); phLignes=l.filter(x=>{ if(!x.ref) return true; if(vus.has(x.ref)||(x.aussi&&net.has(x.ref))) return false; vus.add(x.ref); return true; });
-  $('phImages').replaceChildren(...photos.filter(p=>p.image).map(p=>{ const i=cree('img'); i.src=p.image; i.alt='Photo '+p.nom; return i; })); $('phImages').hidden=!$('phImages').children.length;
+  $('phImages').replaceChildren(...photos.filter(p=>p.image).map(p=>{ const i=cree('img'); i.src=p.image; i.alt='Feuille du pasteur'; return i; })); $('phImages').hidden=!$('phImages').children.length;
   $('phListe').replaceChildren(...phLignes.map(x=>{ const d=cree('div','lue'), c=cree('input'), r=cree('input'), i=cree('p','note'); c.type='checkbox'; r.value=x.ref||x.brut; r.spellcheck=false; r.autocomplete='off'; r.setAttribute('aria-label',`Référence lue « ${x.brut} »`);
     x.coche=x.ok&&!x.chapitre&&!x.aussi;
     const dire=()=>{ c.checked=x.coche; c.disabled=!x.ok; c.setAttribute('aria-label','Ajouter '+r.value); d.classList.toggle('doute',!x.sur); i.classList.toggle('err',!x.ok);
@@ -74,20 +74,34 @@ async function phMontrer(photos){ const t=++phTour, B=await Bi.charger('lsg'), l
     r.oninput=()=>{ const q=Bi.lireRef(r.value.replace(/=/g,':')); x.r=q&&!q.err?q:null; x.err=q&&q.err; x.chapitre=false; x.ok=!!x.r&&!!x.r.a&&PH.existe(B,x.r); if(x.r&&!x.r.a) x.err='Ajoutez le numéro du verset.'; x.sur=x.ok; x.coche=x.ok; dire(); };
     d.append(c,r,i); dire(); return d; }));
   $('phVue').hidden=!phLignes.length; phTotal(); const f=phLignes.filter(x=>!x.sur).length;
-  if(!phLignes.length) return phMsg('Aucune référence trouvée. Prenez la photo de plus près, bien éclairée, ou collez le texte.',1);
+  if(!phLignes.length) return phMsg('Aucune référence trouvée. Prenez la photo de plus près, bien droite et bien éclairée.',1);
   phMsg(`${phLignes.length} référence${phLignes.length>1?'s':''} lue${phLignes.length>1?'s':''}${f?`, dont ${f} à vérifier`:''}. Comparez avec la photo : un chiffre peut être mal lu et une ligne barrée peut manquer.`); }
-$('phLire').onclick=()=>{ const e=document.createElement('script'); window.PHOTO_VERSETS=null; e.src='assets/photo-versets.js?'+Date.now();
-  const non=()=>phMsg('Aucune photo lue. Double-cliquez d’abord sur « Lire une photo de versets.command », dans le dossier obs.',1);
-  e.onload=()=>{ e.remove(); const d=window.PHOTO_VERSETS; if(!d||!Array.isArray(d.photos)) return non(); const p=d.photos.filter(x=>!x.erreur); if(!p.length) return phMsg('Cette image ne s’ouvre pas. Essayez avec une photo JPEG ou PNG.',1); phMontrer(p).catch(()=>phMsg('La Bible Louis Segond n’a pas pu être ouverte. Vérifiez le dossier assets/bibles.',1)); };
-  e.onerror=()=>{ e.remove(); non(); }; document.head.append(e); };
-$('phColle').oninput=()=>{ const l=$('phColle').value.split('\n').filter(x=>x.trim()).map(x=>({lectures:[x]})); if(l.length) phMontrer([{nom:'',lignes:l}]).catch(()=>phMsg('La Bible Louis Segond n’a pas pu être ouverte. Vérifiez le dossier assets/bibles.',1)); };
-const phFermer=()=>{ phTour++; phLignes=[]; $('phVue').hidden=true; $('phListe').replaceChildren(); $('phImages').replaceChildren(); $('phColle').value=''; };
-$('phFermer').onclick=()=>{ phFermer(); phMsg(''); };
+/* La photo part au service installe sur ce Mac (installation/photos.py), qui rend les lignes lues */
+const LECTEUR='http://127.0.0.1:28417/'; let phAttente=null;
+async function phLire(fichiers){ const l=[...fichiers].filter(f=>/^image\//.test(f.type)||/\.(heic|heif|jpe?g|png|webp|tiff?)$/i.test(f.name)); clearTimeout(phAttente);
+  if(!l.length) return phMsg('Ce fichier n’est pas une photo.',1);
+  phFermer(); const t=phTour, photos=[]; let rate=''; $('phZone').classList.add('lit');
+  try{ for(const [i,f] of l.entries()){ phMsg(l.length>1?`Lecture de la photo ${i+1} sur ${l.length}…`:'Lecture de la photo…');
+      let r; try{ r=await fetch(LECTEUR,{method:'POST',body:new Blob([f])}); }catch(e){ if(t!==phTour) return;
+        phAttente=setTimeout(()=>{ if(t===phTour) phLire(l); },4000);   /* la photo reste en attente et part des que le service repond */
+        return phMsg('Une seule fois sur ce Mac : dans le dossier obs, double-cliquez sur « Activer la lecture des photos.command ». La photo sera lue juste après.',1); }
+      const d=await r.json().catch(()=>({})); if(t!==phTour) return; const p=(d.photos||[])[0]; if(p&&!p.erreur) photos.push(p); else rate=d.erreur||(p&&p.erreur)||'La lecture de cette photo a échoué.'; }
+    if(!photos.length) return phMsg(rate,1);
+    await phMontrer(photos); if(rate) phMsg(`${$('phMsg').textContent} Une photo n’a pas pu être lue.`,1);
+  }catch(e){ phMsg('La Bible Louis Segond n’a pas pu être ouverte. Vérifiez le dossier assets/bibles.',1); }finally{ $('phZone').classList.remove('lit'); } }
+$('phZone').onclick=()=>$('phFichier').click();
+$('phFichier').onchange=()=>{ const l=[...$('phFichier').files]; $('phFichier').value=''; if(l.length) phLire(l); };
+/* Une photo lachee a cote de la zone ne doit pas remplacer la regie */
+['dragover','drop'].forEach(n=>document.addEventListener(n,e=>{ if(![...e.dataTransfer.types].includes('Files')) return; e.preventDefault(); const la=$('phZone').contains(e.target); $('phZone').classList.toggle('survol',la&&n==='dragover'); if(la&&n==='drop') phLire(e.dataTransfer.files); }));
+$('phZone').addEventListener('dragleave',()=>$('phZone').classList.remove('survol'));
+document.addEventListener('paste',e=>{ if(e.clipboardData.files.length&&$('phZone').offsetParent){ e.preventDefault(); phLire(e.clipboardData.files); } });
+const phFermer=()=>{ phTour++; phLignes=[]; $('phVue').hidden=true; $('phListe').replaceChildren(); $('phImages').replaceChildren(); };
+$('phFermer').onclick=()=>{ phFermer(); $('phZone').focus(); phMsg(''); };
 $('phAdd').onclick=async()=>{ const l=phLignes.filter(x=>x.coche&&x.ok), prets=[]; if(!l.length) return; $('phAdd').disabled=true;
   try{ for(const x of l){ const web=(x.semeur||Bi.VERSIONS[s.regie.version].enLigne)&&!!Bi.cle(), k=web?'bds':Bi.VERSIONS[s.regie.version].enLigne||x.semeur?'lsg':s.regie.version;
       const r=k==='lsg'?x.r:(await Bi.traduire(x.r,'lsg',k)).r;   /* la photo suit la numerotation francaise */
-      if(web) prets.push({ref:Bi.ecrireRef(r,k),version:Bi.VERSIONS[k].affiche,r,k,enLigne:true});   /* texte protege : lu en ligne au moment de l'afficher */
+      if(web) prets.push({ref:Bi.ecrireRef(r,k),texte:'',version:Bi.VERSIONS[k].affiche,r,k,enLigne:true});   /* texte protege : lu en ligne au moment de l'afficher */
       else { const p=await Bi.passage({...r},k); prets.push({ref:p.ref,texte:p.texte,version:p.version,r:p.r,k}); } }
-    const {ajoutes,doubles,ignores}=await importerVersets(prets); phFermer();
+    const {ajoutes,doubles,ignores}=ajouterVersets(prets); phFermer();
     phMsg([ajoutes?`${ajoutes} verset${ajoutes>1?'s':''} ajouté${ajoutes>1?'s':''} aux versets préparés.`:'',doubles?`${doubles} déjà dans la liste.`:'',ignores?`${ignores} sans texte dans cette version.`:''].filter(Boolean).join(' '),!!ignores);
   }catch(e){ phMsg('Les versets n’ont pas pu être ajoutés. Vérifiez le dossier assets/bibles.',1); phTotal(); } };
