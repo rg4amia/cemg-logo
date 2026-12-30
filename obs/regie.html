@@ -80,6 +80,7 @@
   <div class="duo"><label>Titre du chant<input id="cTitre" autocomplete="off"></label><label>Auteur (facultatif)<input id="cAuteur" autocomplete="off"></label></div>
   <label>Paroles<textarea id="cTexte" rows="7" placeholder="Collez les paroles. Une ligne vide sépare deux diapositives."></textarea></label>
   <a class="lien" id="cVideo" target="_blank" rel="noreferrer" hidden>Ouvrir la vidéo de ce chant sur YouTube</a>
+  <button id="cPrendre" hidden>Récupérer les paroles sur YouTube</button><p class="note" id="cMsg" role="status" hidden></p>
   <p class="note">Deux à quatre lignes par diapositive. « Refrain » ou « Couplet 2 », seul sur une ligne, sert de repère ici et n’apparaît pas à l’écran.</p>
   <button id="cAdd">Enregistrer ce chant</button></section>
  <section><h2>Diapositives</h2><p class="note" id="cVide">Les diapositives apparaissent ici dès que vous collez des paroles.</p>
@@ -87,6 +88,9 @@
   <div class="duo"><button id="cPrec">Précédente</button><button id="cSuiv">Suivante</button></div>
   <button class="antenne" id="cGo"></button>
   <p class="note">Un clic affiche la diapositive et passe sur la scène Louange. Les flèches ↑ et ↓ du clavier passent à la précédente ou à la suivante.</p></section>
+ <section><h2>Cadencement</h2><p class="note" id="kEtat"></p>
+  <div class="duo"><button id="kRec"></button><button class="antenne" id="kJoue"></button></div><button id="kOte" hidden>Effacer le cadencement</button>
+  <p class="note">Enregistrez en écoutant le chant, puis « Terminer » à la fin. À la lecture, cliquez sur « Lancer » au même moment du chant. Si les chanteurs vont plus vite, « Suivante » recale la suite ; tout autre clic arrête le cadencement.</p></section>
  <section><h2>Chants enregistrés</h2><p class="note" id="cAucun">Enregistrez avant le culte les chants du jour, dans l’ordre.</p><div class="liste" id="cListe"></div></section>
 </div>
 
