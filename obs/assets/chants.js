@@ -74,22 +74,37 @@ const cleC=(t,a)=>plat(t)+'|'+plat(a);
 const youtube=(window.CHANTS_YOUTUBE||[]).map(([video,titre,auteur])=>({video,titre,auteur,texte:'',t:plat(titre),tout:plat(titre+' '+auteur)}));
 const videos=new Map(youtube.map(x=>[cleC(x.titre,x.auteur),x.video]));
 /* Paroles : le service installe sur ce Mac (installation/paroles.py) les cherche dans la description de la video,
-   puis dans celle des autres versions du meme titre. Rien n'est ecrase ni mis a l'antenne */
-const PAROLES='http://127.0.0.1:28418/'; let tourP=0, enCours=false;
+   puis dans celle des autres versions du meme titre, puis dans les sous-titres de la video,
+   et en dernier recours ecoute le chant (Whisper, sur ce Mac), jamais tout seul pendant un direct. Rien n'est ecrase ni mis a l'antenne */
+const PAROLES='http://127.0.0.1:28418/'; let tourP=0, enCours=false, brouillon='';   /* brouillon : sous-titres ou autre version, encore intacts, que l'ecoute peut remplacer */
 const dire=t=>{ $('cMsg').textContent=t; $('cMsg').hidden=!t; };
 const lacher=()=>{ tourP++; enCours=false; dire(''); };
+const fin=m=>{ enCours=false; dire(m); majChants(); };
+const mettre=v=>{ $('cTexte').value=v; oublier(); if(!s.louange.on) s.louange={on:false,...champs(),page:-1}; env(); };
+async function ecouter(x){
+  const t=++tourP; let r={},d={}; enCours=true; dire('Écoute du chant sur ce Mac : 30 secondes à une minute…'); majChants();
+  try{ r=await fetch(PAROLES+'?ecoute=1&video='+encodeURIComponent(x.video)); d=await r.json(); }catch(e){} if(t!==tourP) return;
+  if(r.ok&&d.texte){ brouillon=''; mettre(d.texte); return fin('Paroles écrites en écoutant le chant. Des mots peuvent être faux : relisez-les avec la vidéo, puis enregistrez le chant.'); }
+  fin(r.ok?'Aucune parole reconnue dans ce chant. Collez-les dans le champ Paroles.'
+    :r.status===501?'Ni paroles écrites ni sous-titres. Pour que ce Mac écoute les chants, double-cliquez une fois sur « Activer l’écoute des chants.command » dans le dossier obs.'
+    :'Le chant n’a pas pu être écouté. Relancez « Activer l’écoute des chants.command » pour mettre l’outil à jour, ou collez les paroles.'); }
 async function recuperer(x){
-  const t=++tourP, titre=plat(x.titre), ici=()=>t===tourP, fin=m=>{ enCours=false; dire(m); majChants(); };
+  const t=++tourP, titre=plat(x.titre), ici=()=>t===tourP;
   const essais=[x,...youtube.filter(y=>y.t===titre&&y.video!==x.video).slice(0,5)]; let panne=0;
   enCours=true; dire('Recherche des paroles sur YouTube…'); majChants();
   for(const y of essais){ let r,d;
     try{ r=await fetch(PAROLES+'?video='+encodeURIComponent(y.video)); }catch(e){ if(!ici()) return;
       return fin('Une seule fois sur ce Mac : dans le dossier obs, double-cliquez sur « Activer les paroles YouTube.command », puis cliquez sur « Récupérer les paroles ».'); }
     d=await r.json().catch(()=>({})); if(!ici()) return; if(!r.ok){ panne++; continue; } if(!d.texte) continue;
-    $('cTexte').value=d.texte; oublier(); if(!s.louange.on) s.louange={on:false,...champs(),page:-1}; env();
+    mettre(d.texte); brouillon=y===x?'':champs().texte;
     return fin(y===x?'Paroles trouvées. Relisez-les, puis cliquez sur « Enregistrer ce chant ».'
-      :`Paroles trouvées sur une autre version${y.auteur?` (${y.auteur})`:''}. Vérifiez que c’est bien le même chant, puis enregistrez-le.`); }
-  fin(panne===essais.length?'YouTube ne répond pas. Vérifiez la connexion Internet, puis réessayez.':'Les paroles de ce chant ne sont pas écrites sous la vidéo. Collez-les dans le champ Paroles.'); }
+      :`Paroles trouvées sur une autre version${y.auteur?` (${y.auteur})`:''}. Vérifiez que c’est bien le même chant et enregistrez-le, ou faites écouter la vidéo choisie.`); }
+  if(panne===essais.length) return fin('YouTube ne répond pas. Vérifiez la connexion Internet, puis réessayez.');
+  dire('Pas de paroles écrites. Lecture des sous-titres de la vidéo…'); let r={},d={};
+  try{ r=await fetch(PAROLES+'?soustitres=1&video='+encodeURIComponent(x.video)); d=await r.json(); }catch(e){} if(!ici()) return;
+  if(r.ok&&d.texte){ mettre(d.texte); brouillon=champs().texte; return fin('Paroles tirées des sous-titres de la vidéo, souvent automatiques : des mots peuvent être faux. Corrigez-les, ou faites écouter le chant pour un meilleur texte.'); }
+  if(obs.direct) return fin('Ni paroles écrites ni sous-titres. L’écoute du chant attend la fin du direct, pour ne pas ralentir OBS.');
+  ecouter(x); }
 const champC=$('cCherche'), listeC=$('cSugg');
 let prop=[], vise=-1;
 const fermerChants=()=>{ prop=[]; vise=-1; listeC.hidden=true; champC.setAttribute('aria-expanded','false'); champC.removeAttribute('aria-activedescendant'); };
@@ -115,10 +130,12 @@ champC.onkeydown=e=>{
 };
 
 $('cPrendre').onclick=()=>{ const c=champs(), video=videos.get(cleC(c.titre,c.auteur)); if(video&&!c.texte) recuperer({...c,video}); };
+$('cEcoute').onclick=()=>{ const c=champs(), video=videos.get(cleC(c.titre,c.auteur)); if(video&&(!c.texte||c.texte===brouillon)) ecouter({...c,video}); };
 window.remplirChants=()=>{ oublier(); lacher(); poser(s.louange); vu=''; };
 window.majChants=()=>{
  const video=videos.get(cleC($('cTitre').value,$('cAuteur').value)); $('cVideo').hidden=!video; if(video) $('cVideo').href='https://www.youtube.com/watch?v='+video;
   $('cPrendre').hidden=!video||!!$('cTexte').value.trim(); $('cPrendre').disabled=enCours;
+  const tx=$('cTexte').value.trim(); $('cEcoute').hidden=!video||!!tx&&tx!==brouillon; $('cEcoute').disabled=enCours||!!obs.direct;
   const c=champs(), d=S.diapos(c.texte), p=pageVue(), on=rec?rec.on:s.louange.on;
   majCadence(c,d.length);
   $('cGo').textContent=on?'Retirer les paroles':'Afficher les paroles'; $('cGo').classList.toggle('on',on); $('cGo').disabled=!on&&!d.length;

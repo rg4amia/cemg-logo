@@ -1,14 +1,21 @@
 #!/usr/bin/env python3
-"""Paroles d'un chant pour la régie CEMG, lues dans la description de sa vidéo YouTube, un chant à la fois et à la demande.
-  --activer : installe le service (à faire une fois)    --retirer : l'enlève    --essai VIDEO : montre ce qui est trouvé
+"""Paroles d'un chant pour la régie CEMG, lues sur YouTube, un chant à la fois et à la demande :
+dans la description de la vidéo, ou à défaut dans ses sous-titres français (demande yt-dlp).
+En dernier recours, ecoute.py écrit les paroles en écoutant le chant avec Whisper, sur ce Mac.
+  --activer : installe le service (à faire une fois)    --activer-ecoute : ajoute Whisper (640 Mo)    --retirer : enlève tout    --essai VIDEO : montre ce qui est trouvé
 Sans option : macOS lance ce fichier à chaque demande de la régie, puis il s'arrête. Rien ne tourne en permanence.
 Rien n'est gardé ici : la régie remplit le champ Paroles, et c'est « Enregistrer ce chant » qui conserve le texte."""
-import json, os, pathlib, plistlib, re, shutil, subprocess, sys, urllib.parse, urllib.request
+import fcntl, hashlib, json, os, pathlib, plistlib, re, shutil, statistics, subprocess, sys, urllib.parse, urllib.request
 
 NOM, PORT = "org.cemg.paroles", 28418
 ICI = pathlib.Path(__file__).resolve().parent
 # Copie hors de Documents : macOS interdit ce dossier aux services
 DOSSIER = pathlib.Path.home() / "Library/Application Support/CEMG"
+ECOUTE = DOSSIER / "ecoute"
+PYTHON, MODELE = ECOUTE / "bin/python", ECOUTE / "modele.bin"
+MODELE_URL = "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo-q5_0.bin"
+MODELE_SHA = "394221709cd5ad1f40c46e6031ca61bce88931e6e088c188294c6d5a55ffa7e2"
+CHEMIN = f"{ECOUTE}/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"   # yt-dlp a jour d'abord, puis deno ou node dont il se sert
 AGENT = pathlib.Path.home() / f"Library/LaunchAgents/{NOM}.plist"
 
 # « PAROLES : » seul sur une ligne annonce le texte
@@ -58,6 +65,64 @@ def description(video):
     return json.loads(m[1])
 
 
+def decouper(evenements):
+    """Sous-titres (json3 de YouTube) remis en lignes chantées, d'après la ponctuation et les silences ; quatre lignes par diapositive"""
+    mots = []
+    for e in evenements:
+        for g in e.get("segs", []):
+            t = re.sub(r"\[[^\]]*\]|\([^)]*\)|>>|[♪♫]", " ", g.get("utf8", ""))
+            for m in t.split():
+                if mots and re.fullmatch(r"[?!:;,.»]+", m):   # « tombés ? » : le signe reste avec son mot
+                    mots[-1] = (mots[-1][0], mots[-1][1] + ("" if m[0] in ",." else " ") + m)
+                else:
+                    mots.append((e.get("tStartMs", 0) + g.get("tOffsetMs", 0), m))
+    ecarts = [b[0] - a[0] for a, b in zip(mots, mots[1:]) if b[0] > a[0]]
+    silence = max(1200, 2.5 * statistics.median(ecarts)) if ecarts else 1200
+    blocs, bloc, ligne = [], [], ""
+    for i, (t, m) in enumerate(mots):
+        ligne = f"{ligne} {m}".strip()
+        pause = mots[i + 1][0] - t if i + 1 < len(mots) else 10 ** 9
+        if m[-1] in ".!?;" or (m[-1] == "," and len(ligne) >= 18) or (pause >= silence and len(ligne) >= 12) or pause >= 5000 or len(ligne) >= 42:
+            bloc.append(ligne[0].upper() + ligne[1:]); ligne = ""
+            if len(bloc) == 4 or pause >= 8000:
+                blocs.append("\n".join(bloc)); bloc = []
+    return "\n\n".join(blocs)
+
+
+def sous_titres(video):
+    outil = shutil.which("yt-dlp", path=CHEMIN)
+    if not outil:
+        raise FileNotFoundError("yt-dlp")
+    r = subprocess.run([outil, "--ignore-config", "--no-warnings", "--skip-download", "--ignore-no-formats-error", "--socket-timeout", "10", "-J",
+                        "https://www.youtube.com/watch?v=" + video], stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=45, env={**os.environ, "PATH": CHEMIN})
+    if r.returncode:
+        raise RuntimeError(r.stderr)
+    d = json.loads(r.stdout)
+    ecrits, auto = d.get("subtitles") or {}, d.get("automatic_captions") or {}
+    # « fr-orig » : ce qui est entendu. Les autres langues sont des traductions, inutilisables pour chanter
+    pistes = next((ecrits[k] for k in ecrits if k.split("-")[0] == "fr"), None) or auto.get("fr-orig") or []
+    url = next((p["url"] for p in pistes if p.get("ext") == "json3"), "")
+    if not url:
+        return ""
+    r = subprocess.run(["/usr/bin/curl", "-fsSL", "--compressed", "--max-time", "15", "-A", "Mozilla/5.0", url], stdin=subprocess.DEVNULL, capture_output=True, timeout=20)
+    if r.returncode:
+        raise RuntimeError(r.stderr.decode("utf-8", "replace"))
+    texte = decouper(json.loads(r.stdout).get("events", []))
+    return texte if texte.count("\n") >= 5 else ""
+
+
+def ecouter(video):
+    if not (PYTHON.exists() and MODELE.exists()):
+        raise FileNotFoundError("ecoute")
+    with open(ECOUTE / "verrou", "w") as v:
+        fcntl.flock(v, fcntl.LOCK_EX)   # un seul chant a la fois
+        r = subprocess.run(["/usr/bin/nice", "-n", "10", str(PYTHON), str(DOSSIER / "ecoute.py"), str(MODELE), video],
+                           stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=300, env={**os.environ, "PATH": CHEMIN})
+    if r.returncode:
+        raise RuntimeError(r.stderr)
+    return json.loads(r.stdout.strip().split("\n")[-1])["texte"]
+
+
 def repondre(sortie, code, d):
     corps = json.dumps(d, ensure_ascii=False).encode()
     sortie.write(f"HTTP/1.1 {code}\r\nContent-Type: application/json; charset=utf-8\r\nContent-Length: {len(corps)}\r\nAccess-Control-Allow-Origin: *\r\n"
@@ -73,13 +138,17 @@ def servir(entree, sortie):
         tetes[k.lower()] = v.strip()
     if len(ligne) < 2 or tetes.get("host", "").split(":")[0] not in ("127.0.0.1", "localhost"):
         return repondre(sortie, "403 Forbidden", {"erreur": "refus"})
-    video = urllib.parse.parse_qs(urllib.parse.urlsplit(ligne[1]).query).get("video", [""])[0]
+    demande = urllib.parse.parse_qs(urllib.parse.urlsplit(ligne[1]).query)
+    video = demande.get("video", [""])[0]
     if ligne[0] != "GET" or not video:
         return repondre(sortie, "200 OK", {"app": "cemg-paroles"})
     if not re.fullmatch(r"[\w-]{11}", video, re.A):
         return repondre(sortie, "400 Bad Request", {"erreur": "vidéo inconnue"})
     try:
-        repondre(sortie, "200 OK", {"texte": extraire(description(video))})
+        texte = ecouter(video) if "ecoute" in demande else sous_titres(video) if "soustitres" in demande else extraire(description(video))
+        repondre(sortie, "200 OK", {"texte": texte})
+    except FileNotFoundError as e:
+        repondre(sortie, "501 Not Implemented", {"erreur": f"{e} manque"})
     except Exception as e:
         print(e, file=sys.stderr)
         repondre(sortie, "502 Bad Gateway", {"erreur": "YouTube ne répond pas."})
@@ -97,7 +166,8 @@ def launchctl(*a):
 def activer():
     DOSSIER.mkdir(parents=True, exist_ok=True)
     AGENT.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(ICI / "paroles.py", DOSSIER / "paroles.py")
+    for f in ("paroles.py", "ecoute.py"):
+        shutil.copy2(ICI / f, DOSSIER / f)
     AGENT.write_bytes(plistlib.dumps(service()))
     launchctl("bootout", f"gui/{os.getuid()}/{NOM}")
     r = launchctl("bootstrap", f"gui/{os.getuid()}", str(AGENT))
@@ -110,19 +180,48 @@ def activer():
     return ok
 
 
+def activer_ecoute():
+    """Relancer cette activation met aussi yt-dlp a jour, utile quand YouTube change"""
+    if sys.version_info < (3, 10):
+        print("L'écoute demande Python 3.10 ou plus récent : installez-le depuis python.org, puis recommencez."); return False
+    if not MODELE.exists() and shutil.disk_usage(pathlib.Path.home()).free < 2 * 10 ** 9:
+        print("Il faut 2 Go libres sur le disque pour installer l'écoute."); return False
+    print("Installation des packages Python…", flush=True)
+    if not PYTHON.exists():
+        subprocess.run([sys.executable, "-m", "venv", str(ECOUTE)], check=True)
+    subprocess.run([str(PYTHON), "-m", "pip", "install", "-q", "--disable-pip-version-check", "-U", "pywhispercpp", "yt-dlp[default]"], check=True)
+    if not MODELE.exists():
+        print("Téléchargement du modèle Whisper (574 Mo)…", flush=True)
+        part = MODELE.with_suffix(".part")
+        subprocess.run(["/usr/bin/curl", "-fL", "--progress-bar", "-o", str(part), MODELE_URL], check=True)
+        with open(part, "rb") as f:
+            h = hashlib.sha256()
+            while b := f.read(1 << 20): h.update(b)
+        if h.hexdigest() != MODELE_SHA:
+            part.unlink(); print("Le modèle reçu est abîmé. Recommencez."); return False
+        part.rename(MODELE)
+    if not activer(): return False
+    print("Écoute des chants activée : un chant sans paroles sur YouTube est écouté, en 30 secondes environ.")
+    return True
+
+
 def retirer():
     launchctl("bootout", f"gui/{os.getuid()}/{NOM}")
     AGENT.unlink(missing_ok=True)
-    (DOSSIER / "paroles.py").unlink(missing_ok=True)
+    for f in ("paroles.py", "ecoute.py"):
+        (DOSSIER / f).unlink(missing_ok=True)
+    shutil.rmtree(ECOUTE, ignore_errors=True)
     print("Paroles YouTube retirées.")
 
 
 if __name__ == "__main__":
-    if "--activer" in sys.argv:
+    if "--activer-ecoute" in sys.argv:
+        sys.exit(not activer_ecoute())
+    elif "--activer" in sys.argv:
         sys.exit(not activer())
     elif "--retirer" in sys.argv:
         retirer()
     elif "--essai" in sys.argv:
-        print(extraire(description(sys.argv[-1])) or "Pas de paroles dans la description.")
+        print(extraire(description(sys.argv[-1])) or sous_titres(sys.argv[-1]) or "Ni paroles dans la description, ni sous-titres français.")
     else:
         servir(sys.stdin.buffer, sys.stdout.buffer)
