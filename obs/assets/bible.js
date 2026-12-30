@@ -52,6 +52,10 @@ async function api(chemin){
 const fiches={};
 async function mention(k){ if(!fiches[k]){ const f=await api(VERSIONS[k].enLigne); if(f.err) return f; fiches[k]=f; } return {texte:fiches[k].copyright||fiches[k].promotional_content||''}; }
 /* Verifie une reference et renvoie son texte */
+/* Passage HTML de YouVersion : garde le texte et pose le numero au debut de chaque verset. Vide si les numeros ne sont pas reconnus */
+function numeroter(html){ const d=new DOMParser().parseFromString(html||'','text/html').body; let vu='', n=0; d.querySelectorAll('.yv-vlbl').forEach(e=>e.remove());
+  const lire=x=>x.nodeType===3?x.data:x.nodeType!==1?'':(()=>{ const v=x.getAttribute('v'); let t=''; if(/^\d+$/.test(v||'')&&v!==vu){ vu=v; n++; t=' \u0001'+CEMG.marque(v)+'\u0002'; } t+=[...x.childNodes].map(lire).join(''); return /^(DIV|P|BR|LI)$/.test(x.tagName)?` ${t} `:t; })();
+  const t=lire(d).replace(/\u0002\s*/g,'').replace(/\u0001/g,'').replace(/\s+/g,' ').trim(); return n>1?t:''; }
 async function passage(r,k){
   const B=await charger(k), L=B[r.i], n=nomLivre(r.i,k); r={...r};
   if(L.length===1&&!r.a){ r.a=r.b=r.c; r.c=1; }
@@ -61,11 +65,12 @@ async function passage(r,k){
   if(r.b<r.a||r.b>ch.length) return {err:`${n} ${r.c} compte ${ch.length} versets.`};
   if(L2.enLigne){
     const base={r,ref:ecrireRef(r,k),version:L2.affiche||L2.nom}; if(!cle()) return {...base,coller:true};
-    const [p,m]=await Promise.all([api(`${L2.enLigne}/passages/${CODES[r.i]}.${r.c}.${r.a}${r.b>r.a?'-'+r.b:''}?format=text`),mention(k)]);
+    const lire=f=>api(`${L2.enLigne}/passages/${CODES[r.i]}.${r.c}.${r.a}${r.b>r.a?'-'+r.b:''}?format=${f}`), mt=mention(k);
+    const h=r.b>r.a?await lire('html'):null, num=h&&!h.err&&numeroter(h.content), [p,m]=await Promise.all([num?{content:num}:lire('text'),mt]);
     if(p.err) return {...base,coller:true,err:p.err};
     const texte=(p.content||'').replace(/\s+/g,' ').trim(); return texte?{...base,texte,mention:m.texte||''}:{...base,coller:true,err:'YouVersion a renvoyé un passage vide.'};
   }
-  const texte=ch.slice(r.a-1,r.b).filter(Boolean).join(' ');
+  const texte=ch.slice(r.a-1,r.b).map((t,j)=>t&&(r.b>r.a?CEMG.marque(r.a+j):'')+t).filter(Boolean).join(' ');
   if(!texte) return {err:`${ecrireRef(r,k)} n’existe pas dans cette version.`};
   return {r,ref:ecrireRef(r,k),texte,version:VERSIONS[k].nom};
 }

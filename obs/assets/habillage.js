@@ -79,7 +79,8 @@ function verset(v,retard=0){
     const p=S.pages(v.texte,v.position), n=Math.min(v.page||0,p.length-1), t=el.querySelector('.texte'), z=el.querySelector('.zone');
     el.querySelector('.ref b').textContent=v.ref; const bas=v.position==='bas', droits=bas&&(v.version||'').includes('©'), c=el.querySelector('.carte');
     el.querySelector('.ref span').textContent=bas?sigle(v.version):v.version||''; el.querySelector('.mention').textContent=droits?v.version:''; t.innerHTML='';
-    S.mots(p[n]).forEach((m,i)=>{ const s=document.createElement('span'); s.textContent=m; s.style.setProperty('--i',Math.min(i,50)); t.append(s,' '); });
+    const suite=S.versetsPage(p,n).suite, chiffre=x=>{ const e=document.createElement('b'); e.className='num'; e.textContent=x; return e; };   /* page qui commence au milieu d'un verset : son numero est rappele */
+    S.mots(p[n]).forEach((m,i)=>{ const s=document.createElement('span'), v=S.numero(m)||(!i&&suite); s.textContent=(!i&&suite?'…':'')+S.sansMarque(m); if(v) s.prepend(chiffre(v)); s.style.setProperty('--i',Math.min(i,50)); t.append(s,' '); });
     el.querySelector('.suite').textContent=p.length>1?`${n+1} / ${p.length}`:'';
     if(!bas) el.style.height='';   /* sinon la hauteur de la carte du bas fausse la mesure */
     let f=bas?52:58; do{ t.style.fontSize=f+'px'; f-=1; }while(t.scrollHeight>(bas?208:z.clientHeight)&&f>26);

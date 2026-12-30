@@ -64,13 +64,19 @@ function actualiser(s){ const i=s.info; if(!i||i.v>=3) return; const v=i.v||1; i
 const canal='BroadcastChannel' in window?new BroadcastChannel(CLE):null;
 /* La ponctuation reste collee au mot qui precede */
 const mots=t=>(t||'').trim().replace(/\s+/g,' ').replace(/ ([;:!?»])/g,'\u00a0$1').replace(/« /g,'«\u00a0').split(' ').filter(Boolean);
-/* Coupe un passage long en pages, de preference a une ponctuation */
+/* Numero de verset dans un passage : chiffres en exposant colles au premier mot (« ⁵Confie-toi »). Ils se corrigent a la main comme le reste du texte */
+const EXPOSANTS='⁰¹²³⁴⁵⁶⁷⁸⁹', MARQUE=/^[⁰¹²³⁴-⁹]+/, marque=n=>[...String(n)].map(c=>EXPOSANTS[c]).join('');
+const numero=w=>{ const m=MARQUE.exec(w); return m?+[...m[0]].map(c=>EXPOSANTS.indexOf(c)).join(''):0; };
+/* Versets montres par la page i. suite : numero du verset deja commence sur la page d'avant */
+function versetsPage(l,i){ const nums=t=>t.split(' ').map(numero).filter(Boolean), ici=nums(l[i]||''), avant=l.slice(0,i).flatMap(nums), suite=avant.length&&!numero(l[i]||'')?avant[avant.length-1]:0;
+  return {suite,de:suite||ici[0]||0,a:ici[ici.length-1]||suite}; }
+/* Coupe un passage long en pages, de preference a un debut de verset ou a une ponctuation */
 function pages(texte,position){
   const max=position==='droite'?300:210, m=mots(texte), tout=m.join(' ');
   if(tout.length<=max*1.15) return [tout];
   const out=[]; let p='';
   for(const w of m){
-    if(p&&(p+' '+w).length>max){ out.push(p); p=''; }
+    if(p&&((p+' '+w).length>max||(p.length>max*.5&&MARQUE.test(w)))){ out.push(p); p=''; }
     p=p?p+' '+w:w;
     if(p.length>max*.62&&/[.;:!?»”]$/.test(w)){ out.push(p); p=''; }
   }
@@ -136,5 +142,6 @@ window.CEMG={elan,chiffre,musique,nouvelAn,TRIBUS,lundi,semaine,dessinQR,diapos,
 };
 /* Nom court d'une version : LSG, BDS... */
 const SIGLES={'Louis Segond 1910':'LSG','King James Version':'KJV','Berean Standard Bible':'BSB','World English Bible':'WEB','American Standard Version':'ASV'};
+Object.assign(window.CEMG,{marque,numero,versetsPage,sansMarque:t=>(t||'').replace(/[⁰¹²³⁴-⁹]+/g,'')});
 window.CEMG.sigle=v=>SIGLES[v]||(v.startsWith('Bible du Semeur')?'BDS':v.split('©')[0].trim());
 })();

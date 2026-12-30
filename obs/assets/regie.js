@@ -134,7 +134,7 @@ let attSuppr; function oter(i){ const [v]=s.versets.splice(i,1); if(rang>=i) ran
 function listes(){
   $('oListe').replaceChildren(...s.orateurs.map((o,i)=>rangee(o.nom,o.titre,()=>{ $('oNom').value=o.nom; $('oTitre').value=o.titre; maj(); },()=>{ s.orateurs.splice(i,1); listes(); env(); })));
   $('vListe').replaceChildren(...s.versets.map((v,i)=>{ const d=rangee(v.ref,'',()=>montrerPrepare(i),()=>oter(i),estVif(v)), b=cree('button','pos'), t=d.firstChild;
-    t.append(cree('small','',S.sigle(v.version||'')),cree('span','',v.texte||'Texte lu en ligne au moment de l’afficher')); t.setAttribute('aria-current',estVif(v));
+    t.append(cree('small','',S.sigle(v.version||'')),cree('span','',S.sansMarque(v.texte)||'Texte lu en ligne au moment de l’afficher')); t.setAttribute('aria-current',estVif(v));
     b.onclick=()=>{ placerVerset(v,v.position==='droite'?'bas':'droite'); majPositions(); env(); }; d.insertBefore(b,d.lastChild); return d; })); majPositions();
   $('vNb').textContent=s.versets.length||''; $('vOutils').hidden=!s.versets.length;
   $('vVide').hidden=!!s.versets.length; const vif=$('vListe').querySelector('.vif'); if(vif){ const L=$('vListe'), r=vif.getBoundingClientRect(), l=L.getBoundingClientRect(); if(r.top<l.top) L.scrollTop-=l.top-r.top; else if(r.bottom>l.bottom) L.scrollTop+=r.bottom-l.bottom; }
@@ -273,7 +273,7 @@ $('ppPrec').onclick=()=>page(-1); $('ppSuiv').onclick=()=>page(1);
 $('ppGo').onclick=()=>s.verset.on?retirerVerset():montrerPrepare(Math.max(0,rang));
 function majPilote(){ suivreRang(); const on=s.verset.on, l=S.pages(s.verset.texte,s.verset.position), p=Math.min(s.verset.page||0,l.length-1), long=on&&l.length>1, v=s.versets[Math.max(0,rang)];
   $('pilote').hidden=!s.versets.length&&!on;
-  $('ppEtat').textContent=on?s.verset.ref:'Aucun verset affiché'; $('pilote').classList.toggle('vif',on); $('ppNum').textContent=`Paragraphe ${p+1} sur ${l.length}`;
+  $('ppEtat').textContent=on?s.verset.ref:'Aucun verset affiché'; $('pilote').classList.toggle('vif',on); const vp=S.versetsPage(l,p); $('ppNum').textContent=`Paragraphe ${p+1} sur ${l.length}${vp.de?` · ${vp.a>vp.de?`versets ${vp.de}-${vp.a}`:`verset ${vp.de}`}`:''}`;
   $('ppGo').textContent=on?'Retirer le verset':v?`Afficher ${v.ref}`:''; $('ppGo').classList.toggle('on',on); $('ppGo').hidden=!on&&!v;
   const de=rang<0?0:rang+1, av=s.versets[rang-1], ap=s.versets[de]; saut($('ppAvant'),'‹ Précédent',av&&av.ref); saut($('ppApres'),'Suivant ›',ap&&ap.ref);
   $('ppAvant').disabled=!av; $('ppApres').disabled=!ap;
@@ -388,7 +388,7 @@ function svAppliquer(d){
   neuf.intro.jeton=s.intro.jeton; neuf.habillage.jeton=s.habillage.jeton;
   s=neuf; s.verset.on=false; s.louange.on=false; s.orateur.on=false; s.appel.on=false; s.fete.essai=0; s.fete.annonce=0;
   $('svColle').value=''; $('svTexte').value=''; remplir(); env(); etatLien();
-  svMsg(`Réglages restaurés : ${svCompte(s)}.`); }
+  svMsg(`Réglages restaurés : ${svCompte(s)}.`); numeroterAnciens(); }
 $('svImport').onclick=()=>{ if(svAttente){ clearTimeout(svMinuteur); const d=svAttente; svAttente=null; $('svImport').textContent='Restaurer depuis un fichier'; return svAppliquer(d); } $('svFichier').click(); };
 $('svFichier').onchange=async()=>{ const f=$('svFichier').files[0]; $('svFichier').value=''; if(!f) return;
   let d; try{ d=JSON.parse(await f.text()); }catch(e){ return svMsg('Ce fichier n’est pas lisible (JSON attendu).',1); }
@@ -422,5 +422,12 @@ function remplir(){
 if(s.orateur.on&&s.orateur.duree){ s.orateur.on=false; S.ecrire(s); }
 new ResizeObserver(()=>document.documentElement.style.setProperty('--tete',$('onglets').parentNode.offsetHeight+'px')).observe($('onglets').parentNode);
 remplir(); { let a=null, o=null; try{ a=localStorage.getItem(APERCU); o=localStorage.getItem(ONGLET); }catch(e){} $('voir').open=a===null?innerWidth>=720:a==='1'; onglet(GROUPES.some(g=>g[1].includes(o))?o:'verset'); } etatLien();
+/* Passages enregistres avant l'arrivee des numeros : on les ajoute si le texte n'a pas ete retouche. Celui qui est a l'antenne ne bouge pas */
+async function numeroterAnciens(){ let n=0;
+  for(const v of [...s.versets,s.verset]){ if(!v.texte||v.enLigne||v===s.verset&&v.on||S.sansMarque(v.texte)!==v.texte) continue;
+    const k=Object.keys(Bi.VERSIONS).find(k=>Bi.VERSIONS[k].nom===v.version), r=k&&!Bi.VERSIONS[k].enLigne&&(v.r||Bi.lireRef(v.ref)); if(!r||r.err||!(r.b>r.a)) continue;
+    try{ const p=await Bi.passage({...r},k), avant=v.texte; if(!p.texte||S.sansMarque(p.texte)!==avant) continue; v.texte=p.texte; n++;
+      if(v===s.verset&&$('vTexte').value.trim()===avant){ $('vTexte').value=p.texte; pose.texte=p.texte; } }catch(e){} }
+  if(n){ listes(); env(); } }
 /* Le verset deja en place redevient navigable apres un rechargement */
-(async()=>{ const k=Object.keys(Bi.VERSIONS).find(k=>Bi.VERSIONS[k].nom===s.verset.version), r=k&&!Bi.VERSIONS[k].enLigne&&Bi.lireRef(s.verset.ref); if(!r||r.err||!r.a) return; try{ const p=await Bi.passage(r,k); if(p.texte===$('vTexte').value.trim()){ trouve={r:p.r,k,texte:p.texte}; maj(); } }catch(e){} })();
+(async()=>{ await numeroterAnciens(); const k=Object.keys(Bi.VERSIONS).find(k=>Bi.VERSIONS[k].nom===s.verset.version), r=k&&!Bi.VERSIONS[k].enLigne&&Bi.lireRef(s.verset.ref); if(trouve||!r||r.err||!r.a) return; try{ const p=await Bi.passage(r,k), ici=$('vTexte').value.trim(); if(S.sansMarque(p.texte)===S.sansMarque(ici)){ trouve={r:p.r,k,texte:ici}; maj(); } }catch(e){} })();
