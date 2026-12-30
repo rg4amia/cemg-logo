@@ -3,6 +3,6 @@
 return [
     'admin_hash' => '',
     'prix_abonnement' => 1000,      // francs CFA par paiement
-    'jours_par_paiement' => 30,     // duree ouverte par un paiement de 1 000 F
+    'jours_par_paiement' => 30,     // 1 000 F par mois
     'contact' => '',                // numero montre aux abonnes expires, avec l'indicatif
 ];

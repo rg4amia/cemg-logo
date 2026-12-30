@@ -11,7 +11,7 @@
 Ne donnez jamais ce dossier entier à un client, seulement le zip.
 
 ## Avant la première vente
-1. Remplissez `vente.json` : `contact`, `periode` (par exemple `par mois`) et `serveur` (par exemple `https://maj.mondomaine.com`).
+1. Remplissez `vente.json` : `contact` et `serveur` (par exemple `https://maj.mondomaine.com`).
 2. Mettez le contenu de `serveur/` en ligne sur un hébergement PHP 8.1 ou plus avec SQLite, en HTTPS. Le dossier `donnees` doit être inscriptible.
 3. Dans `config.php`, collez l'empreinte de votre mot de passe (la commande est dans le fichier), la durée ouverte par un paiement et votre contact.
 4. Ouvrez `https://…/donnees/abonnes.sqlite` et `https://…/versions/version.json` : les deux doivent être **refusés**. Sinon l'hébergeur ignore `.htaccess` ; demandez-lui de bloquer ces deux dossiers.
@@ -21,7 +21,7 @@ Ne donnez jamais ce dossier entier à un client, seulement le zip.
 ## Vendre
 1. L'église paie 5 000 F (Wave, Orange Money, espèces) ; envoyez-lui le zip.
 2. Si elle prend l'abonnement, ajoutez-la dans `admin.php` et envoyez-lui le code affiché.
-3. À chaque nouveau paiement de 1 000 F, cliquez sur « Paiement reçu ».
+3. Chaque mois, à la réception des 1 000 F, cliquez sur « Paiement reçu » : l'abonnement est prolongé de 30 jours.
 
 Le paiement n'est pas automatique, et rien n'empêche techniquement une église de copier son dossier : la licence l'interdit, et seules les mises à jour demandent un code.
 
