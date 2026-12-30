@@ -48,7 +48,7 @@ const DEFAUT={
     departements:['Évangélisation','Service d’ordre','Intercession','Jeunesse','Mouvement des femmes','Multimédia','ÉcoDim, l’école du dimanche']},
   appel:{on:false},   /* second QR code par-dessus la camera ou la louange */
   fin:{prochain:'',titre:'Merci d’avoir été avec nous',texte:'Que Dieu vous bénisse et vous garde.',lignes:['+225 01 41 57 31 76','Bonoua Barrage, tout droit après Lantene']},
-  regie:{version:'lsg',autoVerset:true}
+  regie:{version:'lsg',autoVerset:true,position:'bas'}
 };
 const copie=o=>JSON.parse(JSON.stringify(o)), objet=o=>o&&typeof o==='object'&&!Array.isArray(o);
 function fusion(a,b){ for(const k in b) if(objet(b[k])&&objet(a[k])) fusion(a[k],b[k]); else if(b[k]!==undefined&&b[k]!==null) a[k]=b[k]; return a; }
@@ -134,4 +134,7 @@ window.CEMG={elan,chiffre,musique,nouvelAn,TRIBUS,lundi,semaine,dessinQR,diapos,
   couleurs:s=>s.theme==='perso'?s.perso:(THEMES[s.theme]||THEMES.bronze).c,
   peindre(s){ polices(s); const c=this.couleurs(s),r=document.documentElement.style; r.setProperty('--fond',c[0]); r.setProperty('--ton',c[1]); r.setProperty('--clair',c[2]); r.setProperty('--encre',c[0]); }
 };
+/* Nom court d'une version : LSG, BDS... */
+const SIGLES={'Louis Segond 1910':'LSG','King James Version':'KJV','Berean Standard Bible':'BSB','World English Bible':'WEB','American Standard Version':'ASV'};
+window.CEMG.sigle=v=>SIGLES[v]||(v.startsWith('Bible du Semeur')?'BDS':v.split('©')[0].trim());
 })();

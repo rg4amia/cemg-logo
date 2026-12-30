@@ -67,8 +67,7 @@ function orateur(o,retard=0){
 }
 /* Verset. En bas : carte arrondie a coin biseaute, hauteur ajustee au texte, reference dans une pastille.
    Une mention de droits (©) reste ecrite en entier sous le texte. */
-const SIGLES={'Louis Segond 1910':'LSG','King James Version':'KJV','Berean Standard Bible':'BSB','World English Bible':'WEB','American Standard Version':'ASV'};
-const sigle=v=>!v?'':'('+(SIGLES[v]||(v.includes('©')?(v.startsWith('Bible du Semeur')?'BDS':v.split('©')[0].trim()):v))+')';
+const sigle=v=>v?`(${S.sigle(v)})`:'';
 const carte=(l,h)=>{ const d=Math.min(74,h*.45-18), x=l-d-34*d/(h-74), a=v=>Math.round(v*10)/10;   /* biseau : la courbe prolonge la pente */
   return `path('M44 0 H${l} V40 L${a(l-d)} ${h-34} Q${a(x)} ${h} ${a(x-38)} ${h} H44 Q0 ${h} 0 ${h-44} V44 Q0 0 44 0 Z')`; };
 let attV=null;

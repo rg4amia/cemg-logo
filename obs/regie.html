@@ -9,10 +9,16 @@
  <div id="onglets" role="tablist"></div>
 </header>
 <main>
+<div id="cote">
+<section id="pilote" aria-label="Verset affiché" hidden><p id="ppEtat" role="status"></p>
+ <div class="duo"><button class="saut" id="ppAvant"></button><button class="saut" id="ppApres"></button></div>
+ <button class="antenne" id="ppGo"></button>
+ <div id="ppPara"><div class="ligne"><button id="ppPrec" aria-label="Paragraphe précédent">‹</button><span id="ppNum"></span><button id="ppSuiv" aria-label="Paragraphe suivant">›</button></div><div id="ppListe" role="group" aria-label="Paragraphes du verset affiché"></div></div></section>
 <details id="voir"><summary>Aperçu</summary>
  <div class="ecran" id="aEcran"></div>
  <div class="champ"><select id="aChoix" aria-label="Scène montrée dans l’aperçu"></select><button id="aRejouer">Rejouer</button></div>
  <button class="antenne" id="aVers"></button></details>
+</div>
 <div id="panneaux">
 
 <div class="panneau" data-o="verset" data-nom="Verset">
@@ -23,16 +29,19 @@
    <div id="nGrille" hidden></div></div>
   <p class="note" id="vMsg" role="status"></p>
   <div class="liste haute" id="vResultats"></div>
-  <label>Texte affiché<textarea id="vTexte" rows="4"></textarea></label>
-  <button class="antenne" id="vGo"></button>
-  <div class="ligne" id="vPages"><button id="vPrec">Page précédente</button><span id="vNum"></span><button id="vSuiv">Page suivante</button></div>
-  <div class="duo"><button id="vAvant">Verset précédent</button><button id="vApres">Verset suivant</button></div>
+  <label>Texte affiché<textarea id="vTexte" rows="3"></textarea></label>
+  <div class="duo"><button class="antenne" id="vGo"></button><button id="vAdd">Ajouter aux préparés</button></div>
+  <div class="duo"><button class="saut" id="vAvant"></button><button class="saut" id="vApres"></button></div>
   <label>Version de la Bible<select id="vBible"></select></label>
-  <div class="duo"><label>Nom de version affiché<input id="vVersion"></label><label>Position<select id="vPos"><option value="bas">En bas</option><option value="droite">Panneau à droite</option></select></label></div>
-  <div class="ligne"><span>Changer de scène avec le verset</span><span class="inter"><input type="checkbox" id="vAuto" aria-label="Changer de scène avec le verset"><i></i></span></div>
+  <details class="cadence"><summary id="vOptions"></summary><div class="grille">
+   <div class="duo"><label>Nom de version affiché<input id="vVersion"></label><label>Position de ce verset<select id="vPos"><option value="bas">En bas</option><option value="droite">Panneau à droite</option></select></label></div>
+   <div class="ligne"><span>Changer de scène avec le verset</span><span class="inter"><input type="checkbox" id="vAuto" aria-label="Changer de scène avec le verset"><i></i></span></div></div></details>
  </section>
- <section><h2>Versets préparés</h2><p class="note" id="vVide">Préparez ici les versets du message, dans l’ordre.</p><p class="note">Un clic affiche le verset à l’antenne. Les flèches ↑ et ↓ du clavier passent au précédent ou au suivant.</p><div class="liste" id="vListe"></div>
- <button id="vAdd">Ajouter le verset ci-dessus</button></section>
+ <section><h2>Versets préparés<span class="nb" id="vNb"></span></h2><p class="note" id="vVide">Cherchez un verset puis « Ajouter aux préparés », ou déposez la feuille du pasteur plus bas.</p>
+  <div id="vOutils"><p class="note">Un clic affiche le verset. Les flèches ↑ et ↓ du clavier passent les paragraphes, puis les versets.</p>
+   <div class="ligne"><label for="vPosTous">Position de tous</label><select id="vPosTous"><option value="bas">En bas</option><option value="droite">Panneau à droite</option><option value="" disabled hidden>Verset par verset</option></select></div></div>
+  <div class="liste" id="vListe"></div>
+  <div class="ligne" id="vSuppr" hidden><span role="status"></span><button>Annuler</button></div></section>
  <section><h2>Feuille du pasteur</h2>
   <button id="phZone"><b>Déposez la photo ici, ou cliquez pour la choisir</b><span>Les versets sont lus tout seuls. Plusieurs photos possibles.</span></button><input type="file" id="phFichier" accept="image/*,.heic,.heif" multiple hidden>
   <p class="note" id="phMsg" role="status"></p>
