@@ -1,0 +1,3 @@
+/* Fiche A4 en PDF, avec les images tirees du film */
+const {chromium}=require(process.env.PLAYWRIGHT||'playwright-core'), path=require('path'), fs=require('fs');
+(async()=>{ fs.writeFileSync(path.join(__dirname,'vente.js'),'window.VENTE='+fs.readFileSync(path.join(__dirname,'../vente.json'),'utf8')); const b=await chromium.launch(), p=await b.newPage(); await p.goto('file://'+encodeURI(path.join(__dirname,'fiche.html'))); await p.evaluate(()=>document.fonts.ready); await p.pdf({path:path.join(__dirname,'Regie-Culte-fiche.pdf'),format:'A4',printBackground:true,preferCSSPageSize:true}); await b.close(); fs.unlinkSync(path.join(__dirname,'vente.js')); })();

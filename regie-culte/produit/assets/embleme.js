@@ -1,0 +1,2 @@
+/* Embleme neutre, remplace par le logo de l'eglise des qu'elle en choisit un (onglet Église) */
+window.EMBLEME='<svg xmlns="http://www.w3.org/2000/svg" viewBox="270 144.8 256.8 176.4"><g fill="currentColor"><path d="M393 148H404V203H393Z"/><path d="M377 162H420V173H377Z"/><path d="M398.5 197L484 251L476 263.500L398.500 214.500L321 263.500L313 251Z"/><path fill-rule="evenodd" d="M340 266L398.500 229L457 266V319H340ZM384 319H413V287A14.500 14.500 0 0 0 384 287Z"/><path d="M300 306H330V319H300ZM467 306H497V319H467Z"/></g></svg>';

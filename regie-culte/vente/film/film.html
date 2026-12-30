@@ -1,0 +1,29 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><title>Film Régie Culte</title>
+<style>
+@font-face{font-family:Titre;font-weight:700;src:url(../../produit/assets/fonts/BarlowCondensed-700-normal.ttf)}
+@font-face{font-family:Texte;font-weight:400;src:url(../../produit/assets/fonts/SourceSans3-400-normal.ttf)}@font-face{font-family:Texte;font-weight:600;src:url(../../produit/assets/fonts/SourceSans3-600-normal.ttf)}
+*{box-sizing:border-box;margin:0}html,body{width:1920px;height:1080px;overflow:hidden;background:#081326;color:#fff;font-family:Texte}
+#fond{position:absolute;inset:0;background:radial-gradient(1500px 900px at 78% 108%,#1f5597,transparent 70%),#081326}
+.fen{position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden;will-change:transform}
+#R{width:640px;height:650px;border-radius:9px;background:#1b1d22;box-shadow:0 24px 60px rgba(0,0,0,.5)}#R .barre{height:30px;background:#30343d;display:flex;align-items:center;padding:0 12px;font:600 13px Texte;color:#c3c9d4}#R iframe{width:640px;height:620px;border:0;display:block}
+#A{width:1920px;height:1080px;background:#191516;box-shadow:0 40px 90px rgba(0,0,0,.5)}#A iframe{position:absolute;inset:0;width:1920px;height:1080px;border:0}
+#A svg.cam{position:absolute;inset:0}
+.txt{position:absolute;left:0;top:0;white-space:pre-line}.txt b{display:block;font:700 84px/1.02 Titre;letter-spacing:-.5px}.txt i{display:block;font:400 37px/1.3 Texte;color:#bcd5f5;margin-top:16px}
+.txt span{display:block;overflow:hidden;padding-bottom:.08em}.txt u{display:block;text-decoration:none}
+#souris{position:absolute;left:0;top:0;width:44px;filter:drop-shadow(0 3px 5px rgba(0,0,0,.5))}#onde{position:absolute;left:0;top:0;width:90px;height:90px;margin:-45px;border-radius:50%;border:5px solid #fff}
+#liste{position:absolute;left:130px;top:150px;width:1660px}#liste p{font:700 112px/1 Titre;padding:26px 0 30px;border-bottom:3px solid #2a65ab;letter-spacing:-.5px;overflow:hidden}#liste p u{display:flex;justify-content:space-between;align-items:baseline;text-decoration:none}#liste small{font:400 38px/1.2 Texte;color:#bcd5f5;letter-spacing:0}
+#prix{position:absolute;inset:0;background:#fbf6ee;color:#0d2147}#prix>*{position:absolute;white-space:nowrap}
+#prix img{left:130px;top:112px;height:104px;filter:brightness(0) saturate(100%) invert(12%) sepia(47%) saturate(2200%) hue-rotate(200deg)}#prix h1{left:306px;top:118px;font:700 92px/1 Titre}
+#prix .fond-emb{left:1130px;top:70px;width:760px;height:auto;opacity:.09}#prix .gros{left:122px;top:318px;font:700 330px/1 Titre;letter-spacing:-8px;color:#2a65ab}#prix .gros small{font-size:110px;letter-spacing:-1px;margin-left:26px}#prix .quoi{left:132px;top:664px;font:600 46px/1.2 Texte}
+#prix .abo{left:0;right:0;bottom:0;height:300px;background:#0d2147;color:#fff}#prix .abo b{position:absolute;left:132px;top:62px;font:700 104px/1 Titre;color:#a4cdf7}#prix .abo span{position:absolute;left:132px;top:182px;font:400 38px/1.3 Texte}#prix .abo em{position:absolute;right:132px;top:84px;font:700 60px/1.12 Titre;font-style:normal;text-align:right;white-space:pre-line}
+</style>
+<body><div id="fond"></div>
+<div class="fen" id="A"><svg class="cam" viewBox="0 0 1920 1080"><defs>
+ <radialGradient id="a" cx=".5" cy=".3" r=".8"><stop offset="0" stop-color="#8d7a6a"/><stop offset=".5" stop-color="#4a3f3a"/><stop offset="1" stop-color="#191516"/></radialGradient><linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9c8" stop-opacity=".55"/><stop offset="1" stop-color="#ffe9c8" stop-opacity="0"/></linearGradient>
+ <filter id="f"><feGaussianBlur stdDeviation="5"/></filter><filter id="g"><feGaussianBlur stdDeviation="26"/></filter></defs>
+ <rect width="1920" height="1080" fill="url(#a)"/><g filter="url(#g)"><path id="r1" d="M520 0 L240 1080 H760 L600 0Z" fill="url(#b)"/><path id="r2" d="M1320 0 L1160 1080 H1680 L1400 0Z" fill="url(#b)"/><path id="r3" d="M930 0 L760 1080 H1160 L990 0Z" fill="url(#b)"/></g>
+ <g filter="url(#f)"><g id="corps"><path d="M904 514 l-4 40 c-70 26 -160 40 -190 104 c-32 70 -40 250 -44 410 H1240 c-4 -160 -12 -340 -44 -410 c-30 -64 -120 -78 -190 -104 l-4 -40Z" fill="#1c1718"/><path d="M914 566 L960 640 L1006 566 L1000 700 H920Z" fill="#cfc6bd"/><path id="tete" d="M960 300 c64 0 98 48 94 112 c-3 56 -30 100 -52 118 h-84 c-22 -18 -49 -62 -52 -118 c-4 -64 30 -112 94 -112Z" fill="#1c1718"/></g><path d="M700 830 H1220 L1190 1080 H730Z" fill="#5a3a20"/><path d="M680 800 H1240 V838 H680Z" fill="#7a5230"/></g></svg><div id="scenes"></div></div>
+<div class="fen" id="R"><div class="barre">Régie Culte</div><iframe id="regie"></iframe></div>
+<div id="textes"></div><div id="liste"></div><div id="prix"></div>
+<div id="onde"></div><svg id="souris" viewBox="0 0 24 24"><path d="M4 1.500v18.500l4.800-4.300 3 6.800 3.200-1.400-3-6.700h6.500z" fill="#fff" stroke="#10151f" stroke-width="1.500" stroke-linejoin="round"/></svg>
+<script src="film.js"></script></body></html>

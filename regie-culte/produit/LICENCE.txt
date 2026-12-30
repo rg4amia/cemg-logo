@@ -1,0 +1,15 @@
+RÉGIE CULTE : CONDITIONS D'UTILISATION
+
+1. L'achat donne à une église le droit d'utiliser Régie Culte sur les ordinateurs de cette église, sans limite de durée.
+2. La revente, le partage du dossier à une autre église et la publication en ligne ne sont pas autorisés.
+3. L'abonnement donne accès aux mises à jour publiées pendant sa durée. À la fin de l'abonnement, la version installée continue de fonctionner.
+4. Un code d'abonné appartient à une seule église.
+5. Les noms, logos, textes et réglages saisis restent sur l'ordinateur de l'église.
+6. Faites un essai complet avant chaque diffusion importante. Le vendeur ne répond pas des coupures liées à OBS, à Internet ou aux réseaux sociaux.
+
+ÉLÉMENTS LIBRES INCLUS (les conditions ci-dessus ne les limitent pas)
+- Polices Barlow Condensed, Source Sans 3 et Source Serif 4 : licence SIL Open Font 1.1, https://openfontlicense.org
+- qrcode.js, (c) 2009 Kazuhiko Arase : licence MIT, https://opensource.org/license/mit. « QR Code » est une marque de DENSO WAVE INCORPORATED.
+- Bibles Louis Segond 1910, Darby, Ostervald, Martin 1744, Sainte Bible libre, King James, American Standard, World English et Berean Standard : textes libres de droits (sources : eBible.org, getbible.net, berean.bible).
+
+Régie Culte fonctionne avec OBS Studio, logiciel libre distinct, et n'est pas un produit du projet OBS.

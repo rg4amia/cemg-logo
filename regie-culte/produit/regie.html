@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Régie Culte</title>
+<link rel="stylesheet" href="assets/regie.css"></head><body>
+<header>
+ <div class="tete"><img class="emb" alt=""><b>Régie Culte</b><span id="enDirect" hidden></span><span id="lien" role="status">Recherche d’OBS…</span></div>
+ <nav id="scenes" aria-label="Changer de scène"></nav>
+ <div id="pupitre"><div id="vifs" role="group" aria-label="Éléments affichés, un clic les retire"></div><button id="aGo"></button></div>
+ <p class="note err" id="alerte" role="alert" hidden></p>
+ <div id="onglets" role="tablist"></div>
+</header>
+<main>
+<div id="cote">
+<section id="pilote" aria-label="Verset affiché" hidden><p id="ppEtat" role="status"></p>
+ <div class="duo"><button class="saut" id="ppAvant"></button><button class="saut" id="ppApres"></button></div>
+ <button class="antenne" id="ppGo"></button>
+ <div id="ppPara"><div class="ligne"><button id="ppPrec" aria-label="Paragraphe précédent">‹</button><span id="ppNum"></span><button id="ppSuiv" aria-label="Paragraphe suivant">›</button></div><div id="ppListe" role="group" aria-label="Paragraphes du verset affiché"></div></div></section>
+<section id="stVoir" aria-label="Aperçu du style"><h2>Aperçu<span class="nb" id="stAntenne" hidden>À l’antenne</span></h2><div class="ecran" id="stEcran"></div><button id="stRejouer">Rejouer l’apparition</button></section>
+<details id="voir"><summary>Aperçu</summary>
+ <div class="ecran" id="aEcran"></div>
+ <div class="champ"><select id="aChoix" aria-label="Scène montrée dans l’aperçu"></select><button id="aRejouer">Rejouer</button></div>
+ <button class="antenne" id="aVers"></button></details>
+</div>
+<div id="panneaux">
+
+<div class="panneau" data-o="stylev" data-nom="Style verset">
+ <section><h2>Style du verset</h2>
+  <div class="bascule" id="stPos" role="group" aria-label="Position à régler"><button data-p="bas">En bas</button><button data-p="droite">Panneau à droite</button></div>
+  <p class="note">Chaque position a son style et sa disposition. Un changement s’applique tout de suite, même à l’antenne.</p>
+  <div class="styles" id="stFournis" role="group" aria-label="Styles fournis"></div>
+  <div class="grille" id="stPersoBloc"><p class="note">Mes styles</p><div class="styles" id="stPerso" role="group" aria-label="Mes styles"></div></div>
+  <button id="stImport">Importer des styles</button><input type="file" id="stFichier" accept=".json,application/json" multiple hidden>
+  <p class="note" id="stMsg" role="status"></p></section>
+ <section><h2>Modifier le style</h2>
+  <div class="grille" id="stVerrou"><p class="note">Les styles fournis restent intacts. Personnalisez-en un pour changer ses couleurs, sa police et son fond.</p><button id="stCopier"></button></div>
+  <div class="grille" id="stOutils"><label>Nom du style<input id="stNom" maxlength="40" autocomplete="off"></label>
+   <div class="trio"><button id="stDoubler">Dupliquer</button><button id="stExport">Exporter</button><button id="stSuppr">Supprimer</button></div>
+   <p class="note" id="stPartage"></p></div>
+  <p class="note err" id="stConseil" role="status"></p>
+  <div class="grille" id="stEditeur"></div></section>
+ <section><h2>Disposition</h2><div class="modeles" id="stModeles" role="group" aria-label="Dispositions toutes prêtes"></div>
+  <details class="cadence"><summary>Régler à la main</summary><div class="grille" id="stDispo"></div></details>
+  <div class="grille" id="stAnim"></div></section>
+</div>
+
+<div class="panneau" data-o="verset" data-nom="Verset">
+ <section>
+  <div class="chercheur"><label for="vRef">Référence ou mots à chercher</label><div class="champ"><input id="vRef" placeholder="Jean 3:16, john 3 16, ps 91:1-2, berger brebis" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="vSugg"><button id="vCherche">Chercher</button></div>
+   <div id="vSugg" role="listbox" aria-label="Suggestions" hidden></div></div>
+  <div id="navig"><div class="pas" role="group" aria-label="Choisir un livre, un chapitre et un verset"><button id="nLivre" aria-expanded="false"></button><button id="nChap" aria-expanded="false"></button><button id="nVers" aria-expanded="false"></button></div>
+   <div id="nGrille" hidden></div></div>
+  <p class="note" id="vMsg" role="status"></p>
+  <div class="liste haute" id="vResultats"></div>
+  <label>Texte affiché<textarea id="vTexte" rows="3"></textarea></label>
+  <div class="duo"><button class="antenne" id="vGo"></button><button id="vAdd">Ajouter aux préparés</button></div>
+  <div class="duo"><button class="saut" id="vAvant"></button><button class="saut" id="vApres"></button></div>
+  <label>Version de la Bible<select id="vBible"></select></label>
+  <div class="duo"><label>Deuxième traduction<select id="vDeux"></select></label><label id="vTroisL">Troisième traduction<select id="vTrois"></select></label></div>
+  <p class="note" id="vTradMsg" role="status"></p>
+  <details class="cadence"><summary id="vOptions"></summary><div class="grille">
+   <div class="duo"><label>Nom de version affiché<input id="vVersion"></label><label>Position de ce verset<select id="vPos"><option value="bas">En bas</option><option value="droite">Panneau à droite</option></select></label></div>
+   <div class="ligne"><span>Changer de scène avec le verset</span><span class="inter"><input type="checkbox" id="vAuto" aria-label="Changer de scène avec le verset"><i></i></span></div></div></details>
+ </section>
+ <section><h2>Versets préparés<span class="nb" id="vNb"></span></h2><p class="note" id="vVide">Cherchez un verset puis « Ajouter aux préparés », ou déposez la feuille du pasteur plus bas.</p>
+  <div id="vOutils"><p class="note">Un clic affiche le verset. Les flèches ↑ et ↓ du clavier passent les paragraphes, puis les versets.</p>
+   <div class="ligne"><label for="vPosTous">Position de tous</label><select id="vPosTous"><option value="bas">En bas</option><option value="droite">Panneau à droite</option><option value="" disabled hidden>Verset par verset</option></select></div></div>
+  <div class="liste" id="vListe"></div>
+  <div class="ligne" id="vSuppr" hidden><span role="status"></span><button>Annuler</button></div></section>
+ <section><h2>Feuille du pasteur</h2>
+  <button id="phZone"><b>Déposez la photo ici, ou cliquez pour la choisir</b><span>Les versets sont lus tout seuls. Plusieurs photos possibles.</span></button><input type="file" id="phFichier" accept="image/*,.heic,.heif" multiple hidden>
+  <p class="note" id="phMsg" role="status"></p>
+  <div class="grille" id="phVue" hidden><div id="phImages"></div><div id="phListe"></div>
+   <p class="note" id="phCle" hidden>Les versets demandés en Semeur sont ajoutés en Louis Segond : collez le texte du Semeur à la main si vous l’avez.</p>
+   <button class="antenne" id="phAdd"></button><button id="phFermer">Annuler</button></div></section>
+</div>
+
+<div class="panneau" data-o="louange" data-nom="Louange">
+ <section>
+  <div class="duo"><label>Titre du chant<input id="cTitre" autocomplete="off"></label><label>Auteur (facultatif)<input id="cAuteur" autocomplete="off"></label></div>
+  <label>Paroles<textarea id="cTexte" rows="7" placeholder="Collez les paroles. Une ligne vide sépare deux diapositives."></textarea></label>
+  <p class="note">Deux à quatre lignes par diapositive. « Refrain » ou « Couplet 2 », seul sur une ligne, sert de repère ici et n’apparaît pas à l’écran.</p>
+  <button id="cAdd">Enregistrer ce chant</button></section>
+ <section><h2>Diapositives</h2><p class="note" id="cVide">Les diapositives apparaissent ici dès que vous collez des paroles.</p>
+  <div id="cDiapos"></div>
+  <div class="duo"><button id="cPrec">Précédente</button><button id="cSuiv">Suivante</button></div>
+  <button class="antenne" id="cGo"></button>
+  <p class="note">Un clic affiche la diapositive et passe sur la scène Louange. Les flèches ↑ et ↓ du clavier passent à la précédente ou à la suivante.</p></section>
+ <section><h2>Chants enregistrés</h2><p class="note" id="cAucun">Enregistrez avant le culte les chants du jour, dans l’ordre.</p><div class="liste" id="cListe"></div></section>
+</div>
+
+<div class="panneau" data-o="orateur" data-nom="Orateur">
+ <section>
+  <label>Nom<input id="oNom" autocomplete="off"></label><label>Titre ou fonction<input id="oTitre" autocomplete="off"></label>
+  <label>Retrait automatique<select id="oDuree"><option value="0">Non, je retire moi-même</option><option value="8">Après 8 secondes</option><option value="12">Après 12 secondes</option><option value="20">Après 20 secondes</option></select></label>
+  <button class="antenne" id="oGo"></button><p class="note">Le bandeau de l’orateur s’affiche sur la scène Caméra.</p></section>
+ <section><h2>Orateurs enregistrés</h2><div class="liste" id="oListe"></div><button id="oAdd">Enregistrer l’orateur ci-dessus</button></section>
+</div>
+
+<div class="panneau" data-o="direct" data-nom="Direct">
+ <section><h2>Direct</h2><div class="etat" id="dirEtat" role="status"></div><p class="note err" id="dirPertes"></p>
+  <div id="dirChoix" role="radiogroup" aria-label="Où diffuser"></div>
+  <div class="ligne"><span>Diffuser aussi sur les réseaux du module Multiple RTMP</span><span class="inter"><input type="checkbox" id="dirMulti" aria-label="Diffuser aussi sur les réseaux du module Multiple RTMP"><i></i></span></div>
+  <p class="note" id="dirMultiMsg"></p>
+  <button class="antenne" id="dirGo"></button><button class="antenne on" id="dirStop" hidden></button>
+  <p class="note" id="dirManque"></p><p class="note" id="dirMsg" role="status"></p></section>
+ <section><h2>Réseaux</h2><p class="note">Les clés restent sur cet ordinateur. Ne les montrez jamais à l’écran : elles permettent de diffuser à votre place.</p>
+  <div class="grille" id="dirReseaux"></div><button id="dirAjout">Ajouter une plateforme</button></section>
+ <section><h2>Liaison avec OBS</h2><p class="note" id="obsAide">Dans OBS : Outils > Paramètres du serveur WebSocket. Cochez « Activer le serveur WebSocket », puis copiez ici le mot de passe (Afficher les informations de connexion).</p>
+  <div class="duo"><label>Mot de passe<input type="password" id="obsMdp" autocomplete="new-password"></label><label>Port<input type="number" id="obsPort" min="1" max="65535"></label></div>
+  <button id="obsLier">Relier OBS</button><p class="note" id="obsMsg" role="status"></p></section>
+</div>
+
+<div class="panneau" data-o="eglise" data-nom="Église">
+ <section><h2>Votre église</h2>
+  <label>Nom de l’église<input id="egNom" maxlength="60" autocomplete="off"></label>
+  <label>Ligne sous le nom : ville, devise ou dénomination (facultatif)<input id="egSous" maxlength="60" autocomplete="off"></label>
+  <div class="duo"><label>Téléphone ou WhatsApp, avec l’indicatif<input id="egContact" autocomplete="off" placeholder="+225 07 00 00 00 00"></label><label>Adresse<input id="egAdresse" autocomplete="off"></label></div>
+  <p class="note">Le téléphone et l’adresse remplissent aussi le bandeau défilant, l’écran Fin et les QR codes.</p></section>
+ <section><h2>Logo</h2>
+  <div class="logo-choix"><span><img class="emb" alt="Logo actuel"></span><div class="grille"><button id="egChoisir">Choisir le logo de l’église</button><button id="egRetirer">Retirer ce logo</button></div></div>
+  <input type="file" id="egFichier" accept="image/png,image/jpeg,image/svg+xml,image/webp" hidden>
+  <div class="ligne" id="egBlancL"><span>Logo tout en blanc</span><span class="inter"><input type="checkbox" id="egBlanc" aria-label="Logo tout en blanc"><i></i></span></div>
+  <p class="note" id="egMsg" role="status">PNG sans fond de préférence. Le logo reste sur cet ordinateur.</p></section>
+ <section><h2>Couleurs</h2><div class="themes" id="themes"></div><div class="trio" id="perso"><label>Fond<input type="color" id="c0"></label><label>Principale<input type="color" id="c1"></label><label>Accent<input type="color" id="c2"></label></div></section>
+</div>
+
+<div class="panneau" data-o="habillage" data-nom="Habillage">
+ <section><h2>Tout l’habillage<span class="inter"><input type="checkbox" id="hOn" aria-label="Afficher tout l’habillage"><i></i></span></h2>
+  <label>Rythme des animations<select id="hRythme"><option value="0.65">Rapide</option><option value="1">Normal</option><option value="1.5">Lent</option></select></label>
+  <div class="ligne"><span>Masquer programme et bandeau pendant un verset ou des paroles</span><span class="inter"><input type="checkbox" id="hDiscret" aria-label="Masquer programme et bandeau pendant un verset ou des paroles"><i></i></span></div>
+  <button id="hRejouer">Rejouer l’entrée des éléments</button><p class="note">Rejouer relance aussi les délais et les cadences programmés ci-dessous.</p></section>
+ <section><h2>Logo<span class="inter"><input type="checkbox" id="lOn" aria-label="Afficher le logo"><i></i></span></h2><details class="cadence" data-k="logo"></details></section>
+ <section><h2>Direct<span class="inter"><input type="checkbox" id="dOn" aria-label="Afficher le badge direct"><i></i></span></h2><label>Texte du badge<input id="dTexte"></label><details class="cadence" data-k="direct"></details></section>
+ <section><h2>Programme<span class="inter"><input type="checkbox" id="pOn" aria-label="Afficher le programme"><i></i></span></h2>
+  <label>Type<input id="pType" list="types"></label><datalist id="types"><option>Culte<option>Séminaire<option>Campagne d’évangélisation<option>Veillée de prière<option>Étude biblique<option>Convention<option>Concert de louange<option>Baptême</datalist>
+  <label>Thème ou titre<input id="pTitre"></label><label>Date ou précision (facultatif)<input id="pDate" placeholder="Jour 2, dimanche matin"></label><label>Avec (orateur, facultatif)<input id="pAvec" autocomplete="off"></label><details class="cadence" data-k="programme"></details></section>
+ <section><h2>Bandeau défilant<span class="inter"><input type="checkbox" id="tOn" aria-label="Afficher le bandeau"><i></i></span></h2>
+  <label>Informations (une par ligne)<textarea id="tItems" rows="6"></textarea></label>
+  <label>Vitesse<input type="range" id="tVit" min="40" max="260" step="10"></label><div class="ligne"><span>Afficher l’heure</span><span class="inter"><input type="checkbox" id="tHeure" aria-label="Afficher l’heure"><i></i></span></div><details class="cadence" data-k="ticker"></details></section>
+</div>
+
+<div class="panneau" data-o="infos" data-nom="Infos">
+ <section><h2>Affichage</h2>
+  <div class="duo"><label>Pages<select id="foPage"><option value="">Toutes, en boucle</option><option value="cultes">Cultes</option><option value="cellules">Cellules</option><option value="departements">Départements</option><option value="nettoyage">Nettoyage</option></select></label>
+  <label>Secondes par page<input type="number" id="foDuree" min="6" max="60"></label></div>
+  <p class="note">Le bouton Infos, en haut, met ces pages à l’antenne. Une liste vide masque sa page. Le rendez-vous du jour est signalé tout seul.</p></section>
+ <section><h2>Nettoyage<span class="inter"><input type="checkbox" id="foNet" aria-label="Afficher la page Nettoyage"><i></i></span></h2>
+  <label>Équipe de cette semaine<select id="foFam"><option value="">À choisir</option></select></label><p class="note" id="foMsg" role="status"></p><label>Liste des équipes ou des familles (une par ligne)<textarea id="foEquipes" rows="4"></textarea></label></section>
+ <section><h2>Cultes</h2><label>Jour | Culte | Horaire (facultatif) | Précision (facultatif)<textarea id="foCultes" rows="5"></textarea></label></section>
+ <section><h2>Cellules</h2><label>Jour | Quartier | Chez qui | Horaire<textarea id="foCellules" rows="7"></textarea></label></section>
+ <section><h2>Départements</h2><label>Un par ligne<textarea id="foDeps" rows="8"></textarea></label></section>
+</div>
+
+<div class="panneau" data-o="annee" data-nom="Fin d’année">
+ <section><h2>Habillage de fin d’année</h2><p class="note">Un clic passe toutes les scènes en bleu nuit et or, ajoute la guirlande et remplit les textes. Un second clic remet vos couleurs et vos textes d’avant.</p>
+  <button class="antenne" id="nGo"></button>
+  <p class="note">Les textes se modifient ensuite dans Habillage (thème, orateur, bandeau) et Écrans (intro, fin).</p></section>
+ <section><h2>Décompte de minuit</h2>
+  <label>Avant minuit<select id="nMode"><option value="plein">Écran plein</option><option value="camera">Bande sur la caméra</option></select></label>
+  <p class="note">La dernière minute s’affiche en très grand. À minuit, les vœux et le feu d’artifice se lancent seuls, puis la caméra réapparaît.</p>
+  <button id="nEssai"></button><p class="note">La répétition passe aussi dans OBS (Aperçu et Programme), avec la musique. Le vrai décompte reprend seul 30 secondes après.</p>
+  <button class="antenne" id="nLance"></button><p class="note">À utiliser si le pasteur annonce la nouvelle année avant ou après l’horloge de l’ordinateur.</p></section>
+ <section><h2>Départ automatique et musique</h2>
+  <label>Secondes avant minuit<input type="number" id="mAvant" min="5" max="120"></label>
+  <div class="ligne"><span>Passer seul sur l’écran Nouvel An</span><span class="inter"><input type="checkbox" id="mAuto" aria-label="Passer seul sur l’écran Nouvel An"><i></i></span></div>
+  <div class="ligne"><span>Lancer la musique</span><span class="inter"><input type="checkbox" id="mOn" aria-label="Lancer la musique"><i></i></span></div>
+  <label>Volume<input type="range" id="mVol" min="0" max="100" step="5"></label>
+  <label>Fichier, dans le dossier Regie-Culte/musique<input id="mFichier" autocomplete="off" spellcheck="false"></label>
+  <div class="duo"><label>Moment fort du morceau (s)<input type="number" id="mFort" min="0" max="3600"></label><label>Durée après minuit (s)<input type="number" id="mApres" min="0" max="300"></label></div>
+  <p class="note" id="mInfo"></p><button id="mEcoute"></button><p class="note" id="mMsg" role="status"></p>
+  <p class="note">Le moment fort tombe pile à minuit. Le passage automatique demande l’habillage de fin d’année actif et une scène de Régie Culte à l’antenne.</p></section>
+ <section><h2>Textes</h2><label>Titre du décompte<input id="nTitre"></label><label>Vœux (l’année s’ajoute toute seule)<input id="nVoeux"></label>
+  <div class="duo haut"><label>Verset des vœux<textarea id="nVerset" rows="2"></textarea></label><label>Référence<input id="nRef"></label></div>
+  <label>Versets pendant l’attente : texte | référence<textarea id="nParoles" rows="6"></textarea></label></section>
+</div>
+
+<div class="panneau" data-o="ecrans" data-nom="Écrans">
+ <section><h2>Intro</h2>
+  <div class="ligne"><span>Compte à rebours avant le générique</span><span class="inter"><input type="checkbox" id="iCompte" aria-label="Compte à rebours"><i></i></span></div>
+  <div id="iReglages"><div class="duo"><label>Le décompte<select id="iMode"><option value="duree">dure un temps fixe</option><option value="heure">vise une heure</option></select></label>
+   <label id="iMinL">Minutes<input type="number" id="iMin" min="1" max="120"></label><label id="iHeureL">Heure de début<input type="time" id="iHeure"></label></div>
+   <label>Phrase au-dessus du décompte<input id="iAccroche"></label></div>
+  <div class="ligne"><span>Passer à la caméra après le générique</span><span class="inter"><input type="checkbox" id="iAuto" aria-label="Passer à la caméra après le générique"><i></i></span></div>
+  <button class="antenne" id="iGo">Lancer le générique maintenant</button><button id="iVoir">Voir le générique dans l’aperçu</button>
+  <p class="note">Le titre du générique vient de « Programme », dans l’onglet Habillage.</p></section>
+ <section><h2>Pause</h2><label>Titre<input id="paTitre"></label><label>Texte<input id="paTexte"></label></section>
+ <section><h2>Fin</h2><label>Titre<input id="fTitre"></label><label>Texte<input id="fTexte"></label><label>Prochain culte (vide : masqué)<input id="fProchain" placeholder="Dimanche à 9 h" autocomplete="off"></label><label>Contacts (un par ligne)<textarea id="fLignes" rows="3"></textarea></label></section>
+ <section><h2>QR codes WhatsApp<span class="inter"><input type="checkbox" id="qOn" aria-label="Afficher les QR codes WhatsApp"><i></i></span></h2><p class="note">Ils s’affichent sur l’écran Fin. Videz un titre pour masquer son code.</p>
+  <label>Numéro WhatsApp, avec l’indicatif<input id="qNum" autocomplete="off"></label>
+  <label>Titre du premier code<input id="qT1"></label><label>Message déjà écrit pour la personne<input id="qM1"></label><a class="lien" id="qL1" target="_blank" rel="noreferrer">Essayer le premier lien</a>
+  <label>Titre du second code<input id="qT2"></label><label>Message déjà écrit pour la personne<input id="qM2"></label><a class="lien" id="qL2" target="_blank" rel="noreferrer">Essayer le second lien</a>
+  <p class="note" id="qMsg" role="status"></p></section>
+</div>
+
+<div class="panneau" data-o="reglages" data-nom="Réglages">
+ <section><h2>Polices</h2><div class="grille" id="polices"></div><p class="note">Le logo et le compte à rebours gardent les polices de la charte. Une police plus large est réduite pour ne pas déborder.</p><button id="fCharte">Revenir aux polices de la charte</button></section>
+ <section><h2>Scènes OBS</h2><p class="note">Indiquez quelle scène d’OBS correspond à chaque bouton.</p><div id="rScenes" class="grille"></div>
+  <label id="rTransL">Transition<select id="rTrans"></select></label></section>
+ <section><h2>Sauvegarde</h2><p class="note">Emporte les versets préparés, les chants, les textes (Infos, QR codes, écrans) et les réglages. Le mot de passe d’OBS et les clés de diffusion restent sur cet ordinateur.</p>
+  <div class="duo"><button id="svExport">Enregistrer les réglages dans un fichier</button><button id="svImport">Restaurer depuis un fichier</button></div>
+  <input type="file" id="svFichier" accept=".json,application/json" hidden><p class="note" id="svMsg" role="status"></p>
+  <details class="cadence"><summary>Copier ou coller les réglages</summary>
+   <div class="grille"><label>Réglages à copier<textarea id="svTexte" rows="3" readonly></textarea></label><button id="svCopier">Copier ce texte</button>
+   <label>Ou collez ici le contenu d’un fichier<textarea id="svColle" rows="3" spellcheck="false"></textarea></label><button id="svAppliquer">Restaurer ce texte</button></div></details></section>
+ <section><h2>Mises à jour</h2><p id="majVersion"></p><p class="note" id="majEtat" role="status"></p><p class="note">Avec l’abonnement : fermez OBS, ouvrez le dossier Regie-Culte et lancez « Mettre a jour ». Sans abonnement, cette version continue de marcher.</p></section>
+ <section><h2>Remise à zéro</h2><p class="note">Efface textes, orateurs, chants et versets préparés.</p><button id="raz">Revenir aux réglages d’origine</button></section>
+</div>
+</div>
+
+</main>
+<script src="assets/embleme.js"></script><script src="assets/etat.js"></script><script src="assets/style-verset.js"></script><script src="assets/bible.js"></script><script src="assets/regie.js"></script><script src="assets/regie-styles.js"></script><script src="assets/photo.js"></script><script src="assets/chants.js"></script><script src="assets/direct.js"></script><script src="assets/version.js"></script><script src="assets/eglise.js"></script>
+</body></html>
