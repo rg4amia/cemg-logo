@@ -30,5 +30,7 @@ Le paiement n'est pas automatique, et rien n'empêche techniquement une église 
 2. Lancez `python3 fabriquer.py`.
 3. Envoyez en ligne le contenu de `serveur/versions/`. N'écrasez jamais `serveur/donnees/` : ce dossier contient vos abonnés.
 
+Pour actualiser les chants YouTube : `python3 ../obs/installation/catalogue-youtube.py` (il faut `yt-dlp` et Internet), puis `python3 fabriquer.py`.
+
 ## Refaire la vidéo et la fiche
 `bash vente/refaire.sh` reprend les prix et le contact de `vente.json`. Il faut ffmpeg, Node, Python avec numpy, et `npm install playwright-core` dans `vente/film`. Changez aussi `message-whatsapp.txt` à la main.

@@ -25,17 +25,23 @@ const choisir=x=>{ poser(x); if(!s.louange.on) s.louange={on:false,...champs(),p
 /* Recherche : les chants enregistres d'abord, puis les cantiques fournis (cantiques.js). Sans accents ni ponctuation */
 const plat=t=>(t||'').replace(/œ/gi,'oe').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 const fournis=(window.CANTIQUES||[]).map(([titre,auteur,texte])=>({titre,auteur,texte}));
+/* Catalogue YouTube (chants-youtube.js) : titre et artiste seulement, les paroles restent a coller */
+const cleC=(t,a)=>plat(t)+'|'+plat(a);
+const youtube=(window.CHANTS_YOUTUBE||[]).map(([video,titre,auteur])=>({video,titre,auteur,texte:'',t:plat(titre),tout:plat(titre+' '+auteur)}));
+const videos=new Map(youtube.map(x=>[cleC(x.titre,x.auteur),x.video]));
 const champC=$('cCherche'), listeC=$('cSugg');
 let prop=[], vise=-1;
 const fermerChants=()=>{ prop=[]; vise=-1; listeC.hidden=true; champC.setAttribute('aria-expanded','false'); champC.removeAttribute('aria-activedescendant'); };
 const viser=n=>{ vise=n; [...listeC.children].forEach((e,i)=>{ e.setAttribute('aria-selected',i===n); if(i===n) e.scrollIntoView({block:'nearest'}); }); n>=0?champC.setAttribute('aria-activedescendant','chant'+n):champC.removeAttribute('aria-activedescendant'); };
-const prendreChant=x=>{ champC.value=''; fermerChants(); choisir(x); };
+const prendreChant=x=>{ champC.value=''; fermerChants(); choisir(x); if(x.video) $('cTexte').focus(); };
 function proposer(){
   const q=plat(champC.value), mots=q.split(' ').filter(Boolean), miens=new Set(s.chants.map(x=>plat(x.titre)));
   prop=[...s.chants.map(x=>({x,mien:true})),...fournis.filter(x=>!miens.has(plat(x.titre))).map(x=>({x}))]
     .filter(o=>{ const t=plat(`${o.x.titre} ${o.x.auteur} ${o.x.texte}`); return mots.every(m=>t.includes(m)); });
   if(q) prop.sort((a,b)=>plat(b.x.titre).includes(q)-plat(a.x.titre).includes(q));
-  listeC.replaceChildren(...prop.map((o,i)=>{ const e=cree('div'); e.id='chant'+i; e.setAttribute('role','option'); e.append(cree('b','',o.x.titre||'Sans titre'),[o.mien?'Enregistré':'',o.x.auteur].filter(Boolean).join(' · ')); e.onmousedown=v=>v.preventDefault(); e.onclick=()=>prendreChant(o.x); return e; }));
+ if(q.length>1){ const deja=new Set(s.chants.map(x=>cleC(x.titre,x.auteur)));
+  prop.push(...youtube.filter(x=>mots.every(m=>x.tout.includes(m))&&!deja.has(cleC(x.titre,x.auteur))).sort((a,b)=>b.t.includes(q)-a.t.includes(q)).slice(0,60).map(x=>({x}))); }
+  listeC.replaceChildren(...prop.map((o,i)=>{ const e=cree('div'); e.id='chant'+i; e.setAttribute('role','option'); e.append(cree('b','',o.x.titre||'Sans titre'),[o.mien?'Enregistré':'',o.x.auteur,o.x.video?'YouTube':''].filter(Boolean).join(' · ')); e.onmousedown=v=>v.preventDefault(); e.onclick=()=>prendreChant(o.x); return e; }));
   if(!prop.length) listeC.append(cree('div','','Aucun chant trouvé. Collez les paroles plus bas.'));
   listeC.hidden=false; listeC.scrollTop=0; champC.setAttribute('aria-expanded','true'); viser(q&&prop.length?0:-1);
 }
@@ -49,6 +55,7 @@ champC.onkeydown=e=>{
 
 window.remplirChants=()=>{ poser(s.louange); vu=''; };
 window.majChants=()=>{
+ const video=videos.get(cleC($('cTitre').value,$('cAuteur').value)); $('cVideo').hidden=!video; if(video) $('cVideo').href='https://www.youtube.com/watch?v='+video;
   const c=champs(), d=S.diapos(c.texte), ici=meme(c), p=ici?s.louange.page:-1, on=s.louange.on;
   $('cGo').textContent=on?'Retirer les paroles':'Afficher les paroles'; $('cGo').classList.toggle('on',on); $('cGo').disabled=!on&&!d.length;
   $('cPrec').disabled=p<1; $('cSuiv').disabled=p+1>=d.length; $('cVide').hidden=!!d.length; $('cAucun').hidden=!!s.chants.length;
