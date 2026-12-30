@@ -11,7 +11,7 @@ export default function SiteLayout({ children }: { children: ReactNode }) {
     const bande = `Commandes au ${regie.numero}  •  Licence 5 000 F CFA  •  Mises à jour 1 000 F CFA par mois  •  Mac et Windows  •  `;
 
     return (
-        <div className="min-h-screen overflow-x-clip bg-white text-carbon [color-scheme:light]">
+        <div className="clair min-h-screen overflow-x-clip bg-white text-carbon [color-scheme:light]">
             <div className="overflow-hidden bg-carbon whitespace-nowrap text-white">
                 <p className="sr-only">{bande}</p>
                 <div
