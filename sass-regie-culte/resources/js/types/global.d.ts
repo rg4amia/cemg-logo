@@ -12,6 +12,11 @@ declare module '@inertiajs/core' {
             name: string;
             auth: Auth;
             sidebarOpen: boolean;
+            regie: {
+                numero: string;
+                moyensTransfert: string;
+                livraisonAuto: boolean;
+            };
             [key: string]: unknown;
         };
     }

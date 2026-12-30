@@ -1,36 +1,45 @@
-import { Head } from '@inertiajs/react';
-import { PlaceholderPattern } from '@/components/ui/placeholder-pattern';
-import { dashboard } from '@/routes';
+import { Head, Link } from '@inertiajs/react';
+import { bouton, Carte, fcfa, Statut, Titre } from '@/components/site/kit';
+import { create, show } from '@/routes/commandes';
+import type { Commande } from '@/types';
 
-export default function Dashboard() {
+export default function Dashboard({ commandes }: { commandes: Commande[] }) {
     return (
-        <>
-            <Head title="Dashboard" />
-            <div className="flex h-full flex-1 flex-col gap-4 overflow-x-auto rounded-xl p-4">
-                <div className="grid auto-rows-min gap-4 md:grid-cols-3">
-                    <div className="relative aspect-video overflow-hidden rounded-xl border border-sidebar-border/70 dark:border-sidebar-border">
-                        <PlaceholderPattern className="absolute inset-0 size-full stroke-neutral-900/20 dark:stroke-neutral-100/20" />
-                    </div>
-                    <div className="relative aspect-video overflow-hidden rounded-xl border border-sidebar-border/70 dark:border-sidebar-border">
-                        <PlaceholderPattern className="absolute inset-0 size-full stroke-neutral-900/20 dark:stroke-neutral-100/20" />
-                    </div>
-                    <div className="relative aspect-video overflow-hidden rounded-xl border border-sidebar-border/70 dark:border-sidebar-border">
-                        <PlaceholderPattern className="absolute inset-0 size-full stroke-neutral-900/20 dark:stroke-neutral-100/20" />
-                    </div>
-                </div>
-                <div className="relative min-h-[100vh] flex-1 overflow-hidden rounded-xl border border-sidebar-border/70 md:min-h-min dark:border-sidebar-border">
-                    <PlaceholderPattern className="absolute inset-0 size-full stroke-neutral-900/20 dark:stroke-neutral-100/20" />
-                </div>
+        <section className="min-h-[70vh] bg-sky-wash px-4 py-12">
+            <Head title="Mes commandes" />
+            <div className="mx-auto max-w-3xl space-y-4">
+                <Titre className="text-6xl">Mes commandes</Titre>
+                {commandes.length === 0 && (
+                    <Carte>
+                        <p className="mb-4 font-medium">
+                            Aucune commande avec votre adresse e-mail.
+                        </p>
+                        <Link href={create()} className={bouton(true)}>
+                            Commander
+                        </Link>
+                    </Carte>
+                )}
+                {commandes.map((commande) => (
+                    <Carte
+                        key={commande.id}
+                        className="flex flex-wrap items-center justify-between gap-3"
+                    >
+                        <div>
+                            <strong>{commande.offre}</strong>
+                            <p className="text-sm">
+                                {commande.reference} · {commande.date} ·{' '}
+                                {fcfa(commande.montant)}
+                            </p>
+                        </div>
+                        <div className="flex items-center gap-2">
+                            <Statut commande={commande} />
+                            <Link href={show(commande.id)} className={bouton()}>
+                                Ouvrir
+                            </Link>
+                        </div>
+                    </Carte>
+                ))}
             </div>
-        </>
+        </section>
     );
 }
-
-Dashboard.layout = {
-    breadcrumbs: [
-        {
-            title: 'Dashboard',
-            href: dashboard(),
-        },
-    ],
-};

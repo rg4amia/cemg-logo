@@ -12,9 +12,9 @@ export default defineConfig({
             input: ['resources/css/app.css', 'resources/js/app.tsx'],
             refresh: true,
             fonts: [
-                bunny('Instrument Sans', {
-                    weights: [400, 500, 600],
-                }),
+                // Substituts libres d'Aeonik Pro et de Lateral (voir prompt-design.md).
+                bunny('Inter', { weights: [400, 500, 700] }),
+                bunny('Antonio', { weights: [700] }),
             ],
         }),
         inertia(),

@@ -40,6 +40,12 @@ class HandleInertiaRequests extends Middleware
             'name' => config('app.name'),
             'auth' => [
                 'user' => $request->user(),
+                'admin' => $request->user()?->can('gerer commandes') ?? false,
+            ],
+            'regie' => [
+                'numero' => config('regie.numero'),
+                'moyensTransfert' => config('regie.moyens_transfert'),
+                'livraisonAuto' => config('regie.livraison_auto'),
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
