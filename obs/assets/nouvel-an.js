@@ -6,12 +6,12 @@ const DOUX='cubic-bezier(.2,.8,.2,1)', LISSE='cubic-bezier(.65,0,.35,1)', REBOND
 document.body.innerHTML=`${L.apercu?'<div id="demo" style="display:block;background:radial-gradient(circle at 50% 30%,#8d7a6a,#4a3f3a 50%,#191516)"></div>':''}
 <div id="nuit"><div id="aube"></div><div id="rayons"></div></div><canvas id="feux" width="1280" height="720"></canvas>
 <div id="logo"><div class="forme"><img src="assets/cemg-embleme-blanc.svg" alt=""><div><b>MOISSON GLORIEUSE</b><span class="monte">CENTRE D’ÉVANGÉLISATION</span></div></div></div>
-<section id="attente"><h1></h1><div id="compte2"></div><blockquote><p></p><cite></cite></blockquote></section>
-<section id="bande"><strong></strong><div id="compte3"></div></section>
+<section id="attente"><h1></h1><div id="compte2"><div class="jours"><b></b><span></span></div><div class="temps"></div></div><blockquote><p></p><cite></cite></blockquote></section>
+<section id="bande"><strong></strong><div id="compte3"><div class="jours"><b></b><span></span></div><div class="temps"></div></div></section>
 <section id="minute"><svg viewBox="-500 -500 1000 1000">${[...Array(60)].map((_,i)=>`<path d="M0 -468V-${i%5?438:420}" transform="rotate(${i*6})"/>`).join('')}</svg><b></b></section>
 <section id="voeux"><h2></h2><div id="an"></div><p></p><cite></cite></section>
 <section id="apres"><strong></strong><p></p></section><div id="eclair"></div>`;
-let etat=S.lire(), actif=false, phase='', debut=0, vu='', tour=0, prochaine=0;
+let etat=S.lire(), actif=false, phase='', debut=0, vu='', tour=0, prochaine=0, tourne=false, minuteurMusique=null, rayon=null, pret=false;
 const A=(e,i,retard,duree,courbe=DOUX,plus={})=>e&&e.animate(i,{delay:retard,duration:duree,easing:courbe,fill:'both',...plus});
 const fr=t=>(t||'').replace(/ ([;:!?»])/g,'\u00a0$1'), z=n=>String(n).padStart(2,'0');
 /* Repetition : un faux minuit partage par toutes les pages, oublie 30 s apres. Le vrai minuit passe toujours avant */
@@ -34,11 +34,18 @@ function musique(){
   const retard=pos-son.currentTime; son.playbackRate=Math.abs(retard)>.04?1+Math.sign(retard)*(Math.abs(retard)>.15?.06:.03):1;   /* rattrape le temps de demarrage sans saut audible */
   son.volume=m.volume*Math.min(1,(Date.now()-depuis)/600)*Math.max(0,Math.min(1,(m.apres-t)/3));
 }
-setInterval(musique,100);
 const attendue=()=>{ const r=reste(); return r>60?'attente':r>0?'minute':phase==='voeux'&&performance.now()-debut>PLEIN||phase==='apres'?'apres':'voeux'; };
 
 function chiffres(boite,t){ if(boite.children.length!==t.length) boite.replaceChildren(...[...t].map(c=>{ const s=document.createElement('span'), i=document.createElement('i'); if(c===':') s.className='deux'; i.textContent=c; s.append(i); return s; }));
   else [...t].forEach((c,k)=>{ const i=boite.children[k].firstChild; if(i.textContent!==c){ i.textContent=c; S.chiffre(i); } }); }
+/* Compte affiche : jours au-dela de 24 heures, puis heures, minutes et secondes */
+function compte(el,r){
+  const j=Math.floor(r/86400), h=Math.floor(r/3600)%24, m=Math.floor(r/60)%60, s=r%60, jb=el.querySelector('.jours');
+  jb.style.display=j?'':'none';
+  if(j){ const n=jb.firstChild, l=jb.lastChild; if(n.textContent!==String(j)){ n.textContent=j; S.chiffre(n); } l.textContent=j>1?'jours':'jour'; }
+  el.classList.toggle('long',j>99);
+  chiffres(el.querySelector('.temps'),z(h)+':'+z(m)+':'+z(s));
+}
 function textes(){
   const f=etat.fete, {an}=S.nouvelAn(); racine.dataset.mode=f.mode;
   $('#attente h1').textContent=fr(f.titre); $('#bande strong').textContent=an+' dans';
@@ -80,22 +87,25 @@ function dessiner(t,dt){
   ctx.globalAlpha=1;
 }
 function boucle(t){
+  if(!actif){ tourne=false; return; }   /* hors antenne : la boucle s'arrete */
   const dt=Math.min(.05,(t-dernier)/1000||0); dernier=t;
   const p=attendue(); if(p!==phase) entrer(p);
-  if(phase==='attente'||phase==='minute'){ const r=reste(), h=Math.floor(r/3600), cle=phase+r;
+  if(phase==='attente'||phase==='minute'){ const r=reste(), cle=phase+r;
     if(cle!==vu){ vu=cle;
-      if(phase==='attente'){ const c=z(h)+':'+z(Math.floor(r/60)%60)+':'+z(r%60); $('#compte2').classList.toggle('long',h>99); chiffres($('#compte2'),c); chiffres($('#compte3'),c); if(t-debut>9000*tourVu()) parole(); }
+      if(phase==='attente'){ compte($('#compte2'),r); compte($('#compte3'),r); if(t-debut>9000*tourVu()) parole(); }
       else { const b=$('#minute b'); b.textContent=r; $$('#minute path').forEach((e,i)=>e.classList.toggle('vif',i<r)); racine.classList.toggle('dix',r<=10);
         r<=10?S.elan(b,950,(st,k,p)=>{ const e=Math.min(1,p/.3), v=1-(1-e)**3; st.transform=`scale(${p<.3?1.5-.5*v:1-.06*(p-.3)/.7})`; st.opacity=.25+.75*v; }):S.elan(b,350,(st,k)=>{ st.transform=`scale(${1.06-.06*k})`; }); } } }
   dessiner(t,dt); requestAnimationFrame(boucle);
 }
 let paroles0=0; const tourVu=()=>tour-paroles0;
-function jouer(){ actif=true; phase=''; fusees=[]; eclats=[]; paroles0=tour; }
-function repos(){ actif=false; fusees=[]; eclats=[]; }
+function animer(){ if(!actif||tourne) return; tourne=true; requestAnimationFrame(boucle); }
+function jouer(){ if(actif||!pret) return; actif=true; phase=''; fusees=[]; eclats=[]; paroles0=tour;
+  rayon.play(); if(!minuteurMusique) minuteurMusique=setInterval(musique,100); animer(); }
+function repos(){ actif=false; fusees=[]; eclats=[]; clearInterval(minuteurMusique); minuteurMusique=null; rayon.pause(); if(son&&!son.paused) son.pause(); }
 function recevoir(s){ const a=etat; etat=s; S.peindre(s); if(JSON.stringify(a.fete)!==JSON.stringify(s.fete)){ textes(); if(a.fete.annonce!==s.fete.annonce||a.fete.essai!==s.fete.essai){ phase=''; paroles0=tour; } } }
-A($('#rayons'),[{transform:'rotate(0deg)'},{transform:'rotate(360deg)'}],0,200000,'linear',{iterations:Infinity});
+rayon=A($('#rayons'),[{transform:'rotate(0deg)'},{transform:'rotate(360deg)'}],0,200000,'linear',{iterations:Infinity}); rayon.pause();
 S.peindre(etat); textes();
-Promise.all(['700 50px Titre','600 30px Texte','400 30px Texte','400 30px Verset','400 50px "Pancarte CEMG"'].map(f=>document.fonts.load(f).catch(()=>{}))).then(async()=>{ S.peindre(etat); if(L.actif) jouer(); requestAnimationFrame(boucle); await L.pret; if(L.actif&&!actif) jouer(); });
+Promise.all(['700 50px Titre','600 30px Texte','400 30px Texte','400 30px Verset','400 50px "Pancarte CEMG"'].map(f=>document.fonts.load(f).catch(()=>{}))).then(async()=>{ S.peindre(etat); pret=true; if(L.actif) jouer(); await L.pret; if(L.actif&&!actif) jouer(); });
 L.suivre(v=>v?jouer():repos());
 if(S.canal) S.canal.addEventListener('message',e=>{ if(e.data.t==='etat') recevoir(e.data.s); });
 window.addEventListener('storage',e=>{ if(e.key===S.CLE) recevoir(S.lire()); });

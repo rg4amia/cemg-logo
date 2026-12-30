@@ -7,8 +7,9 @@ const JOURS=['lundi','mardi','mercredi','jeudi','vendredi','samedi','dimanche'];
 const feuille=c=>`<svg viewBox="0 0 3600 1080" preserveAspectRatio="none"><path fill="var(--${c})" d="M0 0H3330C3560 330 3620 700 3480 1080H0C190 720 200 340 0 0Z"/></svg>`;
 document.body.innerHTML=`<div id="ecran" class="panneau"><div id="aube"></div><div id="rayons"></div><canvas id="grains" width="960" height="540"></canvas>
   <div id="page"></div><svg class="logo" viewBox="270 144.8 256.8 176.4">${LOGO_EMBLEME}</svg><div id="pied"></div></div><div id="feuilles">${feuille('clair')}${feuille('ton')}${feuille('fond')}</div>`;
-let etat=S.lire(), page='', minuteries=[], enCours=false;
-const A=(el,images,retard,duree,courbe=DOUX,plus={})=>el&&el.animate(images,{delay:retard,duration:duree,easing:courbe,fill:'both',...plus});
+let etat=S.lire(), page='', minuteries=[], enCours=false, tourne=false;
+const infinies=[];   /* animations sans fin : mises en pause hors antenne */
+const A=(el,images,retard,duree,courbe=DOUX,plus={})=>{ if(!el) return; const a=el.animate(images,{delay:retard,duration:duree,easing:courbe,fill:'both',...plus}); if(plus.iterations===Infinity) infinies.push(a); return a; };
 const plus=(f,ms)=>minuteries.push(setTimeout(f,ms));
 const el=(n,c,t)=>{ const e=document.createElement(n); if(c) e.className=c; if(t!==undefined) e.textContent=t.replace(/ ([;:!?»])/g,'\u00a0$1').replace(/(\d) h\b/g,'$1\u00a0h').replace(/h (\d)/g,'h\u00a0$1'); return e; };
 const lignes=k=>etat.info[k].map(x=>x.split('|').map(y=>y.trim())).filter(x=>x.some(Boolean));
@@ -88,6 +89,7 @@ function montrer(k,t0){
   const pied=$('#pied'); pied.style.display=l.length>1?'':'none';
   pied.replaceChildren(...l.map(n=>{ const e=el('div',n===k?'vif':''), b=el('i'), r=el('u'); b.append(r); e.append(b,el('span','',NOMS[n])); if(n===k&&enCours) A(r,[{transform:'scaleX(0)'},{transform:'none'}],0,duree(),'linear'); else r.style.transform=l.indexOf(n)<l.indexOf(k)?'none':'scaleX(0)'; return e; }));
   if(enCours&&l.length>1) plus(()=>tourner(l[(l.indexOf(k)+1)%l.length]),duree());
+  if(!enCours) infinies.forEach(a=>a.pause());
 }
 /* Trois grandes feuilles balaient l'ecran ; la page change quand elles le couvrent */
 function tourner(k){
@@ -95,7 +97,11 @@ function tourner(k){
   $$('#feuilles svg').forEach((e,i)=>A(e,[{transform:'translateX(-3700px)'},{transform:'translateX(2000px)'}],i*110,1500,'cubic-bezier(.55,.1,.45,.9)'));
   plus(()=>{ montrer(k,150); plus(()=>{ $('#feuilles').style.display='none'; },900); },930);
 }
-function jouer(){ enCours=true; $('#feuilles').style.display='none'; montrer(voulues()[0]||'',200); }
+/* La boucle d'images et les animations sans fin ne tournent que si la scene est a l'antenne */
+function animer(){ if(!enCours||tourne) return; tourne=true;
+  infinies.forEach(a=>{ try{ if(a.playState==='paused'&&a.effect.target.isConnected) a.play(); }catch(e){} });
+  requestAnimationFrame(boucle); }
+function jouer(){ enCours=true; $('#feuilles').style.display='none'; animer(); montrer(voulues()[0]||'',200); }
 function repos(){ enCours=false; $('#feuilles').style.display='none'; montrer(voulues()[0]||'',0); }
 function recevoir(s){
   const a=etat; etat=s; S.peindre(s); if(JSON.stringify([a.info,a.polices])===JSON.stringify([s.info,s.polices])) return;
@@ -107,14 +113,15 @@ function recevoir(s){
 const G=[...Array(70)].map((_,i)=>{ const h=n=>{ const x=Math.sin(i*127.1+n*311.7)*43758.5; return x-Math.floor(x); }; return {x:h(1)*960,y:h(2)*600,v:10+h(3)*26,r:.7+h(4)*2.1,f:h(5)*6.3}; });
 const ctx=$('#grains').getContext('2d');
 function boucle(t){
+  if(!enCours){ tourne=false; return; }   /* hors antenne : la boucle s'arrete */
   ctx.clearRect(0,0,960,540); ctx.fillStyle=S.couleurs(etat)[2];
   G.forEach(g=>{ const y=((g.y-g.v*t/1000)%600+600)%600-30; ctx.globalAlpha=(.15+.35*Math.abs(Math.sin(t/1300+g.f)))*Math.max(0,Math.min(1,(540-y)/90)); ctx.beginPath(); ctx.ellipse(g.x+Math.sin(t/1900+g.f)*14,y,g.r,g.r*1.7,g.f,0,7); ctx.fill(); });
   requestAnimationFrame(boucle);
 }
-A($('#rayons'),[{transform:'rotate(0deg)'},{transform:'rotate(360deg)'}],0,160000,'linear',{iterations:Infinity});
-A($('#aube'),[{opacity:.8},{opacity:.55},{opacity:.8}],0,9000,'ease-in-out',{iterations:Infinity});
+const rayons=A($('#rayons'),[{transform:'rotate(0deg)'},{transform:'rotate(360deg)'}],0,160000,'linear',{iterations:Infinity}); rayons.pause();
+const aube=A($('#aube'),[{opacity:.8},{opacity:.55},{opacity:.8}],0,9000,'ease-in-out',{iterations:Infinity}); aube.pause();
 S.peindre(etat);
-Promise.all(['700 50px Titre','600 30px Texte','400 30px Texte','400 50px "Pancarte CEMG"'].map(f=>document.fonts.load(f).catch(()=>{}))).then(async()=>{ S.peindre(etat); requestAnimationFrame(boucle);
+Promise.all(['700 50px Titre','600 30px Texte','400 30px Texte','400 50px "Pancarte CEMG"'].map(f=>document.fonts.load(f).catch(()=>{}))).then(async()=>{ S.peindre(etat);
   if(L.actif) return jouer(); repos(); await L.pret; if(L.actif&&!enCours) jouer(); });
 L.suivre(actif=>actif?jouer():repos());
 if(S.canal) S.canal.addEventListener('message',e=>{ if(e.data.t==='etat') recevoir(e.data.s); });

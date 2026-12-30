@@ -35,8 +35,12 @@ if(S.canal){
   });
   const ping=()=>{ dire({t:'ping'}); const r=relaisSur(); if(r) dire({t:'infos?',cible:r.id}); setTimeout(etatLien,500); }; ping(); setInterval(ping,3000);
 }
-Object.entries(ROLES).forEach(([r,n])=>{ const b=cree('button','',n); b.dataset.r=r; b.onclick=()=>aller(r); $('scenes').append(b);
+Object.entries(ROLES).forEach(([r,n],i)=>{ const b=cree('button','',n), k=cree('span','touche',String(i+1)); k.setAttribute('aria-hidden','true'); b.append(k); b.dataset.r=r;
+  b.title=`${n} : Alt+${i+1}`; b.setAttribute('aria-keyshortcuts','Alt+'+(i+1)); b.onclick=()=>aller(r); $('scenes').append(b);
   const a=cree('option','',n); a.value=r; $('aChoix').append(a); });
+/* Alt + 1 a 8 : changement de scene, sans quitter l'onglet ouvert */
+document.addEventListener('keydown',e=>{ if(!e.altKey||e.ctrlKey||e.metaKey||e.shiftKey) return; const m=/^Digit([1-8])$/.exec(e.code); if(!m) return;
+  const b=document.querySelectorAll('#scenes button')[+m[1]-1]; if(b){ e.preventDefault(); aller(b.dataset.r); } });
 $('aChoix').onchange=()=>montrer($('aChoix').value,true); $('aRejouer').onclick=()=>montrer(vue,true); $('aVers').onclick=()=>aller(vue);
 function majVers(){ const la=enAntenne(vue); $('aVers').disabled=la; $('aVers').textContent=la?`${ROLES[vue]} est à l’antenne`:`Passer ${ROLES[vue]} à l’antenne`; }
 function reglagesScenes(){
@@ -49,17 +53,18 @@ $('rTrans').onchange=()=>{ const r=relaisSur(); if(r) dire({t:'transition!',cibl
 
 /* ---------- Aperçu et onglets ---------- */
 const PAGES={intro:'scene-intro.html',camera:'scene-1-camera-habillage.html',louange:'scene-louange.html',verset:'scene-2-camera-habillage-verset.html',info:'scene-info.html',annee:'scene-nouvel-an.html',pause:'scene-pause.html',fin:'scene-fin.html'};
+const APERCU='cemg-regie-apercu';   /* apercu ouvert ou replie : choix garde d'une fois sur l'autre */
 let vue='camera', charge='';
 function taille(){ const f=$('aEcran').firstChild; if(f) f.style.transform=`scale(${$('aEcran').clientWidth/1920})`; }
 function montrer(r,force){ vue=r; $('aChoix').value=r; majVers(); if(!$('voir').open){ $('aEcran').innerHTML=''; charge=''; return; }
   if(charge===r&&!force) return; charge=r; const f=cree('iframe'); f.src=PAGES[r]+'?apercu'; f.title='Aperçu '+ROLES[r]; $('aEcran').replaceChildren(f); taille(); }
-$('voir').ontoggle=()=>montrer(vue); new ResizeObserver(taille).observe($('aEcran'));
+$('voir').ontoggle=()=>{ montrer(vue); try{ localStorage.setItem(APERCU,$('voir').open?'1':'0'); }catch(e){} }; new ResizeObserver(taille).observe($('aEcran'));
 const VUE_ONGLET={annee:'annee',infos:'info',louange:'louange',verset:'verset',orateur:'camera',habillage:'camera',ecrans:'intro'};
 /* Deux groupes : ce qui sert pendant le culte, puis ce qui se prepare avant */
 const GROUPES=[['Pendant le culte',['verset','louange','orateur','infos','direct']],['Préparation',['habillage','ecrans','annee','reglages']]], ONGLET='cemg-regie-onglet';
 GROUPES.forEach(([nom,l])=>{ const g=cree('div'); g.setAttribute('role','presentation'); g.title=nom; $('onglets').append(g); l.forEach(o=>{ const p=document.querySelector(`.panneau[data-o="${o}"]`), b=cree('button','',p.dataset.nom); b.setAttribute('role','tab'); b.dataset.o=p.dataset.o; p.setAttribute('role','tabpanel'); p.setAttribute('aria-label',p.dataset.nom); b.onclick=()=>onglet(o); g.append(b); }); });
 $('onglets').onkeydown=e=>{ const d={ArrowRight:1,ArrowLeft:-1}[e.key]; if(!d) return; e.preventDefault(); const l=[...document.querySelectorAll('#onglets button')], b=l[(l.indexOf(document.activeElement)+d+l.length)%l.length]; b.focus(); onglet(b.dataset.o); };
-function onglet(o){ document.querySelectorAll('.panneau').forEach(p=>p.classList.toggle('on',p.dataset.o===o)); document.querySelectorAll('#onglets button').forEach(b=>{ b.setAttribute('aria-selected',b.dataset.o===o); b.tabIndex=b.dataset.o===o?0:-1; }); try{ localStorage.setItem(ONGLET,o); }catch(e){} if(VUE_ONGLET[o]) montrer(VUE_ONGLET[o]); }
+function onglet(o){ document.querySelectorAll('.panneau').forEach(p=>p.classList.toggle('on',p.dataset.o===o)); document.querySelectorAll('#onglets button').forEach(b=>{ b.setAttribute('aria-selected',b.dataset.o===o); b.tabIndex=b.dataset.o===o?0:-1; }); try{ localStorage.setItem(ONGLET,o); }catch(e){} if(VUE_ONGLET[o]) montrer(VUE_ONGLET[o]); window.scrollTo(0,0); }
 
 /* ---------- Champs appliques en direct : [champ, groupe, cle] ---------- */
 const lies=[['dOn','direct','on'],['dTexte','direct','texte'],['pOn','programme','on'],['pType','programme','type'],['pTitre','programme','titre'],['pDate','programme','date'],['pAvec','programme','avec'],['tOn','ticker','on'],['tVit','ticker','vitesse'],['tHeure','ticker','heure'],
@@ -72,7 +77,7 @@ lies.forEach(([i,a,b])=>$(i).addEventListener('input',()=>{ const e=$(i), c=e.ty
 LIGNES.forEach(([i,a,b])=>$(i).addEventListener('input',()=>{ s[a][b]=$(i).value.split('\n'); plusTard(900); }));
 /* ---------- Programmation : style, delai et cadence de chaque element ---------- */
 const STYLES={volet:'Volet de couleur',fondu:'Fondu',glisse:'Glissement',zoom:'Zoom',coupe:'Sans animation'}, MODES={toujours:'Toujours affiché',boucle:'Apparaît et disparaît en boucle',une:'S’affiche une seule fois'};
-const cadences=[...document.querySelectorAll('.cadence')].map(d=>{
+const cadences=[...document.querySelectorAll('.cadence[data-k]')].map(d=>{
   const k=d.dataset.k, titre=cree('summary'), corps=cree('div','grille'), ch={}, rang={};
   const champ=(cle,nom,e)=>{ const l=cree('label','',nom); l.append(e); ch[cle]=e; rang[cle]=l; return l; };
   const choix=o=>{ const e=cree('select'); Object.entries(o).forEach(([v,n])=>{ const x=cree('option','',n); x.value=v; e.append(x); }); return e; };
@@ -249,6 +254,29 @@ const voisin=d=>tache(async()=>{ if(!trouve) return; const direct=s.verset.on&&!
   if(await prendre({i,c,a,b:Math.min(a+n-1,B[i][c-1].length)},k)&&direct) afficher(); });
 $('vAvant').onclick=()=>voisin(-1); $('vApres').onclick=()=>voisin(1);
 $('vAdd').onclick=async()=>{ if(!await accorder()) return; const v=champV(); if(!v.texte) return $('vRef').focus(); if(!s.versets.some(x=>x.ref===v.ref&&x.version===v.version)) { const l=trouve&&trouve.texte===v.texte, web=l&&!!Bi.VERSIONS[trouve.k].enLigne; s.versets.push({...v,...(l?{r:trouve.r,k:trouve.k}:{}),...(web?{texte:'',enLigne:true}:{})}); }   /* texte en ligne : on garde la reference, pas le texte */ listes(); env(); };
+/* Import de versets : liste du pasteur incluse, ou fichier .json (chaines « Jean 3:16 » ou objets {ref, texte, version}) */
+const vImportMsg=(t,err)=>{ const e=$('vImportMsg'); e.textContent=t; e.classList.toggle('err',!!err); };
+async function importerVersets(brut){
+  let ajoutes=0, ignores=0, doubles=0;
+  for(const x of brut){ let e=null;
+    if(typeof x==='string'){ const r=Bi.lireRef(x); if(r&&!r.err){ try{ const enLigne=Bi.VERSIONS[s.regie.version]&&Bi.VERSIONS[s.regie.version].enLigne, k=enLigne?'lsg':s.regie.version, p=await Bi.passage(r,k); if(!p.err&&!p.coller&&p.texte) e={ref:p.ref,texte:p.texte,version:p.version,position:'bas',r:p.r,k}; }catch(err){} } }
+    else if(x&&x.enLigne&&typeof x.ref==='string'&&x.r&&Bi.VERSIONS[x.k]&&Bi.VERSIONS[x.k].enLigne) e={ref:x.ref,texte:'',version:String(x.version||Bi.VERSIONS[x.k].affiche),position:x.position==='droite'?'droite':'bas',r:x.r,k:x.k,enLigne:true};
+    else if(x&&typeof x==='object'&&typeof x.ref==='string'&&x.ref.trim()&&typeof x.texte==='string'&&x.texte.trim()){ e={ref:x.ref.trim(),texte:x.texte.trim(),version:typeof x.version==='string'&&x.version.trim()?x.version.trim():s.verset.version,position:x.position==='droite'?'droite':'bas'}; if(x.r&&typeof x.r==='object'){ e.r=x.r; if(typeof x.k==='string') e.k=x.k; } }
+    if(!e){ ignores++; continue; }
+    if(s.versets.some(v=>v.ref===e.ref&&v.version===e.version)){ doubles++; continue; }
+    s.versets.push(e); ajoutes++; }
+  listes(); env();
+  vImportMsg(ajoutes?`${ajoutes} verset${ajoutes>1?'s':''} ajouté${ajoutes>1?'s':''} aux versets préparés.${ignores?` ${ignores} ligne${ignores>1?'s':''} non lue${ignores>1?'s':''}.`:''}`:'Aucun nouveau verset à ajouter.',!ajoutes&&ignores>0);
+  return {ajoutes,ignores,doubles};
+}
+$('vImport').onclick=()=>$('vFichier').click();
+$('vFichier').onchange=async()=>{ const f=$('vFichier').files[0]; $('vFichier').value=''; if(!f) return;
+  let d; try{ d=JSON.parse(await f.text()); }catch(e){ return vImportMsg('Ce fichier n’est pas lisible (JSON attendu).',1); }
+  const brut=Array.isArray(d)?d:d&&Array.isArray(d.versets)?d.versets:d&&d.etat&&Array.isArray(d.etat.versets)?d.etat.versets:null;
+  if(!brut) return vImportMsg('Ce fichier ne contient pas de versets.',1);
+  importerVersets(brut); };
+if(window.VERSETS_PASTEUR&&Array.isArray(VERSETS_PASTEUR.versets)) $('vPasteur').textContent=`Ajouter les versets du pasteur (${VERSETS_PASTEUR.versets.length})`; else $('vPasteur').hidden=true;
+$('vPasteur').onclick=()=>{ if(window.VERSETS_PASTEUR&&Array.isArray(VERSETS_PASTEUR.versets)) importerVersets(VERSETS_PASTEUR.versets); };
 const page=d=>{ const n=S.pages(s.verset.texte,s.verset.position).length; s.verset.page=Math.max(0,Math.min(n-1,(s.verset.page||0)+d)); env(); };
 $('vPrec').onclick=()=>page(-1); $('vSuiv').onclick=()=>page(1);
 ['oNom','oTitre','vRef','vTexte','vVersion','vPos'].forEach(i=>$(i).addEventListener('input',()=>maj()));
@@ -315,6 +343,41 @@ $('aGo').onclick=()=>{
 /* Liens des QR codes : a ouvrir une fois pour verifier le numero */
 function majQR(){ let ok=true; [1,2].forEach(i=>{ const l=S.lienWhatsApp(s.qr.numero,s.qr['message'+i]), a=$('qL'+i); a.hidden=!l; if(l) a.href=l; else ok=false; });
   $('qMsg').textContent=ok?'Essayez les deux liens une fois : ils doivent ouvrir la bonne conversation WhatsApp.':'Numéro incomplet : écrivez-le avec l’indicatif, par exemple +225 01 41 57 31 76.'; $('qMsg').classList.toggle('err',!ok); }
+/* ---------- Sauvegarde et restauration des reglages ---------- */
+const svMsg=(t,err)=>{ const e=$('svMsg'); e.textContent=t; e.classList.toggle('err',!!err); };
+/* Copie de l'etat sans ce qui est a l'antenne ni les lancements en cours */
+const etatPropre=()=>{ const c=S.copie(s); c.verset.on=false; c.louange.on=false; c.orateur.on=false; c.appel.on=false;
+  c.verset.page=0; c.louange.page=-1; c.intro.jeton=0; c.habillage.jeton=0; c.orateur.jeton=0; c.fete.essai=0; c.fete.lance=0; c.fete.annonce=0; return c; };
+const svCompte=d=>{ const v=Array.isArray(d&&d.versets)?d.versets.length:0, c=Array.isArray(d&&d.chants)?d.chants.length:0;
+  return `${v} verset${v>1?'s':''} préparé${v>1?'s':''}, ${c} chant${c>1?'s':''}`; };
+let svAttente=null, svMinuteur;
+$('svExport').onclick=()=>{ const d=new Date(), z=n=>String(n).padStart(2,'0');
+  const nom=`cemg-reglages-${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}.json`;
+  const texte=JSON.stringify({app:'cemg-regie',format:1,date:d.toISOString(),etat:etatPropre()},null,1);
+  const a=cree('a'); a.href=URL.createObjectURL(new Blob([texte],{type:'application/json'})); a.download=nom; document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+  $('svTexte').value=texte; svMsg(`Fichier ${nom} proposé (${svCompte(s)}). S’il ne s’enregistre pas, ouvrez « Copier ou coller les réglages ».`); };
+$('svCopier').onclick=()=>{ const t=$('svTexte'); if(!t.value) return svMsg('Cliquez d’abord sur « Enregistrer les réglages dans un fichier ».',1);
+  t.select(); let ok=false; try{ ok=document.execCommand('copy'); }catch(e){}
+  if(!ok&&navigator.clipboard) return navigator.clipboard.writeText(t.value).then(()=>svMsg('Texte copié. Collez-le dans un fichier .json.'),()=>svMsg('Sélectionnez le texte ci-dessus et copiez-le (Cmd+C).',1));
+  svMsg(ok?'Texte copié. Collez-le dans un fichier .json.':'Sélectionnez le texte ci-dessus et copiez-le (Cmd+C).',!ok); };
+function svAppliquer(d){
+  if(!d||typeof d!=='object'||d.app!=='cemg-regie'||!d.etat||typeof d.etat!=='object') return svMsg('Ce fichier n’est pas un enregistrement des réglages CEMG.',1);
+  const neuf=S.fusion(S.copie(S.DEFAUT),S.copie(d.etat));
+  ['versets','chants','orateurs'].forEach(k=>{ if(!Array.isArray(neuf[k])) neuf[k]=[]; });
+  if(!neuf.regie||!Bi.VERSIONS[neuf.regie.version]) neuf.regie={...S.DEFAUT.regie,...(neuf.regie||{}),version:'lsg'};
+  /* les declencheurs gardent leur valeur : les changer relancerait le generique ou l'entree de l'habillage a l'antenne */
+  neuf.intro.jeton=s.intro.jeton; neuf.habillage.jeton=s.habillage.jeton;
+  s=neuf; s.verset.on=false; s.louange.on=false; s.orateur.on=false; s.appel.on=false; s.fete.essai=0; s.fete.annonce=0;
+  $('svColle').value=''; $('svTexte').value=''; remplir(); env(); etatLien();
+  svMsg(`Réglages restaurés : ${svCompte(s)}.`); }
+$('svImport').onclick=()=>{ if(svAttente){ clearTimeout(svMinuteur); const d=svAttente; svAttente=null; $('svImport').textContent='Restaurer depuis un fichier'; return svAppliquer(d); } $('svFichier').click(); };
+$('svFichier').onchange=async()=>{ const f=$('svFichier').files[0]; $('svFichier').value=''; if(!f) return;
+  let d; try{ d=JSON.parse(await f.text()); }catch(e){ return svMsg('Ce fichier n’est pas lisible (JSON attendu).',1); }
+  if(!d||typeof d!=='object'||d.app!=='cemg-regie'||!d.etat||typeof d.etat!=='object') return svMsg('Ce fichier n’est pas un enregistrement des réglages CEMG.',1);
+  clearTimeout(svMinuteur); svAttente=d; $('svImport').textContent='Remplacer les réglages ? Cliquer encore';
+  svMsg(`Fichier lu : ${svCompte(d.etat)}. Cliquez encore sur « Remplacer les réglages ? » pour l’appliquer.`);
+  svMinuteur=setTimeout(()=>{ svAttente=null; $('svImport').textContent='Restaurer depuis un fichier'; svMsg('Restauration annulée : le fichier n’a pas été appliqué.'); },8000); };
+$('svAppliquer').onclick=()=>{ let d; try{ d=JSON.parse($('svColle').value); }catch(e){ return svMsg('Le texte collé n’est pas un enregistrement des réglages CEMG.',1); } svAppliquer(d); };
 $('raz').onclick=()=>{ const b=$('raz'), non=()=>{ delete b.dataset.sur; b.textContent='Revenir aux réglages d’origine'; };
   if(b.dataset.sur){ const sc=s.scenes; s=S.copie(S.DEFAUT); s.scenes=sc; remplir(); env(); non(); } else { b.dataset.sur=1; b.textContent='Tout effacer ? Cliquer encore pour confirmer'; setTimeout(non,4000); } };
 function maj(){
@@ -340,6 +403,6 @@ function remplir(){
 }
 if(s.orateur.on&&s.orateur.duree){ s.orateur.on=false; S.ecrire(s); }
 new ResizeObserver(()=>document.documentElement.style.setProperty('--tete',$('onglets').parentNode.offsetHeight+'px')).observe($('onglets').parentNode);
-remplir(); $('voir').open=innerWidth>=720; { let o; try{ o=localStorage.getItem(ONGLET); }catch(e){} onglet(GROUPES.some(g=>g[1].includes(o))?o:'verset'); } etatLien();
+remplir(); { let a=null, o=null; try{ a=localStorage.getItem(APERCU); o=localStorage.getItem(ONGLET); }catch(e){} $('voir').open=a===null?innerWidth>=720:a==='1'; onglet(GROUPES.some(g=>g[1].includes(o))?o:'verset'); } etatLien();
 /* Le verset deja en place redevient navigable apres un rechargement */
 (async()=>{ const k=Object.keys(Bi.VERSIONS).find(k=>Bi.VERSIONS[k].nom===s.verset.version), r=k&&!Bi.VERSIONS[k].enLigne&&Bi.lireRef(s.verset.ref); if(!r||r.err||!r.a) return; try{ const p=await Bi.passage(r,k); if(p.texte===$('vTexte').value.trim()){ trouve={r:p.r,k,texte:p.texte}; maj(); } }catch(e){} })();

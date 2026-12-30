@@ -18,11 +18,12 @@ Si vous déplacez le dossier, relancez l'installateur : il remet les bonnes adre
 
 ## Pendant le culte
 
-La régie affiche « À l'antenne : … » avec un point vert quand elle est reliée à OBS. Les huit boutons du haut changent la scène.
+La régie affiche « À l'antenne : … » avec un point vert quand elle est reliée à OBS. Les huit boutons du haut changent la scène. Le petit numéro inscrit sur chaque bouton rappelle le raccourci : **Alt+1 à Alt+8** (Option+1 à 8 sur Mac) changent de scène sans quitter l'onglet ouvert.
 
 - **Sous ces boutons**, la régie rappelle le verset, le chant et l'orateur affichés, quel que soit l'onglet ouvert. En rouge : la scène à l'antenne le montre. En simple contour : il attend sa scène. Un clic le retire.
 - **Onglets** : à gauche ceux du culte, à droite ceux de la préparation. La régie rouvre le dernier onglet utilisé.
-- **Aperçu** : il suit l'onglet ouvert et reste visible à droite dès que le dock fait 720 px de large. « Passer … à l'antenne » envoie la scène montrée.
+- **Aperçu** : il suit l'onglet ouvert et reste visible à droite dès que le dock fait 720 px de large. Un clic sur « Aperçu » le replie ou le rouvre ; la régie retient ce choix. « Passer … à l'antenne » envoie la scène montrée.
+- **Affichage OBS** : pour agrandir l'image de contrôle, gardez un seul grand aperçu. Repliez l'Aperçu de la régie, ou fermez le mode Studio d'OBS si vous n'avez pas besoin de préparer une scène avant de la diffuser. Un dock étroit (régie, Multiple RTMP) laisse aussi plus de place au Programme.
 
 | Scène | Contenu |
 |---|---|
@@ -40,6 +41,9 @@ La régie affiche « À l'antenne : … » avec un point vert quand elle est rel
 - **Afficher le verset** passe sur la scène Verset ; **Retirer le verset** revient à la caméra. Ce passage automatique se désactive.
 - **Verset suivant** remplace aussitôt le verset s'il est déjà à l'antenne.
 - **Versets préparés** : enregistrez avant le culte les versets du message. Un clic sur un verset l'affiche à l'antenne. Les flèches haut et bas du clavier passent au précédent ou au suivant, quand le curseur n'est pas dans un champ. Un verset long montre d'abord ses pages.
+- **Versets du pasteur** : le bouton « Ajouter les versets du pasteur » ajoute à la liste les versets des modèles reçus du pasteur (fichier `assets/versets-pasteur.js`, version Louis Segond 1910). Un verset déjà présent n'est pas ajouté deux fois. « Importer une liste (.json) » fait la même chose avec un autre fichier : une liste de références ou un fichier de versets préparés.
+- **Versets depuis une photo** : double-cliquez sur `Lire une photo de versets.command` et choisissez une ou plusieurs photos de la feuille du pasteur. Dans la régie, onglet Verset, cliquez sur « Voir la photo lue » : la photo et les références s'affichent ensemble. Corrigez, décochez, puis ajoutez. Les lignes marquées d'un trait orange sont à vérifier. La lecture se fait sur le Mac, sans Internet ; un chiffre peut être mal lu, comparez toujours avec la photo. Une ligne marquée « Semeur » est ajoutée en Bible du Semeur si la clé YouVersion est enregistrée, sinon en Louis Segond. Sur un autre ordinateur, collez le texte dans « Ou coller le texte ».
+- **Sauvegarde** (onglet Réglages) : « Enregistrer les réglages dans un fichier » écrit un fichier `.json` avec les versets préparés, les chants, les textes (Infos, QR codes, écrans) et les réglages. « Restaurer depuis un fichier » les remet : choisissez le fichier, puis cliquez encore pour confirmer. Le mot de passe d'OBS, la clé YouVersion et les clés de diffusion ne sont pas dans le fichier. Si le fichier ne s'enregistre pas depuis OBS, ouvrez « Copier ou coller les réglages » : copiez le texte, mettez-le dans un fichier `.json`, et plus tard collez le contenu du fichier dans la seconde zone.
 - **Louange** : collez les paroles, une ligne vide entre deux diapositives, puis enregistrez le chant. Un clic sur une diapositive l'affiche à l'antenne ; les flèches haut et bas passent à la précédente ou à la suivante. « Retirer les paroles » laisse la caméra seule pendant un passage instrumental, et « Suivante » reprend où vous en étiez.
 - **Bandes masquées pendant la lecture** : le programme et le bandeau défilant s'effacent tant qu'un verset ou des paroles sont affichés, puis reviennent. Réglage dans l'onglet Habillage.
 - **QR code de l'appel** : le bouton en haut de la régie affiche le second QR code (« Je veux Jésus-Christ !!! ») par-dessus la caméra ou la louange, jusqu'à ce que vous le retiriez. Depuis une autre scène, il passe d'abord à la caméra.

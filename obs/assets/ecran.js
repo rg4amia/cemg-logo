@@ -13,7 +13,7 @@ document.body.innerHTML=`${L.apercu&&scene==='intro'?'<div id="demo" style="back
 <div id="ecran"><div id="aube"></div><div id="rayons"></div><canvas id="grains" width="960" height="540"></canvas>
  <div id="panneau"></div><div id="generique"></div></div><div id="feuilles">${feuille('clair')}${feuille('ton')}${feuille('papier')}</div>`;
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-let etat=S.lire(), phase='', anims=[], depart=0, eclat=1e9, minuteries=[], cible=0, jeton=etat.intro.jeton;
+let etat=S.lire(), phase='', anims=[], depart=0, eclat=1e9, minuteries=[], cible=0, jeton=etat.intro.jeton, tourne=false;
 const DOUX='cubic-bezier(.2,.8,.2,1)', LISSE='cubic-bezier(.65,0,.35,1)', REBOND='cubic-bezier(.3,1.5,.5,1)';
 /* Toutes les animations passent par ici : on peut ainsi les rejouer, les annuler ou les figer */
 function A(el,images,retard,duree,courbe=DOUX,plus={}){ if(!el) return; const a=el.animate(images,{delay:retard,duration:duree,easing:courbe,fill:'both',...plus}); if(GEL!==null){ a.pause(); a.currentTime=GEL; } anims.push(a); return a; }
@@ -123,6 +123,7 @@ function grains(t){
     ctx.globalAlpha=(.25+.5*Math.abs(Math.sin(t/1300+g.f)))*Math.min(1,(540-y)/90)*Math.min(1,t/1500+.2); ctx.beginPath(); ctx.ellipse(x,y,g.r,g.r*1.7,g.f,0,7); ctx.fill(); }
 }
 function boucle(){
+  if(GEL===null&&!enCours){ tourne=false; return; }   /* hors antenne : la boucle s'arrete */
   if(phase!=='fini') grains(GEL!==null?GEL:performance.now()-depart);
   if(phase==='attente'&&GEL===null){
     if(enCours){ afficherCompte(); if(Date.now()>=cible) generique(); }
@@ -133,12 +134,13 @@ function boucle(){
 
 /* ---------- Commandes ---------- */
 let enCours=false;   /* vrai seulement a l'antenne : le decompte ne part pas en previsualisation */
+function animer(){ if(!enCours||tourne) return; tourne=true; requestAnimationFrame(boucle); }
 function jouer(){
-  enCours=true; depart0=Date.now();
+  enCours=true; depart0=Date.now(); animer();
   if(scene!=='intro') return panneau(true);
   const i=etat.intro; if(i.compte&&calculerCible()>Date.now()+500) panneau(true); else generique();
 }
-function repos(){ enCours=false; depart0=Date.now(); panneau(true); }
+function repos(){ enCours=false; depart0=Date.now(); panneau(true); minuteries.forEach(clearTimeout); minuteries=[]; anims.forEach(a=>a.pause()); }
 function recevoir(s){
   const avant=etat, lancer=s.intro.jeton!==jeton; etat=s; jeton=s.intro.jeton; S.peindre(s);
   if(scene==='intro'){
@@ -150,7 +152,6 @@ function recevoir(s){
 S.peindre(etat);
 Promise.all([document.fonts.ready,document.fonts.load('400 50px "Pancarte CEMG"').catch(()=>{})]).then(async()=>{ S.peindre(etat);
   if(GEL!==null){ q.get('phase')==='generique'?generique():panneau(true); boucle(); return; }
-  requestAnimationFrame(boucle);
   if(L.apercu||L.actif) return jouer();
   repos(); await L.pret; if(L.actif&&!enCours) jouer();
 });

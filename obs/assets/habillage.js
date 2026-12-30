@@ -36,13 +36,16 @@ function construireRuban(items){
     const f=Math.ceil(1920/Math.max(larg,1))+1, base=[...r.children]; for(let k=0;k<f;k++) base.forEach(e=>r.append(e.cloneNode(true))); };
   mesurer(); Promise.all([document.fonts.ready,...[...r.querySelectorAll('img')].map(i=>i.decode().catch(()=>{}))]).then(()=>{ if(r.children.length) mesurer(); });
 }
+/* Les boucles ne tournent que si la scene est a l'antenne et l'habillage visible */
+let anime=false;
 function boucle(){
+  if(!L.actif||!visible){ anime=false; return; }
   if(larg){ const t=etat.ticker, x=((+t.x0||0)+(+t.vitesse||110)*(Date.now()/1000-(+t.t0||0)))%larg; $('.ruban').style.transform=`translate3d(${(-x).toFixed(2)}px,0,0)`; }
   requestAnimationFrame(boucle);
 }
-requestAnimationFrame(boucle);
+function animer(){ if(anime||!L.actif||!visible) return; anime=true; requestAnimationFrame(boucle); }
 const heure=()=>{ $('.heure').textContent=new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}); };
-heure(); setInterval(heure,2000);
+heure(); setInterval(()=>{ if(L.actif) heure(); },2000);
 
 /* Orateur */
 let minuteur=null, attO=null;
@@ -142,7 +145,7 @@ function placer(){
   racine.style.setProperty('--bas',(a.ticker?76:0)+(a.programme?116:0)+'px');
   ELEMENTS.forEach(k=>$('#'+k).classList.toggle('off',!a[k]));
 }
-setInterval(placer,200);
+setInterval(()=>{ if(L.actif) placer(); },200);
 const diff=(k,v)=>{ const j=JSON.stringify(v); if(vieux[k]===j) return false; vieux[k]=j; return true; };
 function rendre(s,retards){
   etat=s; S.peindre(s); racine.style.setProperty('--r',s.habillage.rythme);
@@ -161,6 +164,7 @@ function rendre(s,retards){
   if(diff('verset',[s.verset,bas,visible,s.polices])||retards) verset(s.verset,retards&&retards.verset);
   if(diff('appel',[s.appel,s.qr,visible])||retards) appel(s);
   if(diff('louange',[s.louange,s.appel,visible,s.polices])||retards) paroles(s.louange,retards&&retards.verset);
+  animer();
 }
 /* Entree en scene. Si l'autre scene habillee est deja a l'antenne, logo, programme et
    bandeau restent en place : seuls l'orateur ou le verset s'animent. */
@@ -170,7 +174,7 @@ function entrer(continuite){
   if(!continuite) document.querySelectorAll('.brique').forEach(b=>b.classList.add('off'));
   void document.body.offsetWidth; racine.classList.remove('fige');
   if(continuite) relire(); else { ELEMENTS.forEach(k=>origines[k]=present()); garder(); }
-  visible=on; if(!on){ rendre(etat); return; }
+  visible=on; heure(); if(!on){ rendre(etat); return; }
   Object.entries(ORDRE).forEach(([i,d])=>$(i).style.setProperty('--d',continuite?'0s':d+'s'));
   rendre(etat,{orateur:(continuite?.3:RETARD.orateur)*1000*r,verset:(continuite?.3:RETARD.verset)*1000*r});
   fini=setTimeout(()=>Object.keys(ORDRE).forEach(i=>$(i).style.removeProperty('--d')),3000*r);
@@ -180,7 +184,9 @@ function recevoir(s){
   if(rejouer||(bascule&&s.habillage.on)) entrer(false); else { visible=s.habillage.on; rendre(s); }
 }
 Promise.all([document.fonts.ready,document.fonts.load('400 50px "Pancarte CEMG"').catch(()=>{})]).then(()=>{ rendre(etat); entrer(false); });
-L.suivre((actif,voisine)=>{ if(actif) entrer(voisine); });
+/* Scene hors antenne : on arrete les minuteries en attente */
+function repos(){ clearTimeout(attO); clearTimeout(attV); clearTimeout(attP); clearTimeout(minuteur); clearTimeout(fini); montres=''; }
+L.suivre((actif,voisine)=>{ if(actif) entrer(voisine); else repos(); });
 if(S.canal) S.canal.addEventListener('message',e=>{ if(e.data.t==='etat') recevoir(e.data.s); });
 window.addEventListener('storage',e=>{ if(e.key===S.CLE) recevoir(S.lire()); });
 })();
