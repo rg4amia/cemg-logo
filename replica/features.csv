@@ -1,0 +1,22 @@
+feature,area,priority,original,clone,notes
+Un style par sortie,styles,must,yes,yes,par position : bas et droite
+Styles fournis,styles,must,yes,yes,8 styles originaux
+Copie modifiable d'un style fourni,styles,must,yes,yes,
+Dupliquer renommer supprimer,styles,must,yes,yes,
+Fond uni degrade image transparent,fond,must,yes,yes,
+Voile de couleur sur l'image,fond,must,yes,yes,
+Opacite du fond,fond,must,yes,yes,
+Couleur police contour ombre du texte,texte,must,yes,yes,
+Reference : couleur taille alignement souligne,reference,must,yes,yes,
+Dispositions pretes,disposition,must,yes,yes,6 en bas et 5 a droite
+Largeur hauteur decalage de la bande,disposition,must,yes,yes,
+Correction de la taille du texte,disposition,should,yes,yes,50 a 130 %
+Fondu ou coupe avec duree,animation,should,yes,yes,plus l'animation de la charte
+Apercu en direct,editeur,must,yes,yes,
+Exporter et importer un style,partage,should,yes,yes,image comprise ; police non comprise
+Profils complets,partage,should,yes,yes,deja couvert par Reglages > Sauvegarde
+Alerte de contraste,editeur,could,no,yes,ajout
+Deplacer les blocs a la souris,disposition,could,yes,no,les curseurs couvrent le besoin
+Video en fond,fond,could,yes,skip,reservee a l'ecran de salle chez l'original ; ici la camera est deja derriere
+Deux ou trois traductions cote a cote,texte,could,yes,no,hors du parametrage demande
+Sortie NDI et ecran du predicateur,sorties,could,yes,skip,OBS assure deja la sortie

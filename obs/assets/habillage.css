@@ -94,7 +94,7 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:transparent;colo
 #orateur.on .titre span{transform:none;opacity:1;transition-delay:.95s}
 
 /* --- Verset --- */
-#verset{position:absolute;color:var(--encre);opacity:0;transition:opacity .45s,bottom .6s var(--ease);pointer-events:none}
+#verset{position:absolute;color:var(--v-texte,var(--encre));opacity:0;transition:opacity .45s,bottom .6s var(--ease);pointer-events:none}
 #verset.on{opacity:1}
 #verset .fond{position:absolute;inset:0;background:var(--papier);transition:clip-path .9s var(--ease)}
 #verset .fond.p1{background:var(--clair)}#verset .fond.p2{background:var(--ton)}
@@ -102,33 +102,33 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:transparent;colo
 #verset.change .contenu,#verset.change .suite{opacity:0}#verset .contenu,#verset .suite{transition:opacity .25s}
 #verset .filigrane{position:absolute;overflow:hidden;inset:0;transition:opacity .8s .3s;opacity:0}
 #verset.on .filigrane{opacity:1}
-#verset .filigrane i{position:absolute;color:var(--ton);opacity:.15}
+#verset .filigrane i{position:absolute;color:var(--v-accent,var(--ton));opacity:.15}
 #verset .filigrane svg{width:100%;height:100%;display:block}
 #verset .contenu{position:absolute;display:flex;flex-direction:column}
 #verset .ref{display:flex;align-items:baseline;gap:22px;transform:translateY(20px);opacity:0;transition:all .5s var(--ease)}
 #verset.on .ref{transform:none;opacity:1;transition-delay:.45s}
-#verset .ref b{font:700 calc(60px*var(--kt,1))/1 var(--ft,Titre);color:var(--ton)}
-#verset .ref span{font:400 calc(25px*var(--kx,1))/1 var(--fx,Texte);color:var(--encre);opacity:.72}
-#verset .texte{font-family:var(--fv,Verset),serif;font-weight:400;line-height:1.32;text-wrap:pretty}
+#verset .ref b{font:700 calc(60px*var(--kt,1)*var(--v-rk,1))/1 var(--ft,Titre);color:var(--v-refc,var(--v-accent,var(--ton)))}
+#verset .ref span{font:400 calc(25px*var(--kx,1)*var(--v-rk,1))/1 var(--fx,Texte);color:var(--v-refc,var(--v-texte,var(--encre)));opacity:.72}
+#verset .texte{font-family:var(--fv,Verset),serif;font-weight:var(--v-gras,400);line-height:1.32;text-wrap:pretty}
 #verset .texte span{opacity:0;transform:translateY(14px);display:inline-block;transition:opacity .45s,transform .45s var(--ease)}
 #verset.on .texte span{opacity:1;transform:none;transition-delay:calc(.6s + var(--i)*.03s)}
-#verset .suite{position:absolute;font:600 calc(24px*var(--kx,1))/1 var(--fx,Texte);color:var(--ton)}
+#verset .suite{position:absolute;font:600 calc(24px*var(--kx,1))/1 var(--fx,Texte);color:var(--v-accent,var(--ton))}
 #verset .carte{position:absolute;inset:0}
 #verset .mention:empty{display:none}#verset.droite .mention{display:none}
-#verset.bas{left:72px;right:72px;bottom:calc(max(var(--resa,76px),var(--plancher,76px)) + 36px);height:240px;filter:drop-shadow(0 14px 28px rgba(0,0,0,.34));transition:opacity .45s,bottom .6s var(--ease),height .45s var(--ease)}
+#verset.bas{left:var(--v-g,72px);width:var(--v-l,1776px);bottom:max(var(--bandes,0px),calc(max(var(--resa,76px),var(--plancher,76px)) + 36px + var(--v-dec,0px)));height:240px;filter:var(--v-filtre,drop-shadow(0 14px 28px rgba(0,0,0,.34)));transition:opacity .45s,bottom .6s var(--ease),height .45s var(--ease)}
 #verset.bas .carte{right:20px;transition:clip-path .45s var(--ease)}
 #verset.bas .fond{clip-path:inset(0 100% 0 0)}
 #verset.bas.on .fond{clip-path:inset(0 0 0 0)}
 #verset.bas .contenu{inset:0;padding:22px 250px 0 56px;justify-content:center}
-#verset.bas .ref{position:absolute;right:0;top:-38px;height:80px;align-items:center;gap:14px;padding:0 44px;border-radius:0 34px 34px 34px;background:linear-gradient(100deg,var(--fond),var(--ton) 85%);color:#fff;white-space:nowrap}
-#verset.bas .ref b{font-size:calc(46px*var(--kt,1));color:#fff}#verset.bas .ref span{font:600 calc(30px*var(--kx,1))/1 var(--fx,Texte);color:#fff;opacity:1}
+#verset.bas .ref{position:absolute;right:0;top:-38px;height:80px;align-items:center;gap:14px;padding:0 44px;border-radius:0 34px 34px 34px;background:var(--v-reff,linear-gradient(100deg,var(--fond),var(--ton) 85%));color:#fff;white-space:nowrap}
+#verset.bas .ref b{font-size:calc(46px*var(--kt,1)*var(--v-rk,1));color:var(--v-refc,#fff)}#verset.bas .ref span{font:600 calc(30px*var(--kx,1)*var(--v-rk,1))/1 var(--fx,Texte);color:var(--v-refc,#fff);opacity:1}
 #verset.bas .texte{text-wrap:balance}
 /* Numero du verset, dans un passage de plusieurs versets */
-#verset .texte .num{font:700 .86em/0 var(--ft,Titre),sans-serif;color:var(--ton);vertical-align:.2em;margin-right:.26em}
+#verset .texte .num{font:700 .86em/0 var(--ft,Titre),sans-serif;color:var(--v-accent,var(--ton));vertical-align:.2em;margin-right:.26em}
 #verset.bas .mention{font:400 calc(19px*var(--kx,1))/1 var(--fx,Texte);opacity:.75;margin-top:12px}
 #verset.bas .filigrane i{right:120px;bottom:-64px;width:330px;height:290px;opacity:.13}
 #verset.bas .suite{right:150px;bottom:26px}
-#verset.droite{right:0;top:0;bottom:var(--bas,76px);width:800px}
+#verset.droite{right:0;top:0;bottom:var(--bas,76px);width:var(--v-l,800px)}
 #verset.droite .fond{clip-path:path('M960 0 H960 V1080 H960 C960 700 960 340 960 0 Z')}
 #verset.droite.on .fond{clip-path:path('M74 0 H960 V1080 H40 C-10 700 0 340 74 0 Z')}
 #verset.droite .contenu{left:104px;right:72px;top:236px;bottom:60px;gap:30px}
@@ -136,6 +136,32 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:transparent;colo
 #verset.droite .ref{flex-direction:column;gap:12px}
 #verset.droite .filigrane i{right:-60px;bottom:-40px;width:560px;height:500px;opacity:.07}
 #verset.droite .suite{right:72px;bottom:40px}
+/* --- Styles et dispositions de verset choisis dans la regie (style-verset.js). Sans attribut data-, c'est le dessin de la charte --- */
+#verset .texte,#verset .mention,#verset .suite{text-shadow:var(--v-ts,none)}
+#verset[data-fond] .p1,#verset[data-fond] .p2,#verset[data-fond=aucun] .fond,#verset[data-fond=aucun] .filigrane,#verset[data-filigrane] .filigrane,#verset[data-num] .texte .num,#verset[data-version] .ref span{display:none}
+#verset[data-fond] .fond.p3{opacity:var(--v-op,1)}
+#verset[data-souligne] .ref b{text-decoration:underline;text-decoration-thickness:.07em;text-underline-offset:.12em}
+#verset[data-align=centre] .contenu{text-align:center}#verset[data-align=droite] .contenu{text-align:right}
+#verset.bas[data-forme] .carte{right:0}#verset.bas[data-forme] .contenu{padding-right:130px}#verset.bas[data-forme] .suite{right:40px}
+#verset.bas[data-align=centre] .contenu{padding-left:210px;padding-right:210px}#verset.bas[data-forme][data-align=centre] .contenu{padding-left:130px;padding-right:130px}
+#verset.bas[data-ref=gauche] .ref{right:auto;left:0;border-radius:34px 34px 34px 0}
+#verset.bas[data-ref=centre] .ref{left:0;right:0;width:max-content;margin:0 auto;border-radius:34px}
+#verset.bas[data-reffond] .ref{background:none}#verset[data-reffond] .ref,#verset.bas[data-ref=dessus] .ref,#verset.bas[data-ref=dessous] .ref{text-shadow:var(--v-ts,none)}
+#verset.bas[data-reffond] .ref :is(b,span){color:var(--v-refc,var(--v-accent,var(--ton)))}
+#verset.bas:is([data-ref=dessus],[data-ref=dessous]) .contenu{padding-top:0}
+#verset.bas:is([data-ref=dessus],[data-ref=dessous]) .ref{position:static;height:auto;padding:0;background:none}
+#verset.bas:is([data-ref=dessus],[data-ref=dessous]) .ref :is(b,span){color:var(--v-refc,var(--v-accent,var(--ton)))}
+#verset.bas[data-ref=dessus] .ref{margin-bottom:14px}#verset.bas[data-ref=dessous] .ref{order:1;margin-top:14px}#verset.bas[data-ref=dessous] .mention{order:2}
+#verset.bas[data-align=centre] .ref{justify-content:center}#verset.bas[data-align=droite] .ref{justify-content:flex-end}
+#verset.droite[data-ref=dessous] .ref{order:1}#verset.droite[data-align=centre] .ref{align-items:center}#verset.droite[data-align=droite] .ref{align-items:flex-end}
+#verset.droite[data-forme] .fond{clip-path:inset(0 0 0 100%)}#verset.droite[data-forme].on .fond{clip-path:inset(0)}
+#verset.droite[data-reffond=aucun] .ref{background:none}
+/* Fondu simple, ou coupe franche : seul l'ensemble apparait, sans volet ni mot a mot */
+#verset[data-simple]{transition:opacity var(--v-dur,0s) linear}
+#verset[data-simple] :is(.fond,.filigrane,.ref,.texte span){transition:none;transition-delay:0s}
+#verset[data-simple] :is(.ref,.texte span){opacity:1;transform:none}#verset[data-simple] .filigrane{opacity:1}
+#verset.bas[data-simple] .fond{clip-path:none}#verset.droite[data-simple] .fond{clip-path:path('M74 0 H960 V1080 H40 C-10 700 0 340 74 0 Z')}#verset.droite[data-simple][data-forme] .fond{clip-path:none}
+#verset[data-anim=coupe] :is(.contenu,.suite){transition:none}
 
 /* --- Paroles de louange : texte clair sur un degrade, sans carte, pour garder l'image visible --- */
 #paroles{position:absolute;left:0;right:0;bottom:0;padding:170px 120px calc(var(--resa,16px) + 56px);text-align:center;opacity:0;transition:opacity .4s,padding .6s var(--ease);background:linear-gradient(0deg,rgba(0,0,0,.82),rgba(0,0,0,.62) 55%,transparent)}

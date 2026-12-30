@@ -14,12 +14,33 @@
  <div class="duo"><button class="saut" id="ppAvant"></button><button class="saut" id="ppApres"></button></div>
  <button class="antenne" id="ppGo"></button>
  <div id="ppPara"><div class="ligne"><button id="ppPrec" aria-label="Paragraphe précédent">‹</button><span id="ppNum"></span><button id="ppSuiv" aria-label="Paragraphe suivant">›</button></div><div id="ppListe" role="group" aria-label="Paragraphes du verset affiché"></div></div></section>
+<section id="stVoir" aria-label="Aperçu du style"><h2>Aperçu<span class="nb" id="stAntenne" hidden>À l’antenne</span></h2><div class="ecran" id="stEcran"></div><button id="stRejouer">Rejouer l’apparition</button></section>
 <details id="voir"><summary>Aperçu</summary>
  <div class="ecran" id="aEcran"></div>
  <div class="champ"><select id="aChoix" aria-label="Scène montrée dans l’aperçu"></select><button id="aRejouer">Rejouer</button></div>
  <button class="antenne" id="aVers"></button></details>
 </div>
 <div id="panneaux">
+
+<div class="panneau" data-o="stylev" data-nom="Style verset">
+ <section><h2>Style du verset</h2>
+  <div class="bascule" id="stPos" role="group" aria-label="Position à régler"><button data-p="bas">En bas</button><button data-p="droite">Panneau à droite</button></div>
+  <p class="note">Chaque position a son style et sa disposition. Un changement s’applique tout de suite, même à l’antenne.</p>
+  <div class="styles" id="stFournis" role="group" aria-label="Styles fournis"></div>
+  <div class="grille" id="stPersoBloc"><p class="note">Mes styles</p><div class="styles" id="stPerso" role="group" aria-label="Mes styles"></div></div>
+  <button id="stImport">Importer des styles</button><input type="file" id="stFichier" accept=".json,application/json" multiple hidden>
+  <p class="note" id="stMsg" role="status"></p></section>
+ <section><h2>Modifier le style</h2>
+  <div class="grille" id="stVerrou"><p class="note">Les styles fournis restent intacts. Personnalisez-en un pour changer ses couleurs, sa police et son fond.</p><button id="stCopier"></button></div>
+  <div class="grille" id="stOutils"><label>Nom du style<input id="stNom" maxlength="40" autocomplete="off"></label>
+   <div class="trio"><button id="stDoubler">Dupliquer</button><button id="stExport">Exporter</button><button id="stSuppr">Supprimer</button></div>
+   <p class="note" id="stPartage"></p></div>
+  <p class="note err" id="stConseil" role="status"></p>
+  <div class="grille" id="stEditeur"></div></section>
+ <section><h2>Disposition</h2><div class="modeles" id="stModeles" role="group" aria-label="Dispositions toutes prêtes"></div>
+  <details class="cadence"><summary>Régler à la main</summary><div class="grille" id="stDispo"></div></details>
+  <div class="grille" id="stAnim"></div></section>
+</div>
 
 <div class="panneau" data-o="verset" data-nom="Verset">
  <section>
@@ -172,5 +193,5 @@
 </div>
 
 </main>
-<script src="assets/etat.js"></script><script src="assets/bible.js"></script><script src="assets/regie.js"></script><script src="assets/photo.js"></script><script src="assets/chants.js"></script><script src="assets/direct.js"></script>
+<script src="assets/etat.js"></script><script src="assets/style-verset.js"></script><script src="assets/bible.js"></script><script src="assets/regie.js"></script><script src="assets/regie-styles.js"></script><script src="assets/photo.js"></script><script src="assets/chants.js"></script><script src="assets/direct.js"></script>
 </body></html>

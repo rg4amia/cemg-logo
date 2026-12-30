@@ -61,10 +61,10 @@ function montrer(r,force){ vue=r; $('aChoix').value=r; majVers(); if(!$('voir').
 $('voir').ontoggle=()=>{ montrer(vue); try{ localStorage.setItem(APERCU,$('voir').open?'1':'0'); }catch(e){} }; new ResizeObserver(taille).observe($('aEcran'));
 const VUE_ONGLET={annee:'annee',infos:'info',louange:'louange',verset:'verset',orateur:'camera',habillage:'camera',ecrans:'intro'};
 /* Deux groupes : ce qui sert pendant le culte, puis ce qui se prepare avant */
-const GROUPES=[['Pendant le culte',['verset','louange','orateur','infos','direct']],['Préparation',['habillage','ecrans','annee','reglages']]], ONGLET='cemg-regie-onglet';
+const GROUPES=[['Pendant le culte',['verset','louange','orateur','infos','direct']],['Préparation',['habillage','stylev','ecrans','annee','reglages']]], ONGLET='cemg-regie-onglet';
 GROUPES.forEach(([nom,l])=>{ const g=cree('div'); g.setAttribute('role','presentation'); g.title=nom; $('onglets').append(g); l.forEach(o=>{ const p=document.querySelector(`.panneau[data-o="${o}"]`), b=cree('button','',p.dataset.nom); b.setAttribute('role','tab'); b.dataset.o=p.dataset.o; p.setAttribute('role','tabpanel'); p.setAttribute('aria-label',p.dataset.nom); b.onclick=()=>onglet(o); g.append(b); }); });
 $('onglets').onkeydown=e=>{ const d={ArrowRight:1,ArrowLeft:-1}[e.key]; if(!d) return; e.preventDefault(); const l=[...document.querySelectorAll('#onglets button')], b=l[(l.indexOf(document.activeElement)+d+l.length)%l.length]; b.focus(); onglet(b.dataset.o); };
-function onglet(o){ document.body.dataset.onglet=o; document.querySelectorAll('.panneau').forEach(p=>p.classList.toggle('on',p.dataset.o===o)); document.querySelectorAll('#onglets button').forEach(b=>{ b.setAttribute('aria-selected',b.dataset.o===o); b.tabIndex=b.dataset.o===o?0:-1; }); try{ localStorage.setItem(ONGLET,o); }catch(e){} if(VUE_ONGLET[o]) montrer(VUE_ONGLET[o]); window.scrollTo(0,0); }
+function onglet(o){ document.body.dataset.onglet=o; document.querySelectorAll('.panneau').forEach(p=>p.classList.toggle('on',p.dataset.o===o)); document.querySelectorAll('#onglets button').forEach(b=>{ b.setAttribute('aria-selected',b.dataset.o===o); b.tabIndex=b.dataset.o===o?0:-1; }); try{ localStorage.setItem(ONGLET,o); }catch(e){} if(VUE_ONGLET[o]) montrer(VUE_ONGLET[o]); if(window.ongletStyles) ongletStyles(); window.scrollTo(0,0); }
 
 /* ---------- Champs appliques en direct : [champ, groupe, cle] ---------- */
 const lies=[['dOn','direct','on'],['dTexte','direct','texte'],['pOn','programme','on'],['pType','programme','type'],['pTitre','programme','titre'],['pDate','programme','date'],['pAvec','programme','avec'],['tOn','ticker','on'],['tVit','ticker','vitesse'],['tHeure','ticker','heure'],
@@ -384,6 +384,7 @@ function svAppliquer(d){
   const neuf=S.fusion(S.copie(S.DEFAUT),S.copie(d.etat));
   ['versets','chants','orateurs'].forEach(k=>{ if(!Array.isArray(neuf[k])) neuf[k]=[]; });
   if(!neuf.regie||!Bi.VERSIONS[neuf.regie.version]) neuf.regie={...S.DEFAUT.regie,...(neuf.regie||{}),version:'lsg'};
+  neuf.styleVerset=S.styles.propre(neuf.styleVerset);
   /* les declencheurs gardent leur valeur : les changer relancerait le generique ou l'entree de l'habillage a l'antenne */
   neuf.intro.jeton=s.intro.jeton; neuf.habillage.jeton=s.habillage.jeton;
   s=neuf; s.verset.on=false; s.louange.on=false; s.orateur.on=false; s.appel.on=false; s.fete.essai=0; s.fete.annonce=0;
@@ -401,7 +402,7 @@ $('raz').onclick=()=>{ const b=$('raz'), non=()=>{ delete b.dataset.sur; b.textC
   if(b.dataset.sur){ const sc=s.scenes; s=S.copie(S.DEFAUT); s.scenes=sc; remplir(); env(); non(); } else { b.dataset.sur=1; b.textContent='Tout effacer ? Cliquer encore pour confirmer'; setTimeout(non,4000); } };
 function maj(){
   $('aGo').textContent=s.appel.on?'Retirer le QR de l’appel':'Afficher le QR de l’appel'; $('aGo').classList.toggle('on',s.appel.on);
-  majVifs(); majAnnee(); majMusique(); majInfos(); majQR(); if(window.majChants) majChants();
+  majVifs(); majAnnee(); majMusique(); majInfos(); majQR(); if(window.majChants) majChants(); if(window.majStyles) majStyles();
   cadences.forEach(c=>c.maj()); polices.forEach(p=>p.maj());
   const o=s.orateur.on, mo=modifO(); $('oGo').textContent=o?(mo?'Remplacer à l’antenne':'Retirer l’orateur'):'Afficher l’orateur'; $('oGo').classList.toggle('on',o&&!mo);
   const v=s.verset.on, mv=modifV(); $('vGo').textContent=v?(mv?'Remplacer le verset':'Verset affiché'):'Afficher le verset'; $('vGo').disabled=v&&!mv; $('vOptions').textContent=`Options : ${$('vPos').value==='droite'?'panneau à droite':'en bas'}, ${s.regie.autoVerset?'change de scène':'garde la scène'}`;

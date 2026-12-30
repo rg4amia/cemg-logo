@@ -27,6 +27,8 @@ const DEFAUT={
   orateurs:[{nom:'Papa Kouassi',titre:'Président fondateur'}],
   orateur:{on:false,nom:'Papa Kouassi',titre:'Président fondateur',duree:0,jeton:0},
   verset:{on:false,ref:'Matthieu 9:37',texte:'Alors il dit à ses disciples : La moisson est grande, mais il y a peu d’ouvriers.',version:'Louis Segond 1910',position:'bas',page:0},
+  /* Style des versets, par position (style-verset.js). perso : styles crees dans la regie */
+  styleVerset:{bas:{style:'charte'},droite:{style:'charte'},perso:[]},
   versets:[],
   chants:[],
   louange:{on:false,titre:'',auteur:'',texte:'',page:-1},   /* page -1 : chant pret, rien d'affiche encore */
