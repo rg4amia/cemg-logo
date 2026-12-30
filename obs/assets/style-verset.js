@@ -9,8 +9,8 @@ const STYLE={
   refC:couleur, refFond:choix('charte','couleur','aucun'), refFondC:couleur, refTaille:nombre(60,140,100), refSouligne:non, version:oui };
 const anim={anim:choix('charte','fondu','coupe'),duree:nombre(100,1500,300)}, commun={style:{t:'id'},align:choix('gauche','centre','droite'),taille:nombre(50,130,100),...anim};
 const DISPO={
-  bas:{...commun,ref:choix('droite','centre','gauche','dessus','dessous'),forme:choix('charte','arrondie','droite'),largeur:nombre(1100,1920,1776),calage:choix('centre','gauche','droite'),hauteur:nombre(110,300,208),decalage:nombre(-72,300,0)},
-  droite:{...commun,ref:choix('dessus','dessous'),forme:choix('charte','droite'),largeur:nombre(600,960,800)} };
+  bas:{...commun,trads:choix('colonnes','lignes'),ref:choix('droite','centre','gauche','dessus','dessous'),forme:choix('charte','arrondie','droite'),largeur:nombre(1100,1920,1776),calage:choix('centre','gauche','droite'),hauteur:nombre(110,300,208),decalage:nombre(-72,300,0)},
+  droite:{...commun,trads:choix('lignes','colonnes'),ref:choix('dessus','dessous'),forme:choix('charte','droite'),largeur:nombre(600,960,800)} };
 /* Styles fournis : on ne les modifie pas, « Personnaliser » en fait une copie */
 const FOURNIS=[
   {id:'charte',nom:'Charte CEMG'},
@@ -64,6 +64,8 @@ function vetir(el,s,v){
   a('reffond',st.refFond==='aucun'?'aucun':''); a('anim',d.anim); a('simple',d.anim==='charte'?'':'1');
   a('num',st.num?'':'non'); a('filigrane',st.filigrane?'':'non'); a('souligne',st.refSouligne?'1':'');
   a('version',st.version||(!bas&&(v.version||'').includes('©'))?'':'non');   /* une mention de droits reste toujours ecrite */
+  /* Traductions : des colonnes trop etroites pour etre lues passent l'une sous l'autre */
+  const n=S.autres(v).length+1, col=d.trads==='colonnes'&&(bas||(d.largeur-176)/n>=240); a('trads',n>1?(col?'colonnes':'lignes'):''); p('--v-n',n>1&&col?n:'');
   const l=d.largeur; p('--v-l',l===DISPO[bas?'bas':'droite'].largeur.d?'':l+'px');
   p('--v-g',!bas||l===1776?'':(l>1776||d.calage==='centre'?(1920-l)/2:d.calage==='gauche'?72:1848-l)+'px'); p('--v-dec',bas&&d.decalage?d.decalage+'px':'');
   p('--v-texte',st.texte); p('--v-accent',st.accent); p('--v-refc',st.refC); p('--v-reff',st.refFond==='couleur'?st.refFondC||'var(--ton)':'');

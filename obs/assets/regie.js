@@ -121,9 +121,11 @@ $('oAdd').onclick=()=>{ const o=champO(); if(!o.nom) return $('oNom').focus(); c
 function rangee(titre,suite,clic,suppr,vif){ const d=cree('div'), b=cree('button',vif?'vif':''); b.append(cree('b','',titre),suite?' · '+suite:''); b.onclick=clic; d.append(b); if(suppr){ const x=cree('button','x','✕'); x.setAttribute('aria-label','Supprimer '+titre); x.onclick=suppr; d.append(x); } return d; }
 /* Position des versets prepares : une pour tous (s.regie.position, reprise par les prochains versets lus sur une photo), ou changee verset par verset */
 const estVif=v=>s.verset.on&&s.verset.ref===v.ref&&s.verset.version===v.version;
+/* Un changement qui redecoupe le verset garde la page la plus proche */
+function garderPage(f){ const nb=()=>S.pagesVerset(s.verset).length, avant=nb(); f(); s.verset.page=Math.min(nb()-1,Math.floor((s.verset.page||0)*nb()/avant)); }
 function placerVerset(v,p){ if(v.position===p) return; v.position=p;
   if($('vRef').value.trim()===v.ref&&$('vVersion').value.trim()===v.version) $('vPos').value=p;
-  if(estVif(v)&&s.verset.position!==p){ const nb=()=>S.pages(s.verset.texte,s.verset.position).length, avant=nb(); s.verset.position=p; s.verset.page=Math.min(nb()-1,Math.floor((s.verset.page||0)*nb()/avant)); } }   /* deja a l'antenne : il se deplace, a la page la plus proche */
+  if(estVif(v)&&s.verset.position!==p){ garderPage(()=>{ s.verset.position=p; }); } }   /* deja a l'antenne : il se deplace, a la page la plus proche */
 function majPositions(){ [...$('vListe').children].forEach((d,i)=>{ const v=s.versets[i], b=d.querySelector('.pos'), a=v.position==='droite'; b.textContent=a?'Droite':'Bas'; b.classList.toggle('droite',a); b.title=a?'Panneau à droite. Cliquer pour le mettre en bas':'En bas. Cliquer pour le mettre à droite'; b.setAttribute('aria-label',`Position de ${v.ref} : ${a?'à droite':'en bas'}. Changer`); });
   const l=new Set(s.versets.map(v=>v.position==='droite'?'droite':'bas')); $('vPosTous').value=l.size>1?'':l.size?[...l][0]:s.regie.position; }
 $('vPosTous').onchange=()=>{ const p=$('vPosTous').value; if(!p) return; s.regie.position=p; s.versets.forEach(v=>placerVerset(v,p)); majPositions(); env(); };
@@ -154,7 +156,7 @@ async function prendre(r,k,note){
   if(p.coller){ poser({ref:p.ref,texte:'',version:p.version,k}); dit(`${p.err||'Lecture en ligne non configurée (voir Réglages).'} Collez ici le texte de ${p.ref}.`,!!p.err); $('vTexte').focus(); return false; }
   if(p.err){ dit(p.err,1); return false; }
   if(p.chapitre){ $('vResultats').replaceChildren(...p.chapitre.map(x=>rangee(String(x.r.a),x.t,()=>prendre(x.r,k)))); dit(`${p.nom} compte ${p.n} versets. Choisissez-en un.${p.repere?` Texte de repère : ${p.repere}.`:''}`); return false; }
-  poser({ref:p.ref,texte:p.texte,version:p.version,r:p.r,k}); const n=S.pages(p.texte,$('vPos').value).length;
+  poser({ref:p.ref,texte:p.texte,version:p.version,r:p.r,k}); const n=S.pagesVerset({...champV(),autres:traductions().autres}).length;
   dit([note,n>1?`Le passage s’affichera en ${n} pages.`:'',p.mention].filter(Boolean).join(' ')); return true;
 }
 let tour=0;
@@ -239,7 +241,27 @@ Object.entries(BOUTONS).forEach(([k,id])=>$(id).onclick=()=>{ if(k==='livre') an
 $('navig').onkeydown=e=>{ if(e.key==='Escape'&&etape){ const id=BOUTONS[etape]; grille(''); $(id).focus(); } };
 $('vBible').onchange=()=>tache(async()=>{ const k=$('vBible').value; s.regie.version=k; fermerSugg(); grille(''); env();
   if(trouve&&trouve.texte===$('vTexte').value.trim()){ const t=await Bi.traduire(trouve.r,trouve.k,k); await prendre(t.r,k,t.note); } else { await Bi.charger(k); dit(Bi.VERSIONS[k].enLigne&&!Bi.cle()?'Sans clé YouVersion, le texte se colle à la main. Voir Réglages.':''); } });
-function afficher(){ s.verset={on:true,...champV(),page:0}; env(); listes(); }
+/* ---------- Deuxieme et troisieme traductions ---------- */
+[['vDeux','v2'],['vTrois','v3']].forEach(([id,c])=>{ const o=cree('option','','Aucune'); o.value=''; $(id).append(o,...[...$('vBible').children].map(g=>g.cloneNode(true)));
+  $(id).onchange=()=>{ s.regie[c]=$(id).value; if(c==='v2'&&!s.regie.v2) s.regie.v3=''; if(s.regie.v3===s.regie.v2) s.regie.v3=''; majTraductions(); env(); }; });
+const clesTrad=()=>[s.regie.v2,s.regie.v3].filter(k=>k&&Bi.VERSIONS[k]);
+/* Passage d'origine : celui trouve dans la Bible, sinon celui qu'indique la reference ecrite */
+function origine(v,t){ if(t) return {r:t.r,k:t.k}; const k=Object.keys(Bi.VERSIONS).find(k=>[Bi.VERSIONS[k].nom,Bi.VERSIONS[k].affiche].includes(v.version))||'lsg', r=Bi.lireRef(v.ref||''); return r&&!r.err&&r.a&&r.b>=r.a?{r,k}:null; }
+/* Traductions deja en memoire, et celles qu'il faut encore lire */
+function traductions(v=champV(),t=trouve&&pose.ref===$('vRef').value.trim()?trouve:null){ const o=origine(v,t), l=clesTrad().filter(k=>!o||k!==o.k), p=o?l.map(k=>Bi.parallele(o.r,o.k,k)):[];
+  const notes=!o&&l.length?['Référence non reconnue : les autres traductions ne s’affichent pas.']:p.map(x=>x&&(x.err||x.note)).filter(Boolean);
+  return {o,l,p,notes,autres:p.filter(x=>x&&x.texte).map(({k,version,ref,texte})=>({k,version,ref,texte}))}; }
+let tourT=0;
+/* Pose les traductions sur s.verset. Celles qui manquent (fichier pas encore ouvert, lecture en ligne) arrivent des qu'elles sont lues */
+function poserTraductions(t){ const n=++tourT, vise=s.verset, noter=()=>{ $('vTradMsg').textContent=t.notes.join(' '); }; noter(); garderPage(()=>{ vise.autres=t.autres; });
+  const manque=t.l.filter((k,i)=>t.o&&t.p[i]===null); if(!manque.length) return;
+  Promise.all(manque.map(async k=>{ try{ await Promise.all([Bi.charger(t.o.k),Bi.charger(k)]); let x=Bi.parallele(t.o.r,t.o.k,k);
+      if(!x){ const q=await Bi.traduire(t.o.r,t.o.k,k), y=await Bi.passage(q.r,k); x=y.texte?{k,version:y.version,ref:q.r.a===t.o.r.a?'':`${q.r.c}:${q.r.a}${q.r.b>q.r.a?'-'+q.r.b:''}`,texte:y.texte,note:q.note}:{err:`${Bi.VERSIONS[k].nom} : ${y.err||'il faut une clé YouVersion (onglet Réglages).'}`}; }
+      t.p[t.l.indexOf(k)]=x; }catch(e){ t.p[t.l.indexOf(k)]={err:`${Bi.VERSIONS[k].nom} n’a pas pu être ouverte.`}; } }))
+  .then(()=>{ if(n!==tourT||s.verset!==vise) return; t.notes=t.p.map(x=>x&&(x.err||x.note)).filter(Boolean); noter(); garderPage(()=>{ vise.autres=t.p.filter(x=>x&&x.texte).map(({k,version,ref,texte})=>({k,version,ref,texte})); }); env(); }); }
+/* Choix modifie : le verset affiche (ou montre dans l'apercu) suit tout de suite */
+function majTraductions(){ const v=s.verset, meme=trouve&&pose.ref===v.ref&&v.version===$('vVersion').value.trim(); poserTraductions(traductions(v,meme?trouve:null)); }
+function afficher(){ const t=traductions(); s.verset={on:true,...champV(),page:0,autres:[]}; poserTraductions(t); env(); listes(); }
 $('vGo').onclick=async()=>{
   if(!await accorder()) return;
   if(!$('vTexte').value.trim()) return $('vRef').focus();
@@ -257,7 +279,7 @@ const rangVif=()=>s.versets.findIndex(estVif);
 const suivreRang=()=>{ const vu=rangVif(); if(vu>=0&&!(s.versets[rang]&&s.versets[rang].enLigne)) rang=vu; return vu; };
 function passer(d){
   const vu=suivreRang();
-  if(vu>=0&&vu===rang){ const n=S.pages(s.verset.texte,s.verset.position).length, p=Math.min(s.verset.page||0,n-1); if(p+d>=0&&p+d<n) return page(d); }   /* un verset long montre d'abord ses pages */
+  if(vu>=0&&vu===rang){ const n=S.pagesVerset(s.verset).length, p=Math.min(s.verset.page||0,n-1); if(p+d>=0&&p+d<n) return page(d); }   /* un verset long montre d'abord ses pages */
   passerVerset(d); }
 function passerVerset(d){ suivreRang(); const j=rang<0?(d>0?0:s.versets.length-1):rang+d;
   if(j<0) return dit('C’est le premier verset préparé.'); if(j>=s.versets.length) return dit('C’est le dernier verset préparé.'); montrerPrepare(j);
@@ -271,7 +293,7 @@ let vuPara='';
 $('ppAvant').onclick=()=>passerVerset(-1); $('ppApres').onclick=()=>passerVerset(1);
 $('ppPrec').onclick=()=>page(-1); $('ppSuiv').onclick=()=>page(1);
 $('ppGo').onclick=()=>s.verset.on?retirerVerset():montrerPrepare(Math.max(0,rang));
-function majPilote(){ suivreRang(); const on=s.verset.on, l=S.pages(s.verset.texte,s.verset.position), p=Math.min(s.verset.page||0,l.length-1), long=on&&l.length>1, v=s.versets[Math.max(0,rang)];
+function majPilote(){ suivreRang(); const on=s.verset.on, l=S.pagesVerset(s.verset).map(x=>x[0]), p=Math.min(s.verset.page||0,l.length-1), long=on&&l.length>1, v=s.versets[Math.max(0,rang)];
   $('pilote').hidden=!s.versets.length&&!on;
   $('ppEtat').textContent=on?s.verset.ref:'Aucun verset affiché'; $('pilote').classList.toggle('vif',on); const vp=S.versetsPage(l,p); $('ppNum').textContent=`Paragraphe ${p+1} sur ${l.length}${vp.de?` · ${vp.a>vp.de?`versets ${vp.de}-${vp.a}`:`verset ${vp.de}`}`:''}`;
   $('ppGo').textContent=on?'Retirer le verset':v?`Afficher ${v.ref}`:''; $('ppGo').classList.toggle('on',on); $('ppGo').hidden=!on&&!v;
@@ -297,7 +319,7 @@ $('vAdd').onclick=async()=>{ if(!await accorder()) return; const v=champV(); if(
 function ajouterVersets(l){ let ajoutes=0, doubles=0, ignores=0;
   l.forEach(v=>{ if(!v.texte&&!v.enLigne) ignores++; else if(s.versets.some(x=>x.ref===v.ref&&x.version===v.version)) doubles++; else { s.versets.push({position:s.regie.position,...v}); ajoutes++; } });
   listes(); env(); return {ajoutes,doubles,ignores}; }
-const page=d=>{ const n=S.pages(s.verset.texte,s.verset.position).length; s.verset.page=Math.max(0,Math.min(n-1,(s.verset.page||0)+d)); env(); };
+const page=d=>{ const n=S.pagesVerset(s.verset).length; s.verset.page=Math.max(0,Math.min(n-1,(s.verset.page||0)+d)); env(); };
 ['oNom','oTitre','vRef','vTexte','vVersion','vPos'].forEach(i=>$(i).addEventListener('input',()=>maj()));
 
 /* ---------- Cle YouVersion ---------- */
@@ -366,7 +388,8 @@ function majQR(){ let ok=true; [1,2].forEach(i=>{ const l=S.lienWhatsApp(s.qr.nu
 const svMsg=(t,err)=>{ const e=$('svMsg'); e.textContent=t; e.classList.toggle('err',!!err); };
 /* Copie de l'etat sans ce qui est a l'antenne ni les lancements en cours */
 const etatPropre=()=>{ const c=S.copie(s); c.verset.on=false; c.louange.on=false; c.orateur.on=false; c.appel.on=false;
-  c.verset.page=0; c.louange.page=-1; c.intro.jeton=0; c.habillage.jeton=0; c.orateur.jeton=0; c.fete.essai=0; c.fete.lance=0; c.fete.annonce=0; return c; };
+  c.verset.page=0; c.verset.autres=[];   /* relues a la restauration */
+  c.louange.page=-1; c.intro.jeton=0; c.habillage.jeton=0; c.orateur.jeton=0; c.fete.essai=0; c.fete.lance=0; c.fete.annonce=0; return c; };
 const svCompte=d=>{ const v=Array.isArray(d&&d.versets)?d.versets.length:0, c=Array.isArray(d&&d.chants)?d.chants.length:0;
   return `${v} verset${v>1?'s':''} préparé${v>1?'s':''}, ${c} chant${c>1?'s':''}`; };
 let svAttente=null, svMinuteur;
@@ -384,11 +407,11 @@ function svAppliquer(d){
   const neuf=S.fusion(S.copie(S.DEFAUT),S.copie(d.etat));
   ['versets','chants','orateurs'].forEach(k=>{ if(!Array.isArray(neuf[k])) neuf[k]=[]; });
   if(!neuf.regie||!Bi.VERSIONS[neuf.regie.version]) neuf.regie={...S.DEFAUT.regie,...(neuf.regie||{}),version:'lsg'};
-  neuf.styleVerset=S.styles.propre(neuf.styleVerset);
+  neuf.styleVerset=S.styles.propre(neuf.styleVerset); neuf.verset.autres=[]; ['v2','v3'].forEach(k=>{ if(!Bi.VERSIONS[neuf.regie[k]]) neuf.regie[k]=''; });
   /* les declencheurs gardent leur valeur : les changer relancerait le generique ou l'entree de l'habillage a l'antenne */
   neuf.intro.jeton=s.intro.jeton; neuf.habillage.jeton=s.habillage.jeton;
   s=neuf; s.verset.on=false; s.louange.on=false; s.orateur.on=false; s.appel.on=false; s.fete.essai=0; s.fete.annonce=0;
-  $('svColle').value=''; $('svTexte').value=''; remplir(); env(); etatLien();
+  $('svColle').value=''; $('svTexte').value=''; remplir(); majTraductions(); env(); etatLien();
   svMsg(`Réglages restaurés : ${svCompte(s)}.`); numeroterAnciens(); }
 $('svImport').onclick=()=>{ if(svAttente){ clearTimeout(svMinuteur); const d=svAttente; svAttente=null; $('svImport').textContent='Restaurer depuis un fichier'; return svAppliquer(d); } $('svFichier').click(); };
 $('svFichier').onchange=async()=>{ const f=$('svFichier').files[0]; $('svFichier').value=''; if(!f) return;
@@ -406,6 +429,7 @@ function maj(){
   cadences.forEach(c=>c.maj()); polices.forEach(p=>p.maj());
   const o=s.orateur.on, mo=modifO(); $('oGo').textContent=o?(mo?'Remplacer à l’antenne':'Retirer l’orateur'):'Afficher l’orateur'; $('oGo').classList.toggle('on',o&&!mo);
   const v=s.verset.on, mv=modifV(); $('vGo').textContent=v?(mv?'Remplacer le verset':'Verset affiché'):'Afficher le verset'; $('vGo').disabled=v&&!mv; $('vOptions').textContent=`Options : ${$('vPos').value==='droite'?'panneau à droite':'en bas'}, ${s.regie.autoVerset?'change de scène':'garde la scène'}`;
+  $('vDeux').value=s.regie.v2; $('vTrois').value=s.regie.v3; $('vTroisL').hidden=!s.regie.v2; [...$('vDeux').options,...$('vTrois').options].forEach(o=>{ o.disabled=!!o.value&&(o.value===s.regie.version||o.parentNode.closest('#vTrois')&&o.value===s.regie.v2); });
   majVoisins(); majNav(); majPilote();
   $('iReglages').hidden=!s.intro.compte; $('iMinL').hidden=s.intro.mode==='heure'; $('iHeureL').hidden=s.intro.mode!=='heure';
   document.querySelectorAll('#themes button').forEach(b=>{ b.setAttribute('aria-pressed',b.dataset.k===s.theme); const c=b.dataset.k==='perso'?s.perso:S.THEMES[b.dataset.k].c; b.firstChild.style.background=`linear-gradient(135deg,${c[1]} 55%,${c[2]} 55%)`; });
@@ -430,5 +454,7 @@ async function numeroterAnciens(){ let n=0;
     try{ const p=await Bi.passage({...r},k), avant=v.texte; if(!p.texte||S.sansMarque(p.texte)!==avant) continue; v.texte=p.texte; n++;
       if(v===s.verset&&$('vTexte').value.trim()===avant){ $('vTexte').value=p.texte; pose.texte=p.texte; } }catch(e){} }
   if(n){ listes(); env(); } }
+/* Traductions choisies : ouvertes d'avance, pour que l'affichage soit immediat pendant le culte */
+clesTrad().forEach(k=>Bi.charger(k).catch(()=>{})); if(clesTrad().length) Bi.charger(s.regie.version).catch(()=>{}); if(!s.verset.on&&clesTrad().length){ majTraductions(); env(); }
 /* Le verset deja en place redevient navigable apres un rechargement */
 (async()=>{ await numeroterAnciens(); const k=Object.keys(Bi.VERSIONS).find(k=>Bi.VERSIONS[k].nom===s.verset.version), r=k&&!Bi.VERSIONS[k].enLigne&&Bi.lireRef(s.verset.ref); if(trouve||!r||r.err||!r.a) return; try{ const p=await Bi.passage(r,k), ici=$('vTexte').value.trim(); if(S.sansMarque(p.texte)===S.sansMarque(ici)){ trouve={r:p.r,k,texte:ici}; maj(); } }catch(e){} })();

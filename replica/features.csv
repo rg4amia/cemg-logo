@@ -18,5 +18,5 @@ Profils complets,partage,should,yes,yes,deja couvert par Reglages > Sauvegarde
 Alerte de contraste,editeur,could,no,yes,ajout
 Deplacer les blocs a la souris,disposition,could,yes,no,les curseurs couvrent le besoin
 Video en fond,fond,could,yes,skip,reservee a l'ecran de salle chez l'original ; ici la camera est deja derriere
-Deux ou trois traductions cote a cote,texte,could,yes,no,hors du parametrage demande
+Deux ou trois traductions cote a cote,texte,should,yes,yes,colonnes ou lignes par position ; pages alignees par verset
 Sortie NDI et ecran du predicateur,sorties,could,yes,skip,OBS assure deja la sortie

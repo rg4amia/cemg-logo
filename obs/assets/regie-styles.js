@@ -24,7 +24,7 @@ const GROUPES_ST=[
 const DISPO_CH={ref:['Place de la référence',{bas:{droite:'Pastille à droite',centre:'Pastille au centre',gauche:'Pastille à gauche',dessus:'Au-dessus du texte',dessous:'Sous le texte'},droite:{dessus:'Au-dessus du texte',dessous:'Sous le texte'}}],
   align:['Alignement du texte',{gauche:'À gauche',centre:'Centré',droite:'À droite'}],forme:['Forme',{bas:{charte:'Coin biseauté (charte)',arrondie:'Coins arrondis',droite:'Rectangle'},droite:{charte:'Bord courbe (charte)',droite:'Bord droit'}}],
   largeur:['Largeur',PX],calage:['Placement dans l’image',{centre:'Au centre',gauche:'À gauche',droite:'À droite'}],hauteur:['Hauteur maximale du texte',PX],decalage:['Remonter ou descendre',PX],taille:['Taille du texte',P]};
-const ANIM_CH={anim:['Apparition',{charte:'Volets et mot à mot (charte)',fondu:'Fondu',coupe:'Immédiate, sans animation'}],duree:['Durée du fondu',v=>v+' ms']};
+const ANIM_CH={trads:['Plusieurs traductions',{colonnes:'Côte à côte',lignes:'L’une sous l’autre'}],anim:['Apparition',{charte:'Volets et mot à mot (charte)',fondu:'Fondu',coupe:'Immédiate, sans animation'}],duree:['Durée du fondu',v=>v+' ms']};
 
 /* Un controle par champ. lire() donne l'objet vise, ecrire(cle, valeur) le modifie */
 function champ(schema,cle,nom,aide,lire,ecrire){
@@ -64,8 +64,8 @@ let reglages=[], vuPos='';
 function dessinerDispo(){ if(vuPos===pos) return; vuPos=pos; const sch=T.DISPO[pos], ecrire=(k,v)=>{ V()[pos][k]=v; };
   const faire=(ch,ou)=>{ const l=Object.entries(ch).filter(([k])=>sch[k]).map(([k,[nom,a]])=>champ(sch,k,nom,a&&a[pos]&&typeof a[pos]==='object'?a[pos]:a,null,ecrire)); ou.replaceChildren(...l.map(c=>c.bloc)); return l; };
   reglages=[...faire(DISPO_CH,$('stDispo')),...faire(ANIM_CH,$('stAnim'))];
-  $('stModeles').replaceChildren(...T.MODELES[pos].map(([nom,m])=>{ const b=cree('button','',nom); b.onclick=()=>{ const {style,anim,duree}=dispo(); V()[pos]={...T.remplir(sch,m),style,anim,duree}; env(); }; return b; })); }
-const memeModele=(m,d)=>Object.entries(T.remplir(T.DISPO[pos],m)).every(([k,v])=>['style','anim','duree'].includes(k)||d[k]===v);
+  $('stModeles').replaceChildren(...T.MODELES[pos].map(([nom,m])=>{ const b=cree('button','',nom); b.onclick=()=>{ const {style,anim,duree,trads}=dispo(); V()[pos]={...T.remplir(sch,m),style,anim,duree,trads}; env(); }; return b; })); }
+const memeModele=(m,d)=>Object.entries(T.remplir(T.DISPO[pos],m)).every(([k,v])=>['style','anim','duree','trads'].includes(k)||d[k]===v);
 
 /* ---------- Bibliotheque ---------- */
 function vignette(st){ const i=cree('i','vignette','Aa'), c=S.couleurs(s), f=T.fond(T.style(st)); i.style.background=st.fond==='aucun'?'repeating-conic-gradient(#555 0 25%,#777 0 50%) 0 0/12px 12px':f?f.replace('var(--papier)','#fbf6ee').replace('var(--clair)',c[2]):'#fbf6ee'; i.style.color=st.texte||c[0]; i.style.borderColor=st.accent||c[1]; return i; }

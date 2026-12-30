@@ -73,11 +73,12 @@ const sigle=v=>v?`(${S.sigle(v)})`:'';
 const carte=(l,h)=>{ const d=Math.min(74,h*.45-18), x=l-d-34*d/(h-74), a=v=>Math.round(v*10)/10;   /* biseau : la courbe prolonge la pente */
   return `path('M44 0 H${l} V40 L${a(l-d)} ${h-34} Q${a(x)} ${h} ${a(x-38)} ${h} H44 Q0 ${h} 0 ${h-44} V44 Q0 0 44 0 Z')`; };
 let attV=null;
+const mentions=v=>[v.version||'',...S.autres(v).map(x=>x.version||'')].filter(x=>x.includes('©')).join(' · ');
 /* Taille du texte et hauteur de la carte, avec la disposition choisie */
 function ajuster(el,v,{d}){
-  const bas=v.position==='bas', t=el.querySelector('.texte'), z=el.querySelector('.zone'), c=el.querySelector('.carte'), droits=bas&&(v.version||'').includes('©');
+  const bas=v.position==='bas', t=el.querySelector('.texte'), z=el.querySelector('.zone'), c=el.querySelector('.carte'), multi=S.autres(v).length, droits=bas&&!!mentions(v);
   z.style.height=''; if(!bas) el.style.height='';   /* sinon la hauteur de la carte du bas fausse la mesure */
-  const max=bas?d.hauteur:z.clientHeight; let f=Math.round((bas?52:58)*d.taille/100); do{ t.style.fontSize=f+'px'; f-=1; }while(t.scrollHeight>max&&f>26);
+  const max=bas?d.hauteur*(multi?1.2:1):z.clientHeight, mini=multi?24:26; let f=Math.round((bas?52:58)*d.taille/100); do{ t.style.fontSize=f+'px'; f-=1; }while(t.scrollHeight>max&&f>mini);
   if(!bas){ c.style.clipPath=''; if(d.ref==='dessous') z.style.height=Math.min(max,t.scrollHeight)+'px'; return; }
   const dedans=d.ref==='dessus'||d.ref==='dessous', h=Math.max(d.hauteur<208?140:190,t.scrollHeight+(dedans?el.querySelector('.ref').offsetHeight+84:96)+(droits?26:0));
   el.style.height=h+'px'; c.style.clipPath=d.forme==='charte'?carte(d.largeur-20,h):d.forme==='arrondie'?'inset(0 round 34px)':''; }
@@ -86,11 +87,12 @@ function verset(v,retard=0){
   const poser=()=>{
     const ouvert=el.classList.contains('on');
     el.className=v.position+(ouvert?' on change':''); const mise=S.styles.vetir(el,etat,v);
-    const p=S.pages(v.texte,v.position), n=Math.min(v.page||0,p.length-1), t=el.querySelector('.texte');
-    el.querySelector('.ref b').textContent=v.ref; const bas=v.position==='bas', droits=bas&&(v.version||'').includes('©');
-    el.querySelector('.ref span').textContent=bas?sigle(v.version):v.version||''; el.querySelector('.mention').textContent=droits?v.version:''; t.innerHTML='';
-    const suite=S.versetsPage(p,n).suite, chiffre=x=>{ const e=document.createElement('b'); e.className='num'; e.textContent=x; return e; };   /* page qui commence au milieu d'un verset : son numero est rappele */
-    S.mots(p[n]).forEach((m,i)=>{ const s=document.createElement('span'), v=S.numero(m)||(!i&&suite); s.textContent=(!i&&suite?'…':'')+S.sansMarque(m); if(v) s.prepend(chiffre(v)); s.style.setProperty('--i',Math.min(i,50)); t.append(s,' '); });
+    const p=S.pagesVerset(v), trads=S.autres(v), n=Math.min(v.page||0,p.length-1), t=el.querySelector('.texte');
+    el.querySelector('.ref b').textContent=v.ref; const bas=v.position==='bas';
+    el.querySelector('.ref span').textContent=trads.length?'':bas?sigle(v.version):v.version||''; el.querySelector('.mention').textContent=bas?mentions(v):''; t.innerHTML='';
+    const chiffre=x=>{ const e=document.createElement('b'); e.className='num'; e.textContent=x; return e; };   /* page qui commence au milieu d'un verset : son numero est rappele */
+    const ecrire=(ou,j)=>{ const suite=S.versetsPage(p.map(x=>x[j]),n).suite; S.mots(p[n][j]).forEach((m,i)=>{ const s=document.createElement('span'), v=S.numero(m)||(!i&&suite); s.textContent=(!i&&suite?'…':'')+S.sansMarque(m); if(v) s.prepend(chiffre(v)); s.style.setProperty('--i',Math.min(i,50)); ou.append(s,' '); }); };
+    if(!trads.length) ecrire(t,0); else [v,...trads].forEach((x,j)=>{ const d=document.createElement('div'), l=document.createElement('small'), nom=x.version||''; d.className='trad'; l.textContent=(bas?S.sigle(nom):nom)+(j&&x.ref?` ${x.ref}`:''); if(!bas&&nom.includes('©')) l.className='droits'; d.append(l); t.append(d); ecrire(d,j); });
     el.querySelector('.suite').textContent=p.length>1?`${n+1} / ${p.length}`:'';
     ajuster(el,v,mise);
     void el.offsetWidth; el.classList.remove('change'); el.classList.add('on');

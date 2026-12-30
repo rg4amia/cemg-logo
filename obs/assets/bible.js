@@ -77,7 +77,9 @@ async function passage(r,k){
 /* Meme passage dans une autre version. Le decoupage des versets change parfois :
    les Psaumes comptent ou non leur titre, on decale alors ; ailleurs on previent. */
 async function traduire(r,de,vers){
-  const [A,B]=await Promise.all([charger(de),charger(vers)]), ca=A[r.i][r.c-1], cb=B[r.i][r.c-1]; let q={...r}, note='';
+  const [A,B]=await Promise.all([charger(de),charger(vers)]); return decaler(A,B,r); }
+function decaler(A,B,r){
+  const ca=A[r.i][r.c-1], cb=B[r.i][r.c-1]; let q={...r}, note='';
   if(ca&&cb&&ca.length!==cb.length){
     const d=cb.length-ca.length;
     if(r.i===18){ q.a=Math.max(1,r.a+d); q.b=Math.max(q.a,r.b+d); if(q.a!==r.a) note=`Numérotation différente : ${r.c}:${r.a} devient ${q.c}:${q.a}.`; }
@@ -85,6 +87,11 @@ async function traduire(r,de,vers){
   } else if(A[r.i].length!==B[r.i].length) note='Les chapitres de ce livre ne sont pas découpés pareil dans cette version : vérifiez le texte.';
   return {r:q,note};
 }
+/* Le meme passage dans une autre traduction, tout de suite. null : version pas encore chargee, ou lue en ligne */
+function parallele(r,de,vers){ const V=VERSIONS[vers], T=window.BIBLES||{}, A=T[VERSIONS[de].plan||de], B=T[vers]; if(V.enLigne||!A||!B) return null;
+  if(!A[r.i]||!B[r.i]||!A[r.i][r.c-1]||!B[r.i][r.c-1]) return {err:`Passage absent de ${V.nom}.`};
+  const {r:q,note}=decaler(A,B,r), ch=B[q.i][q.c-1], texte=ch.slice(q.a-1,q.b).map((t,j)=>t&&(q.b>q.a?CEMG.marque(q.a+j):'')+t).filter(Boolean).join(' ');
+  return texte?{k:vers,version:V.nom,ref:q.a===r.a?'':`${q.c}:${q.a}${q.b>q.a?'-'+q.b:''}`,texte,note:note&&`${V.nom} : ${note}`}:{err:`Passage absent de ${V.nom}.`}; }
 const index={};
 async function chercherMots(t,k,max=40){
   const B=await charger(k), plat=x=>x.toLowerCase().replace(/œ/g,'oe').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ');
@@ -93,5 +100,5 @@ async function chercherMots(t,k,max=40){
   I.forEach((L,i)=>L.forEach((c,j)=>c.forEach((v,n)=>{ if(w.every(x=>v.includes(' '+x))){ total++; if(out.length<max) out.push({r:{i,c:j+1,a:n+1,b:n+1},t:B[i][j][n]}); } })));
   return {out,total};
 }
-window.CEMG.bible={VERSIONS,livres,partielle,nomLivre,charger,lireRef,passage,traduire,chercherMots,ecrireRef,cle,mention};
+window.CEMG.bible={VERSIONS,livres,partielle,nomLivre,charger,lireRef,passage,traduire,parallele,chercherMots,ecrireRef,cle,mention};
 })();

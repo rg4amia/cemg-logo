@@ -26,7 +26,7 @@ const DEFAUT={
   cadence:Object.fromEntries(['logo','direct','programme','ticker'].map(k=>[k,{style:'volet',delai:0,mode:'toujours',duree:30,pause:60}])),
   orateurs:[{nom:'Papa Kouassi',titre:'Président fondateur'}],
   orateur:{on:false,nom:'Papa Kouassi',titre:'Président fondateur',duree:0,jeton:0},
-  verset:{on:false,ref:'Matthieu 9:37',texte:'Alors il dit à ses disciples : La moisson est grande, mais il y a peu d’ouvriers.',version:'Louis Segond 1910',position:'bas',page:0},
+  verset:{on:false,ref:'Matthieu 9:37',texte:'Alors il dit à ses disciples : La moisson est grande, mais il y a peu d’ouvriers.',version:'Louis Segond 1910',position:'bas',page:0,autres:[]},   /* autres : le meme passage dans une ou deux autres traductions */
   /* Style des versets, par position (style-verset.js). perso : styles crees dans la regie */
   styleVerset:{bas:{style:'charte'},droite:{style:'charte'},perso:[]},
   versets:[],
@@ -50,7 +50,7 @@ const DEFAUT={
     departements:['Évangélisation','Service d’ordre','Intercession','Jeunesse','Mouvement des femmes','Multimédia','ÉcoDim, l’école du dimanche']},
   appel:{on:false},   /* second QR code par-dessus la camera ou la louange */
   fin:{prochain:'',titre:'Merci d’avoir été avec nous',texte:'Que Dieu vous bénisse et vous garde.',lignes:['+225 01 41 57 31 76','Bonoua Barrage, tout droit après Lantene']},
-  regie:{version:'lsg',autoVerset:true,position:'bas'}
+  regie:{version:'lsg',v2:'',v3:'',autoVerset:true,position:'bas'}
 };
 const copie=o=>JSON.parse(JSON.stringify(o)), objet=o=>o&&typeof o==='object'&&!Array.isArray(o);
 function fusion(a,b){ for(const k in b) if(objet(b[k])&&objet(a[k])) fusion(a[k],b[k]); else if(b[k]!==undefined&&b[k]!==null) a[k]=b[k]; return a; }
@@ -85,6 +85,23 @@ function pages(texte,position){
   if(p){ if(out.length&&p.length<50) out[out.length-1]+=' '+p; else out.push(p); }
   return out;
 }
+/* Pages d'un verset avec ses traductions : une ligne par page, un texte par traduction. Les pages changent au meme verset dans toutes les langues */
+const PAR_PAGE={bas:[170,130],droite:[170,150]};
+const autres=v=>(Array.isArray(v.autres)?v.autres:[]).filter(x=>x&&x.texte).slice(0,2);
+function enVersets(t){ const l=[]; mots(t).forEach(m=>{ if(!l.length||MARQUE.test(m)) l.push(m); else l[l.length-1]+=' '+m; }); return l; }
+/* Coupe un texte en n parts a peu pres egales, si possible a une ponctuation */
+function parts(t,n){ const m=t.split(' '), out=[]; let i=0;
+  for(let k=1;k<n;k++){ const but=t.length*k/n, marge=t.length/n*.3; let l=m.slice(0,i).join(' ').length, mieux=i+1, score=1/0;
+    for(let j=i+1;j<=m.length-(n-k);j++){ l+=m[j-1].length+(j>1?1:0); const e=Math.abs(l-but)-(/[.;:!?»”]$/.test(m[j-1])?marge:/,$/.test(m[j-1])?marge/2:0); if(e<score){ score=e; mieux=j; } }
+    out.push(m.slice(i,mieux).join(' ')); i=mieux; }
+  out.push(m.slice(i).join(' ')); return out; }
+function pagesVerset(v){ const a=autres(v); if(!a.length) return pages(v.texte,v.position).map(t=>[t]);
+  const max=PAR_PAGE[v.position==='droite'?'droite':'bas'][a.length-1], textes=[v.texte,...a.map(x=>x.texte)]; let l=textes.map(enVersets); if(l.some(x=>x.length!==l[0].length)) l=textes.map(t=>[mots(t).join(' ')]);
+  const out=[]; let p=null; const long=x=>Math.max(...x.map(t=>t.length));
+  l[0].forEach((_,i)=>{ const u=l.map(x=>x[i]||''), n=long(u)>max*1.15?Math.min(Math.ceil(long(u)/max),...u.map(t=>t.split(' ').length)):1;
+    if(n>1){ if(p) out.push(p); p=null; const c=u.map(t=>parts(t,n)); for(let k=0;k<n;k++) out.push(c.map(x=>x[k])); return; }
+    const q=p&&p.map((t,j)=>t+' '+u[j]); if(q&&long(q)<=max) p=q; else { if(p) out.push(p); p=u; } });
+  if(p) out.push(p); return out; }
 /* L'element est-il affiche a l'instant t (s), pour un cycle commence a l'instant o ? */
 function estAffiche(c,o,t){ const a=t-o-Math.max(0,+c.delai||0), d=Math.max(1,+c.duree||1), p=Math.max(1,+c.pause||1);
   return a<0?false:c.mode==='une'?a<d:c.mode==='boucle'?a%(d+p)<d:true; }
@@ -144,6 +161,6 @@ window.CEMG={elan,chiffre,musique,nouvelAn,TRIBUS,lundi,semaine,dessinQR,diapos,
 };
 /* Nom court d'une version : LSG, BDS... */
 const SIGLES={'Louis Segond 1910':'LSG','King James Version':'KJV','Berean Standard Bible':'BSB','World English Bible':'WEB','American Standard Version':'ASV'};
-Object.assign(window.CEMG,{marque,numero,versetsPage,sansMarque:t=>(t||'').replace(/[⁰¹²³⁴-⁹]+/g,'')});
+Object.assign(window.CEMG,{autres,pagesVerset,marque,numero,versetsPage,sansMarque:t=>(t||'').replace(/[⁰¹²³⁴-⁹]+/g,'')});
 window.CEMG.sigle=v=>SIGLES[v]||(v.startsWith('Bible du Semeur')?'BDS':v.split('©')[0].trim());
 })();
