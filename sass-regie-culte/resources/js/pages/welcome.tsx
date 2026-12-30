@@ -1,5 +1,6 @@
 import { Head, Link, usePage } from '@inertiajs/react';
 import { BookOpen, Check, Church, Mic, Music, Radio } from 'lucide-react';
+import Galerie from '@/components/site/galerie';
 import {
     bouton,
     Carte,
@@ -112,24 +113,10 @@ export default function Welcome({ offres }: { offres: Offre[] }) {
                             </Carte>
                         ))}
                     </div>
-                    <div className="grid gap-4 md:grid-cols-2">
-                        {(
-                            [
-                                ['verset', 'Un verset affiché à l’antenne'],
-                                ['infos', 'L’écran des annonces'],
-                            ] as const
-                        ).map(([image, texte]) => (
-                            <img
-                                key={image}
-                                src={`/images/${image}.jpg`}
-                                alt={texte}
-                                loading="lazy"
-                                className="w-full rounded-[20px] border border-carbon"
-                            />
-                        ))}
-                    </div>
                 </div>
             </section>
+
+            <Galerie />
 
             <section className="bg-sky-wash px-4 py-16 md:px-10">
                 <div className="mx-auto max-w-6xl space-y-8">
