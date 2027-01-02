@@ -104,3 +104,7 @@ body:not([data-onglet=stylev]) #stVoir,body[data-onglet=stylev] #voir{display:no
 .styles .neuf{box-shadow:inset 0 0 0 2px #3ecf7a}.vignette{flex:none;width:44px;height:30px;border-radius:4px;border-bottom:4px solid;display:grid;place-items:center;font:400 15px/1 Verset}
 .reg{display:grid;gap:4px;min-width:0}.regNom{font-size:13px;color:var(--doux);display:flex;justify-content:space-between;gap:10px}.regNom b{color:var(--txt);font-weight:600;font-variant-numeric:tabular-nums}
 .reg .champ input[type=color]{min-width:0}.reg .champ button{flex:none;padding:0 12px;font-weight:400;font-size:13px}
+/* Jauge de chargement des paroles */
+#cJauge{-webkit-appearance:none;appearance:none;display:block;width:100%;height:10px;border:0;border-radius:5px;overflow:hidden;background:var(--bg)}
+#cJauge::-webkit-progress-bar{background:var(--bg)}#cJauge::-webkit-progress-value{background:var(--clair);border-radius:5px;transition:width .6s ease-out}
+@media (prefers-reduced-motion:reduce){#cJauge::-webkit-progress-value{transition:none}}

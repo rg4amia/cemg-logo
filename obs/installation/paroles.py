@@ -5,7 +5,7 @@ En dernier recours, ecoute.py écrit les paroles en écoutant le chant avec Whis
   --activer : installe le service (à faire une fois)    --activer-ecoute : ajoute Whisper (640 Mo)    --retirer : enlève tout    --essai VIDEO : montre ce qui est trouvé
 Sans option : macOS lance ce fichier à chaque demande de la régie, puis il s'arrête. Rien ne tourne en permanence.
 Rien n'est gardé ici : la régie remplit le champ Paroles, et c'est « Enregistrer ce chant » qui conserve le texte."""
-import fcntl, hashlib, json, os, pathlib, plistlib, re, shutil, statistics, subprocess, sys, urllib.parse, urllib.request
+import fcntl, hashlib, json, os, pathlib, plistlib, re, shutil, statistics, subprocess, sys, tempfile, threading, urllib.parse, urllib.request
 
 NOM, PORT = "org.cemg.paroles", 28418
 ICI = pathlib.Path(__file__).resolve().parent
@@ -111,22 +111,37 @@ def sous_titres(video):
     return texte if texte.count("\n") >= 5 else ""
 
 
-def ecouter(video):
+def ecouter(video, sortie):
+    """Rend l'avancement au fil de l'eau, une ligne JSON par étape ; si la régie abandonne, l'écoute s'arrête"""
     if not (PYTHON.exists() and MODELE.exists()):
         raise FileNotFoundError("ecoute")
-    with open(ECOUTE / "verrou", "w") as v:
+    def dire(d):
+        sortie.write(json.dumps(d, ensure_ascii=False).encode() + b"\n"); sortie.flush()
+    sortie.write(ENTETE.format("200 OK", "application/x-ndjson", "").encode())
+    dire({"pct": 0, "phase": "Préparation"})
+    with open(ECOUTE / "verrou", "w") as v, tempfile.TemporaryDirectory() as d:
         fcntl.flock(v, fcntl.LOCK_EX)   # un seul chant a la fois
-        r = subprocess.run(["/usr/bin/nice", "-n", "10", str(PYTHON), str(DOSSIER / "ecoute.py"), str(MODELE), video],
-                           stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=300, env={**os.environ, "PATH": CHEMIN})
-    if r.returncode:
-        raise RuntimeError(r.stderr)
-    return json.loads(r.stdout.strip().split("\n")[-1])["texte"]
+        p = subprocess.Popen(["/usr/bin/nice", "-n", "10", str(PYTHON), str(DOSSIER / "ecoute.py"), str(MODELE), video, d],
+                             stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, text=True, env={**os.environ, "PATH": CHEMIN, "PYTHONIOENCODING": "utf-8"}, encoding="utf-8")
+        garde = threading.Timer(300, p.kill); garde.start()
+        fini = False
+        try:
+            for l in p.stdout:
+                if l.startswith("{"):
+                    e = json.loads(l); fini = "texte" in e; dire(e)
+            if not fini:
+                dire({"erreur": "L'écoute a échoué."})
+        finally:
+            garde.cancel(); p.kill(); p.wait()
+
+
+ENTETE = ("HTTP/1.1 {}\r\nContent-Type: {}; charset=utf-8\r\n{}Access-Control-Allow-Origin: *\r\nAccess-Control-Allow-Methods: GET\r\n"
+          "Access-Control-Allow-Private-Network: true\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n")
 
 
 def repondre(sortie, code, d):
     corps = json.dumps(d, ensure_ascii=False).encode()
-    sortie.write(f"HTTP/1.1 {code}\r\nContent-Type: application/json; charset=utf-8\r\nContent-Length: {len(corps)}\r\nAccess-Control-Allow-Origin: *\r\n"
-                 "Access-Control-Allow-Methods: GET\r\nAccess-Control-Allow-Private-Network: true\r\nConnection: close\r\n\r\n".encode() + corps)
+    sortie.write(ENTETE.format(code, "application/json", f"Content-Length: {len(corps)}\r\n").encode() + corps)
     sortie.flush()
 
 
@@ -145,8 +160,12 @@ def servir(entree, sortie):
     if not re.fullmatch(r"[\w-]{11}", video, re.A):
         return repondre(sortie, "400 Bad Request", {"erreur": "vidéo inconnue"})
     try:
-        texte = ecouter(video) if "ecoute" in demande else sous_titres(video) if "soustitres" in demande else extraire(description(video))
+        if "ecoute" in demande:
+            return ecouter(video, sortie)
+        texte = sous_titres(video) if "soustitres" in demande else extraire(description(video))
         repondre(sortie, "200 OK", {"texte": texte})
+    except BrokenPipeError:
+        pass   # la régie est passée à un autre chant
     except FileNotFoundError as e:
         repondre(sortie, "501 Not Implemented", {"erreur": f"{e} manque"})
     except Exception as e:
